@@ -1,0 +1,4632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYSTEM // Hunter Training &amp; Nutrition HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #040711;
+      --bg-panel: rgba(10, 18, 38, 0.86);
+      --bg-panel-solid: #0a1226;
+      --bg-input: rgba(6, 12, 26, 0.92);
+      --cyan: #00D8FF;
+      --cyan-dim: rgba(0, 216, 255, 0.25);
+      --cyan-soft: rgba(0, 216, 255, 0.12);
+      --mint: #00FFA3;
+      --mint-dim: rgba(0, 255, 163, 0.22);
+      --crimson: #FF3B5C;
+      --crimson-dim: rgba(255, 59, 92, 0.22);
+      --amber: #FFB800;
+      --amber-dim: rgba(255, 184, 0, 0.22);
+      --text-main: #E6F4FF;
+      --text-muted: #82A4C7;
+      --text-dim: #4C6B8A;
+      --border-cyan: rgba(0, 216, 255, 0.65);
+      --glow-cyan: 0 0 16px rgba(0, 216, 255, 0.22);
+      --glow-mint: 0 0 16px rgba(0, 255, 163, 0.28);
+      --glow-crimson: 0 0 16px rgba(255, 59, 92, 0.28);
+      --font-head: 'Orbitron', 'Rajdhani', sans-serif;
+      --font-body: 'Rajdhani', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 216, 255, 0.11), transparent 55%),
+        linear-gradient(rgba(0, 216, 255, 0.038) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 216, 255, 0.038) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px, 26px 26px;
+      background-attachment: fixed;
+    }
+
+    /* Subtle scanline overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0, 216, 255, 0.018) 4px
+      );
+      z-index: 9999;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(0, 216, 255, 0.12);
+      border-right: 1px solid rgba(0, 216, 255, 0.12);
+      background: rgba(4, 7, 17, 0.65);
+    }
+
+    /* Top HUD Header */
+    .top-hud {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(4, 9, 22, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-cyan);
+      box-shadow: 0 4px 18px rgba(0, 216, 255, 0.15);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .hud-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sys-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .hud-sys-label {
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0, 216, 255, 0.55);
+    }
+
+    .hud-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .streak-chip {
+      color: var(--mint);
+      font-weight: 600;
+      text-shadow: 0 0 6px rgba(0, 255, 163, 0.4);
+    }
+
+    .hud-quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-pill {
+      appearance: none;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 216, 255, 0.1);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+
+    .hud-pill:hover, .hud-pill:active {
+      background: rgba(0, 216, 255, 0.24);
+      box-shadow: 0 0 12px rgba(0, 216, 255, 0.35);
+    }
+
+    .hud-pill.mint {
+      border-color: var(--mint);
+      color: var(--mint);
+      background: rgba(0, 255, 163, 0.1);
+    }
+
+    .hud-pill.mint:hover, .hud-pill.mint:active {
+      background: rgba(0, 255, 163, 0.22);
+      box-shadow: 0 0 12px rgba(0, 255, 163, 0.35);
+    }
+
+    .hud-pill.timer-running {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 184, 0, 0.16);
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 6px rgba(255, 184, 0, 0.3); }
+      50% { box-shadow: 0 0 14px rgba(255, 184, 0, 0.65); }
+    }
+
+    /* Floating Compact Timer Drawer (when opened from Top HUD) */
+    .floating-timer-drawer {
+      display: none;
+      position: sticky;
+      top: 56px;
+      z-index: 45;
+      margin: 0 12px;
+      padding: 10px 12px;
+      background: rgba(7, 15, 34, 0.96);
+      border: 1px solid var(--cyan);
+      border-top: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), var(--glow-cyan);
+    }
+
+    .floating-timer-drawer.open {
+      display: block;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 12px 12px calc(var(--nav-height) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlide 0.18s ease-out;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glassmorphic HUD Panel with Corner Brackets */
+    .hud-panel {
+      position: relative;
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      box-shadow: var(--glow-cyan), inset 0 0 14px rgba(0, 216, 255, 0.05);
+      padding: 14px;
+      border-radius: 2px;
+    }
+
+    .hud-panel::before,
+    .hud-panel::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+
+    .hud-panel::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+    }
+
+    .hud-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--cyan);
+      border-right: 2px solid var(--cyan);
+    }
+
+    .hud-panel.alert-crimson {
+      border-color: rgba(255, 59, 92, 0.8);
+      box-shadow: var(--glow-crimson), inset 0 0 16px rgba(255, 59, 92, 0.08);
+    }
+
+    .hud-panel.alert-crimson::before,
+    .hud-panel.alert-crimson::after {
+      border-color: var(--crimson);
+    }
+
+    .hud-panel.alert-mint {
+      border-color: rgba(0, 255, 163, 0.75);
+      box-shadow: var(--glow-mint), inset 0 0 16px rgba(0, 255, 163, 0.07);
+    }
+
+    .hud-panel.alert-mint::before,
+    .hud-panel.alert-mint::after {
+      border-color: var(--mint);
+    }
+
+    .hud-panel.alert-amber {
+      border-color: rgba(255, 184, 0, 0.75);
+      box-shadow: 0 0 16px rgba(255, 184, 0, 0.2), inset 0 0 14px rgba(255, 184, 0, 0.06);
+    }
+
+    .hud-panel.alert-amber::before,
+    .hud-panel.alert-amber::after {
+      border-color: var(--amber);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(0, 216, 255, 0.2);
+    }
+
+    .panel-title {
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin: 0;
+    }
+
+    .panel-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Typography Helpers */
+    .mono { font-family: var(--font-mono); }
+    .head-font { font-family: var(--font-head); }
+    .text-cyan { color: var(--cyan); }
+    .text-mint { color: var(--mint); }
+    .text-crimson { color: var(--crimson); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--text-muted); }
+
+    /* System Alert Banner */
+    .alert-code {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-msg {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+    }
+
+    .alert-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* 7-Day Quest Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 216, 255, 0.16);
+    }
+
+    .day-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 2px;
+      background: rgba(4, 10, 24, 0.75);
+      border: 1px solid rgba(0, 216, 255, 0.16);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .day-cell.today {
+      border-color: var(--cyan);
+      background: rgba(0, 216, 255, 0.12);
+      box-shadow: 0 0 8px rgba(0, 216, 255, 0.25);
+    }
+
+    .day-letter {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .day-cell.today .day-letter { color: var(--cyan); }
+
+    .day-dots {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(130, 164, 199, 0.2);
+    }
+
+    .dot.p-hit { background: var(--mint); box-shadow: 0 0 6px var(--mint); }
+    .dot.p-part { background: var(--amber); }
+    .dot.t-hit { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+
+    .strip-legend {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .strip-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Protein Progress Bar */
+    .protein-stats-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .protein-big {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 216, 255, 0.45);
+      line-height: 1;
+    }
+
+    .protein-big.hit {
+      color: var(--mint);
+      text-shadow: 0 0 12px rgba(0, 255, 163, 0.45);
+    }
+
+    .protein-target-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .progress-track-wrap {
+      position: relative;
+      margin: 12px 0 22px;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 16px;
+      background: rgba(3, 8, 20, 0.92);
+      border: 1px solid rgba(0, 216, 255, 0.4);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-target-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 66.67%;
+      width: 23.33%;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(0, 255, 163, 0.14),
+        rgba(0, 255, 163, 0.14) 4px,
+        rgba(0, 255, 163, 0.04) 4px,
+        rgba(0, 255, 163, 0.04) 8px
+      );
+      border-left: 1px dashed rgba(0, 255, 163, 0.65);
+      border-right: 1px dashed rgba(0, 255, 163, 0.65);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0077FF, var(--cyan));
+      box-shadow: 0 0 14px rgba(0, 216, 255, 0.65);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .progress-fill.floor-hit {
+      background: linear-gradient(90deg, var(--cyan), var(--mint));
+      box-shadow: 0 0 16px rgba(0, 255, 163, 0.65);
+    }
+
+    .progress-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -18px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    .progress-marker span {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .progress-marker.m100 { left: 66.67%; background: var(--mint); }
+    .progress-marker.m100 span { color: var(--mint); font-weight: 700; }
+    .progress-marker.m135 { left: 90%; background: var(--cyan); }
+    .progress-marker.m135 span { color: var(--cyan); font-weight: 700; }
+
+    /* Surplus Toggle Row */
+    .surplus-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(4, 10, 24, 0.72);
+      border: 1px solid rgba(0, 216, 255, 0.22);
+      border-radius: 2px;
+      margin-top: 4px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: 1px solid var(--amber);
+      background: rgba(255, 184, 0, 0.12);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 0.18s ease;
+    }
+
+    .toggle-btn.achieved {
+      border-color: var(--mint);
+      background: rgba(0, 255, 163, 0.16);
+      color: var(--mint);
+      box-shadow: 0 0 12px rgba(0, 255, 163, 0.3);
+    }
+
+    /* Buttons & Inputs */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      text-align: left;
+      background: rgba(7, 16, 36, 0.88);
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      border-radius: 2px;
+      padding: 9px 10px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover, .preset-btn:active {
+      border-color: var(--cyan);
+      background: rgba(0, 216, 255, 0.14);
+      box-shadow: 0 0 12px rgba(0, 216, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .preset-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .preset-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mint);
+    }
+
+    .preset-meta.surplus {
+      color: var(--amber);
+    }
+
+    .sys-input, .sys-select, .sys-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 9px 10px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sys-input:focus, .sys-select:focus, .sys-textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 216, 255, 0.28);
+    }
+
+    .sys-textarea {
+      resize: vertical;
+      min-height: 60px;
+      font-family: var(--font-body);
+      font-size: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sys-btn {
+      appearance: none;
+      border: 1px solid var(--cyan);
+      background: rgba(0, 216, 255, 0.14);
+      color: var(--cyan);
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sys-btn:hover, .sys-btn:active {
+      background: rgba(0, 216, 255, 0.28);
+      box-shadow: 0 0 14px rgba(0, 216, 255, 0.35);
+    }
+
+    .sys-btn.primary {
+      background: var(--cyan);
+      color: #020814;
+      box-shadow: 0 0 14px rgba(0, 216, 255, 0.4);
+    }
+
+    .sys-btn.primary:hover, .sys-btn.primary:active {
+      background: #4AE7FF;
+      box-shadow: 0 0 18px rgba(0, 216, 255, 0.65);
+    }
+
+    .sys-btn.mint {
+      border-color: var(--mint);
+      background: rgba(0, 255, 163, 0.14);
+      color: var(--mint);
+    }
+
+    .sys-btn.mint:hover, .sys-btn.mint:active {
+      background: rgba(0, 255, 163, 0.26);
+      box-shadow: 0 0 14px rgba(0, 255, 163, 0.35);
+    }
+
+    .sys-btn.crimson {
+      border-color: var(--crimson);
+      background: rgba(255, 59, 92, 0.12);
+      color: var(--crimson);
+    }
+
+    .sys-btn.crimson:hover, .sys-btn.crimson:active {
+      background: rgba(255, 59, 92, 0.25);
+    }
+
+    .sys-btn.amber {
+      border-color: var(--amber);
+      background: rgba(255, 184, 0, 0.12);
+      color: var(--amber);
+    }
+
+    .sys-btn.sm {
+      padding: 6px 8px;
+      font-size: 10px;
+    }
+
+    .sys-btn.full { width: 100%; }
+
+    /* Filter Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      appearance: none;
+      border: 1px solid rgba(0, 216, 255, 0.32);
+      background: rgba(6, 14, 32, 0.85);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip.active {
+      border-color: var(--cyan);
+      background: rgba(0, 216, 255, 0.2);
+      color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 216, 255, 0.3);
+    }
+
+    .filter-chip.active-mint {
+      border-color: var(--mint);
+      background: rgba(0, 255, 163, 0.18);
+      color: var(--mint);
+    }
+
+    .filter-chip.active-amber {
+      border-color: var(--amber);
+      background: rgba(255, 184, 0, 0.18);
+      color: var(--amber);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      color: var(--cyan);
+      background: rgba(0, 216, 255, 0.1);
+    }
+
+    .badge.mint {
+      border-color: var(--mint);
+      color: var(--mint);
+      background: rgba(0, 255, 163, 0.14);
+    }
+
+    .badge.amber {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 184, 0, 0.14);
+    }
+
+    .badge.crimson {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background: rgba(255, 59, 92, 0.14);
+    }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: rgba(8, 16, 36, 0.9);
+      border: 1px solid rgba(0, 216, 255, 0.36);
+      border-left: 3px solid var(--cyan);
+      padding: 12px;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exercise-card.fresh-priority {
+      border-left-color: var(--mint);
+    }
+
+    .exercise-card.fatigued {
+      border-left-color: var(--amber);
+      opacity: 0.85;
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ex-name {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .ex-muscles {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ex-why {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(0, 216, 255, 0.08);
+      border-left: 2px solid var(--cyan);
+      padding: 5px 8px;
+    }
+
+    .ex-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      background: rgba(3, 8, 20, 0.7);
+      padding: 8px;
+      border: 1px solid rgba(0, 216, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .ex-cues {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      color: #C7DFF5;
+    }
+
+    .ex-cues li {
+      margin-bottom: 3px;
+    }
+
+    /* Meal / Set Log List */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: rgba(5, 11, 26, 0.82);
+      border: 1px solid rgba(0, 216, 255, 0.22);
+      border-radius: 2px;
+    }
+
+    .log-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .log-item-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .log-item-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid rgba(0, 216, 255, 0.3);
+      background: rgba(0, 216, 255, 0.08);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 7px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+    .icon-btn.del:hover { color: var(--crimson); border-color: var(--crimson); background: rgba(255, 59, 92, 0.14); }
+
+    /* Rest Timer Display */
+    .timer-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .timer-clock {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-shadow: 0 0 14px rgba(0, 216, 255, 0.45);
+      letter-spacing: 0.04em;
+    }
+
+    .timer-clock.done {
+      color: var(--mint);
+      text-shadow: 0 0 14px rgba(0, 255, 163, 0.6);
+    }
+
+    .timer-bar {
+      height: 6px;
+      background: rgba(4, 10, 24, 0.9);
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--mint));
+      transition: width 0.25s linear;
+    }
+
+    /* Live Readout Strip */
+    .readout-box {
+      background: rgba(0, 216, 255, 0.08);
+      border: 1px solid rgba(0, 216, 255, 0.4);
+      padding: 8px 10px;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .target-beat-box {
+      background: rgba(4, 10, 24, 0.8);
+      border: 1px dashed rgba(0, 216, 255, 0.35);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Benchmarks */
+    .bench-card {
+      padding: 10px;
+      background: rgba(5, 12, 28, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.25);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bench-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bench-bar {
+      height: 7px;
+      background: rgba(2, 6, 16, 0.95);
+      border: 1px solid rgba(0, 216, 255, 0.28);
+      overflow: hidden;
+    }
+
+    .bench-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0088FF, var(--cyan));
+      transition: width 0.3s ease;
+    }
+
+    .bench-fill.complete {
+      background: linear-gradient(90deg, var(--cyan), var(--mint));
+    }
+
+    /* Stat Tiles */
+    .stat-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: rgba(4, 11, 26, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.28);
+      padding: 10px 6px;
+      text-align: center;
+      border-radius: 2px;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .stat-lbl {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--nav-height);
+      background: rgba(4, 9, 22, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-cyan);
+      box-shadow: 0 -4px 20px rgba(0, 216, 255, 0.16);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 60;
+    }
+
+    .nav-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-head);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      padding: 6px 2px;
+      transition: color 0.16s ease, background 0.16s ease;
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+      background: linear-gradient(180deg, rgba(0, 216, 255, 0.16), transparent);
+      text-shadow: 0 0 8px rgba(0, 216, 255, 0.5);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Non-blocking Undo Toast */
+    .toast-bar {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: rgba(7, 16, 36, 0.96);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75), var(--glow-cyan);
+      padding: 10px 12px;
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-msg {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+    }
+
+    /* Modals (Level Up / Edit Benchmark / Confirm Reset) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 5, 14, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(8, 17, 38, 0.96);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 32px rgba(0, 216, 255, 0.35), inset 0 0 24px rgba(0, 216, 255, 0.08);
+      padding: 18px;
+      position: relative;
+      animation: modalPop 0.2s ease-out;
+    }
+
+    .modal-box.level-up {
+      border-color: var(--mint);
+      box-shadow: 0 0 36px rgba(0, 255, 163, 0.38), inset 0 0 24px rgba(0, 255, 163, 0.09);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 16px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      border: 1px dashed rgba(0, 216, 255, 0.2);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--cyan);
+      width: 15px;
+      height: 15px;
+    }
+
+    .divider-line {
+      height: 1px;
+      background: rgba(0, 216, 255, 0.16);
+      margin: 8px 0;
+    }
+
+
+    /* Circadian Rhythm & Sleep Styles */
+    .circadian-timeline-wrap {
+      position: relative;
+      margin: 12px 0 22px;
+    }
+
+    .circadian-bar {
+      display: flex;
+      height: 18px;
+      border: 1px solid rgba(0, 216, 255, 0.45);
+      border-radius: 2px;
+      overflow: hidden;
+      background: rgba(3, 8, 20, 0.95);
+    }
+
+    .circadian-seg {
+      height: 100%;
+      position: relative;
+      border-right: 1px solid rgba(4, 7, 17, 0.7);
+    }
+
+    .circadian-seg.seg-sleep { background: rgba(65, 95, 220, 0.42); }
+    .circadian-seg.seg-wake { background: rgba(255, 184, 0, 0.35); }
+    .circadian-seg.seg-focus { background: rgba(0, 216, 255, 0.32); }
+    .circadian-seg.seg-dip { background: rgba(130, 164, 199, 0.22); }
+    .circadian-seg.seg-peak { background: rgba(0, 255, 163, 0.38); }
+    .circadian-seg.seg-wind { background: rgba(155, 89, 255, 0.36); }
+
+    .circadian-needle {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 10px var(--cyan), 0 0 4px #FFFFFF;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .circadian-needle::after {
+      content: "NOW";
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(4, 7, 17, 0.9);
+      padding: 0 3px;
+    }
+
+    .circadian-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .phase-card {
+      background: rgba(4, 11, 26, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.3);
+      border-left: 3px solid var(--cyan);
+      padding: 10px;
+      border-radius: 2px;
+    }
+
+    .schedule-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 9px;
+      background: rgba(5, 11, 26, 0.82);
+      border: 1px solid rgba(0, 216, 255, 0.22);
+      border-radius: 2px;
+    }
+
+    .schedule-time-input {
+      width: 96px;
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .advice-item {
+      padding: 9px 10px;
+      background: rgba(4, 11, 26, 0.84);
+      border: 1px solid rgba(0, 216, 255, 0.24);
+      border-left: 3px solid var(--mint);
+      border-radius: 2px;
+      font-size: 13px;
+      color: #D2E6FA;
+    }
+
+    .advice-item.warn {
+      border-left-color: var(--amber);
+    }
+
+    .advice-item.urgent {
+      border-left-color: var(--crimson);
+    }
+
+    .advice-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 3px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HUD HEADER -->
+    <header class="top-hud">
+      <div class="hud-brand">
+        <div class="hud-title-row">
+          <span class="sys-dot"></span>
+          <span class="hud-sys-label">SYSTEM // HUD</span>
+        </div>
+        <div class="hud-meta-row">
+          <span id="hudDate">----</span>
+          <span>|</span>
+          <span class="streak-chip" id="hudStreak">STREAK: 0D</span>
+        </div>
+      </div>
+      <div class="hud-quick-actions">
+        <button type="button" class="hud-pill mint" id="quickPlus10Btn">+10G P</button>
+        <button type="button" class="hud-pill" id="topTimerPill">TIMER</button>
+      </div>
+    </header>
+
+    <!-- FLOATING COMPACT TIMER DRAWER -->
+    <section class="floating-timer-drawer" id="floatingTimerDrawer" aria-label="Quick Rest Timer">
+      <div class="timer-display-row">
+        <div>
+          <div class="panel-title" style="font-size:10px;">[REST COUNTDOWN]</div>
+          <div class="timer-clock" id="drawerTimerClock" style="font-size:24px;">01:30</div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="sys-btn sm primary" id="drawerStartPauseBtn">START</button>
+          <button type="button" class="sys-btn sm" id="drawerResetBtn">RESET</button>
+          <button type="button" class="sys-btn sm crimson" id="drawerCloseBtn">×</button>
+        </div>
+      </div>
+      <div class="timer-bar"><div class="timer-bar-fill" id="drawerTimerBar"></div></div>
+      <div class="chip-row">
+        <button type="button" class="filter-chip timer-preset-btn" data-sec="45">45s</button>
+        <button type="button" class="filter-chip timer-preset-btn" data-sec="60">60s</button>
+        <button type="button" class="filter-chip timer-preset-btn" data-sec="90">90s</button>
+        <button type="button" class="filter-chip timer-preset-btn" data-sec="120">120s</button>
+        <button type="button" class="filter-chip timer-preset-btn" data-sec="180">180s</button>
+      </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ==================== TAB 1: QUESTS ==================== -->
+      <section id="tab-quests" class="tab-view active" aria-label="Daily Quests">
+        <!-- System Alert & 7-Day Strip -->
+        <div class="hud-panel" id="systemAlertPanel">
+          <div class="alert-code" id="systemAlertCode">[SYSTEM ALERT]</div>
+          <div class="alert-msg" id="systemAlertMsg">Initializing daily quest parameters...</div>
+          <div class="alert-sub" id="systemAlertSub"></div>
+          <div class="week-strip" id="weekStrip"></div>
+          <div class="strip-legend">
+            <span><i class="dot p-hit"></i> 100g+ P</span>
+            <span><i class="dot t-hit"></i> Trained</span>
+          </div>
+        </div>
+
+        <!-- Daily Protein & Surplus Tracker -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[DAILY PROTEIN &amp; SURPLUS]</h2>
+            <span class="panel-subtitle" id="proteinStatusBadge">FLOOR: 100G</span>
+          </div>
+
+          <div class="protein-stats-row">
+            <div>
+              <span class="protein-big" id="proteinTodayNum">0g</span>
+              <span class="mono text-muted" style="font-size:12px;"> / 135g</span>
+            </div>
+            <div class="protein-target-label" id="proteinRemainingText">100g to floor</div>
+          </div>
+
+          <div class="progress-track-wrap">
+            <div class="progress-track">
+              <div class="progress-target-zone" title="Target Zone: 100g–135g"></div>
+              <div class="progress-fill" id="proteinProgressFill"></div>
+            </div>
+            <div class="progress-marker m100"><span>100G FLOOR</span></div>
+            <div class="progress-marker m135"><span>135G PEAK</span></div>
+          </div>
+
+          <div class="surplus-row">
+            <div>
+              <div class="mono" style="font-size:12px; font-weight:700; color:var(--text-main);">CALORIC SURPLUS</div>
+              <div style="font-size:12px; color:var(--text-muted);">Hit daily energy surplus target</div>
+            </div>
+            <button type="button" class="toggle-btn" id="surplusToggleBtn">[PENDING]</button>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label class="field-label" for="surplusNoteInput">OPTIONAL CALORIE / SURPLUS NOTE</label>
+            <input type="text" id="surplusNoteInput" class="sys-input" placeholder="e.g., ~2,950 kcal — extra rice + 2 bananas" />
+          </div>
+        </div>
+
+        <!-- Quick-Add Fuel Presets -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[QUICK-ADD FUEL PRESETS]</h2>
+            <span class="panel-subtitle">MEAT &amp; FRUIT</span>
+          </div>
+          <div class="preset-grid" id="fuelPresetGrid"></div>
+          <div style="margin-top:10px;">
+            <button type="button" class="sys-btn full" id="repeatYesterdayBtn">REPEAT YESTERDAY'S MEALS</button>
+          </div>
+        </div>
+
+        <!-- Custom Meal Entry -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[CUSTOM FUEL ENTRY]</h2>
+          </div>
+          <form id="customMealForm" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="customMealName">MEAL NAME</label>
+                <input type="text" id="customMealName" class="sys-input" placeholder="e.g., Pork Chop 200g" required />
+              </div>
+              <div>
+                <label class="field-label" for="customMealProtein">PROTEIN (G)</label>
+                <input type="number" id="customMealProtein" class="sys-input" min="0" max="200" step="1" placeholder="40" required />
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="customMealNotes">OPTIONAL NOTES / CALORIES</label>
+              <input type="text" id="customMealNotes" class="sys-input" placeholder="e.g., +450 kcal, post-training" />
+            </div>
+            <button type="submit" class="sys-btn primary full">LOG FUEL ENTRY</button>
+          </form>
+        </div>
+
+        <!-- Today's Fuel Log -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[TODAY'S FUEL LOG]</h2>
+            <span class="panel-subtitle" id="todayMealCount">0 ENTRIES</span>
+          </div>
+          <div class="log-list" id="todayMealsList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TRAIN NOW ==================== -->
+      <section id="tab-train" class="tab-view" aria-label="Train Now Recommender">
+        <!-- Context Filters -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[INSTANCE PARAMETERS]</h2>
+            <span class="panel-subtitle">CONTEXT ENGINE</span>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <span class="field-label">LOCATION / GEAR</span>
+            <div class="chip-row" id="envFilterRow">
+              <button type="button" class="filter-chip" data-env="HOME">[HOME]</button>
+              <button type="button" class="filter-chip" data-env="BARS">[BARS + PACK]</button>
+              <button type="button" class="filter-chip" data-env="GYM">[GYM]</button>
+              <button type="button" class="filter-chip" data-env="POOL">[POOL]</button>
+              <button type="button" class="filter-chip" data-env="RUN">[RUN]</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div>
+              <span class="field-label">TIME AVAILABLE</span>
+              <div class="chip-row" id="timeFilterRow">
+                <button type="button" class="filter-chip" data-time="15">15 MIN</button>
+                <button type="button" class="filter-chip" data-time="30">30 MIN</button>
+                <button type="button" class="filter-chip" data-time="60">60 MIN</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">ENERGY / FATIGUE</span>
+              <div class="chip-row" id="energyFilterRow">
+                <button type="button" class="filter-chip" data-energy="FRESH">FRESH</button>
+                <button type="button" class="filter-chip" data-energy="MODERATE">MOD</button>
+                <button type="button" class="filter-chip" data-energy="LOW">LOW</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="overrideFatigueChk" />
+            <span>Force include recently fatigued patterns (&lt;48h)</span>
+          </label>
+        </div>
+
+        <!-- 48-Hour Fatigue Scan -->
+        <div class="hud-panel" id="fatigueScanPanel">
+          <div class="panel-header" style="margin-bottom:6px;">
+            <h2 class="panel-title">[48H FATIGUE SCAN]</h2>
+            <span class="panel-subtitle" id="fatigueEnvTag">BARS + PACK</span>
+          </div>
+          <div class="mono" id="fatigueScanSummary" style="font-size:12px; color:var(--cyan); line-height:1.45;"></div>
+          <div id="fatigueEnvNote" style="font-size:12px; color:var(--text-muted); margin-top:6px;"></div>
+        </div>
+
+        <!-- Recommended Session Cards -->
+        <div style="display:flex; flex-direction:column; gap:10px;" id="recommendedExercisesList"></div>
+      </section>
+
+      <!-- ==================== TAB 3: LOG ==================== -->
+      <section id="tab-log" class="tab-view" aria-label="Active Instance Logger">
+        <!-- Sticky HUD Rest Countdown Timer -->
+        <div class="hud-panel" id="logTimerPanel">
+          <div class="panel-header" style="margin-bottom:6px;">
+            <h2 class="panel-title">[REST COUNTDOWN TIMER]</h2>
+            <span class="panel-subtitle" id="timerStatusLabel">READY</span>
+          </div>
+          <div class="timer-display-row">
+            <div class="timer-clock" id="mainTimerClock">01:30</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="customTimerSec" class="sys-input" style="width:68px; padding:6px; text-align:center;" min="5" max="900" value="90" aria-label="Custom timer seconds" />
+              <button type="button" class="sys-btn sm primary" id="mainTimerStartPause">START</button>
+              <button type="button" class="sys-btn sm" id="mainTimerReset">RESET</button>
+            </div>
+          </div>
+          <div class="timer-bar"><div class="timer-bar-fill" id="mainTimerBar"></div></div>
+          <div class="chip-row">
+            <button type="button" class="filter-chip timer-preset-btn" data-sec="45">45s</button>
+            <button type="button" class="filter-chip timer-preset-btn" data-sec="60">60s</button>
+            <button type="button" class="filter-chip timer-preset-btn" data-sec="90">90s</button>
+            <button type="button" class="filter-chip timer-preset-btn" data-sec="120">120s</button>
+            <button type="button" class="filter-chip timer-preset-btn" data-sec="180">180s</button>
+          </div>
+        </div>
+
+        <!-- Fast Set / Split Entry -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[ACTIVE INSTANCE LOGGER]</h2>
+            <span class="panel-subtitle" id="logBwBadge">BW: 70 KG</span>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <button type="button" class="filter-chip active" id="modeStrengthBtn" style="text-align:center;">STRENGTH / CALI</button>
+            <button type="button" class="filter-chip" id="modeCardioBtn" style="text-align:center;">SWIM / RUN</button>
+          </div>
+
+          <!-- Previous Best / Target To Beat -->
+          <div class="target-beat-box" id="targetToBeatBox" style="margin-bottom:10px;">
+            <span id="targetToBeatText" class="text-muted">Select an exercise to view previous best</span>
+            <span id="livePrBadge" class="badge mint hidden">NEW PR</span>
+          </div>
+
+          <!-- STRENGTH FORM -->
+          <form id="strengthLogForm" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="form-grid-2">
+              <div style="grid-column: span 2;">
+                <label class="field-label" for="strExerciseInput">EXERCISE</label>
+                <input type="text" id="strExerciseInput" list="strengthExerciseList" class="sys-input" placeholder="e.g., Weighted Pull-Ups" required />
+                <datalist id="strengthExerciseList"></datalist>
+              </div>
+              <div>
+                <label class="field-label" for="strPatternSelect">MOVEMENT PATTERN</label>
+                <select id="strPatternSelect" class="sys-select">
+                  <option value="push">PUSH</option>
+                  <option value="pull">PULL</option>
+                  <option value="legs">LEGS</option>
+                  <option value="core">CORE / OBLIQUES</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="strWeightInput">ADDED / LOAD (KG)</label>
+                <input type="number" id="strWeightInput" class="sys-input" step="0.5" min="0" value="0" />
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div>
+                <label class="field-label" for="strRepsInput">REPS</label>
+                <input type="number" id="strRepsInput" class="sys-input" min="1" max="200" value="8" required />
+              </div>
+              <div>
+                <label class="field-label" for="strRpeInput">RPE (6–10)</label>
+                <input type="number" id="strRpeInput" class="sys-input" step="0.5" min="5" max="10" value="8.5" />
+              </div>
+              <div>
+                <label class="field-label" for="strTempoInput">TEMPO / NOTE</label>
+                <input type="text" id="strTempoInput" class="sys-input" placeholder="3-1-X" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="strIncludeBwChk" />
+              <span>Include Bodyweight in Total Load (Pull-ups, Dips, Muscle-ups, Push-ups)</span>
+            </label>
+
+            <div class="readout-box">
+              <span class="text-muted">TOTAL LOAD:</span>
+              <span class="text-cyan" style="font-weight:700;" id="totalLoadReadout">0.0 kg</span>
+            </div>
+
+            <div class="chip-row">
+              <button type="button" class="filter-chip" id="quickPlusRepBtn">+1 REP</button>
+              <button type="button" class="filter-chip" id="quickPlusKgBtn">+2.5 KG</button>
+              <button type="button" class="filter-chip" id="repeatLastSetBtn">REPEAT LAST SET</button>
+            </div>
+
+            <button type="submit" class="sys-btn primary full" id="submitStrengthBtn">LOG SET</button>
+          </form>
+
+          <!-- SWIM / RUN FORM -->
+          <form id="cardioLogForm" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="form-grid-2">
+              <div style="grid-column: span 2;">
+                <label class="field-label" for="cardioActivityInput">ACTIVITY</label>
+                <input type="text" id="cardioActivityInput" list="cardioActivityList" class="sys-input" placeholder="e.g., 50m Freestyle" required />
+                <datalist id="cardioActivityList"></datalist>
+              </div>
+              <div>
+                <label class="field-label" for="cardioPatternSelect">DISCIPLINE</label>
+                <select id="cardioPatternSelect" class="sys-select">
+                  <option value="swim">SWIM</option>
+                  <option value="run">RUN</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="cardioTimeInput">TIME (MM:SS.S OR SEC)</label>
+                <input type="text" id="cardioTimeInput" class="sys-input" placeholder="e.g., 0:28.6 or 8:18" required />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="cardioDistInput">DISTANCE</label>
+                <input type="number" id="cardioDistInput" class="sys-input" step="0.01" min="0.01" value="50" required />
+              </div>
+              <div>
+                <label class="field-label" for="cardioUnitSelect">UNIT</label>
+                <select id="cardioUnitSelect" class="sys-select">
+                  <option value="m">METERS (m)</option>
+                  <option value="km">KILOMETERS (km)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="cardioNotesInput">SPLIT / PACE NOTES</label>
+              <input type="text" id="cardioNotesInput" class="sys-input" placeholder="e.g., Push-off start, clean flip turn" />
+            </div>
+
+            <div class="readout-box">
+              <span class="text-muted">AUTO PACE:</span>
+              <span class="text-mint" style="font-weight:700;" id="cardioPaceReadout">--</span>
+            </div>
+
+            <button type="submit" class="sys-btn primary full" id="submitCardioBtn">LOG SPLIT</button>
+          </form>
+        </div>
+
+        <!-- Today's Session Log -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[TODAY'S SESSION LOG]</h2>
+            <span class="panel-subtitle" id="todaySetsCount">0 SETS</span>
+          </div>
+          <div class="log-list" id="todayWorkoutsList"></div>
+
+          <div class="divider-line" style="margin-top:12px;"></div>
+          <label class="field-label" for="sessionNoteInput">SESSION QUICK NOTES</label>
+          <textarea id="sessionNoteInput" class="sys-textarea" placeholder="Grip feel, shoulder stability, pool water feel, pacing notes..."></textarea>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SLEEP & CIRCADIAN ==================== -->
+      <section id="tab-sleep" class="tab-view" aria-label="Circadian Rhythm, Sleep and Schedule">
+        <!-- Live Circadian Rhythm Phase -->
+        <div class="hud-panel" id="circadianPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[CIRCADIAN RHYTHM PHASE]</h2>
+            <span class="badge mint" id="circadianClockBadge">--:--</span>
+          </div>
+          <div class="phase-card" id="circadianPhaseCard">
+            <div class="mono text-cyan" style="font-size:12px; font-weight:700;" id="circadianPhaseName">LOADING PHASE...</div>
+            <div style="font-size:13px; color:var(--text-main); margin-top:4px;" id="circadianPhaseDesc"></div>
+          </div>
+          <div class="circadian-timeline-wrap">
+            <div class="circadian-bar" id="circadianTimelineBar"></div>
+            <div class="circadian-needle" id="circadianNeedle" style="left:50%;"></div>
+            <div class="circadian-ticks">
+              <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+            </div>
+          </div>
+          <div class="strip-legend" style="justify-content:flex-start; flex-wrap:wrap; gap:8px;">
+            <span><i class="dot" style="background:rgba(65,95,220,0.85);"></i> Sleep</span>
+            <span><i class="dot" style="background:rgba(255,184,0,0.85);"></i> Light Anchor</span>
+            <span><i class="dot" style="background:rgba(0,216,255,0.85);"></i> Deep Focus</span>
+            <span><i class="dot" style="background:rgba(0,255,163,0.85);"></i> Peak Train</span>
+            <span><i class="dot" style="background:rgba(155,89,255,0.85);"></i> Wind-Down</span>
+          </div>
+        </div>
+
+        <!-- Daily Schedule & Live Notification Engine -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[DAILY SCHEDULE &amp; ALERTS]</h2>
+            <span class="badge" id="notifPermBadge">CHECKING</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:9px;">
+            Live alerts fire automatically while this tab is open. For guaranteed phone lock-screen alerts when closed, sync your schedule to Calendar via <strong class="text-mint">.ICS</strong>.
+          </div>
+          <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;" id="scheduleRowsList"></div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <button type="button" class="sys-btn primary" id="sleepEnableNotifBtn">ENABLE ALERTS</button>
+            <button type="button" class="sys-btn" id="sleepTestNotifBtn">TEST ALERT</button>
+          </div>
+          <button type="button" class="sys-btn mint full" id="sleepSyncIcsBtn">SYNC SCHEDULE TO CALENDAR (.ICS)</button>
+        </div>
+
+        <!-- Sleep Tracker & Recovery Stats -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[SLEEP TRACKER]</h2>
+            <span class="panel-subtitle">TARGET: 8.0H</span>
+          </div>
+
+          <div class="stat-grid-3" style="margin-bottom:10px;">
+            <div class="stat-tile">
+              <div class="stat-val text-cyan" id="sleepAvgVal">--</div>
+              <div class="stat-lbl">7D AVG SLEEP</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val text-mint" id="sleepConsistencyVal">--</div>
+              <div class="stat-lbl">CONSISTENCY</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val text-amber" id="sleepDebtVal">--</div>
+              <div class="stat-lbl">7D SLEEP DEBT</div>
+            </div>
+          </div>
+
+          <form id="sleepLogForm" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="form-grid-3">
+              <div>
+                <label class="field-label" for="sleepDateInput">DATE</label>
+                <input type="date" id="sleepDateInput" class="sys-input" style="padding:8px 6px; font-size:11px;" required />
+              </div>
+              <div>
+                <label class="field-label" for="sleepBedInput">BEDTIME</label>
+                <input type="time" id="sleepBedInput" class="sys-input" value="22:45" required />
+              </div>
+              <div>
+                <label class="field-label" for="sleepWakeInput">WAKE TIME</label>
+                <input type="time" id="sleepWakeInput" class="sys-input" value="06:45" required />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label class="field-label" for="sleepQualitySelect">QUALITY (1–5)</label>
+                <select id="sleepQualitySelect" class="sys-select">
+                  <option value="5">5 — Deep / Restorative</option>
+                  <option value="4" selected>4 — Solid Recovery</option>
+                  <option value="3">3 — Average / Mild Fatigue</option>
+                  <option value="2">2 — Broken / Restless</option>
+                  <option value="1">1 — Poor / Exhausted</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="sleepDurationPreview">CALCULATED DURATION</label>
+                <div class="sys-input mono text-mint" id="sleepDurationPreview" style="font-weight:700;">8h 00m</div>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="sleepNotesInput">SLEEP NOTES (OPTIONAL)</label>
+              <input type="text" id="sleepNotesInput" class="sys-input" placeholder="e.g., Cool room, fell asleep fast, woke once" />
+            </div>
+            <button type="submit" class="sys-btn primary full">LOG SLEEP RECORD</button>
+          </form>
+
+          <div class="divider-line" style="margin:12px 0 8px;"></div>
+          <div class="panel-header" style="margin-bottom:8px;">
+            <h3 class="panel-title" style="font-size:11px;">[RECENT SLEEP LOGS]</h3>
+            <span class="panel-subtitle" id="sleepLogsCount">0 NIGHTS</span>
+          </div>
+          <div class="log-list" id="sleepLogsList"></div>
+        </div>
+
+        <!-- Dynamic Sleep & Circadian Advice -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[SYSTEM SLEEP PROTOCOL]</h2>
+            <span class="panel-subtitle">LIVE ADVICE</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;" id="sleepAdviceList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: STATUS ==================== -->
+      <section id="tab-status" class="tab-view" aria-label="Hunter Status and Benchmarks">
+        <!-- Hunter Rank & Streaks -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[HUNTER STATUS &amp; STREAKS]</h2>
+            <span class="badge mint" id="hunterRankBadge">C-RANK</span>
+          </div>
+          <div class="stat-grid-3" style="margin-bottom:10px;">
+            <div class="stat-tile">
+              <div class="stat-val text-mint" id="statusProteinStreak">0d</div>
+              <div class="stat-lbl">100G+ STREAK</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val text-cyan" id="statusWeeklySessions">0</div>
+              <div class="stat-lbl">SESSIONS / WK</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val text-amber" id="statusTotalPrs">0</div>
+              <div class="stat-lbl">PRs LOGGED</div>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="align-items:end;">
+            <div>
+              <label class="field-label" for="bodyweightInput">BODYWEIGHT (KG)</label>
+              <input type="number" id="bodyweightInput" class="sys-input" step="0.5" min="35" max="180" value="70" />
+            </div>
+            <button type="button" class="sys-btn mint" id="saveBodyweightBtn">UPDATE BW</button>
+          </div>
+        </div>
+
+        <!-- Core Benchmarks -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[CORE BENCHMARK TRACKER]</h2>
+            <span class="panel-subtitle">AUTO + EDITABLE</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;" id="benchmarksList"></div>
+        </div>
+
+        <!-- Benchmark & PR Timeline -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[BENCHMARK &amp; PR LOG]</h2>
+            <span class="panel-subtitle">RECENT RECORDS</span>
+          </div>
+          <div class="log-list" id="prTimelineList"></div>
+        </div>
+
+        <!-- Notifications & Calendar Export -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[ALERTS &amp; CALENDAR SYNC]</h2>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="sys-btn full" id="testNotificationBtn">REQUEST PERMISSION &amp; TEST ALERT</button>
+            <button type="button" class="sys-btn mint full" id="downloadIcsBtn">DOWNLOAD .ICS REMINDERS</button>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+            Generates a recurring calendar file with daily 17:30 training &amp; 20:00 protein floor checks for reliable mobile alerts.
+          </div>
+        </div>
+
+        <!-- Data Persistence & Portability -->
+        <div class="hud-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">[SYSTEM DATA &amp; BACKUP]</h2>
+            <span class="panel-subtitle">LOCALSTORAGE V1</span>
+          </div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <button type="button" class="sys-btn" id="exportJsonBtn">EXPORT JSON</button>
+            <button type="button" class="sys-btn" id="exportCsvBtn">EXPORT CSV</button>
+            <button type="button" class="sys-btn amber" id="importJsonTriggerBtn">IMPORT JSON</button>
+            <button type="button" class="sys-btn crimson" id="resetSampleTriggerBtn">RESET SAMPLE</button>
+          </div>
+          <input type="file" id="importJsonFileInput" accept=".json,application/json" class="hidden" />
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM 4-TAB NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-tab="quests">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>[QUESTS]</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="train">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>[TRAIN NOW]</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="log">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>[LOG]</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="sleep">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>[SLEEP]</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="status">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>[STATUS]</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- NON-BLOCKING UNDO TOAST -->
+  <div class="toast-bar" id="toastBar" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg">Action recorded.</span>
+    <button type="button" class="sys-btn sm amber hidden" id="toastUndoBtn">[UNDO]</button>
+  </div>
+
+  <!-- LEVEL UP / MILESTONE MODAL -->
+  <div class="modal-backdrop" id="milestoneModal" role="dialog" aria-modal="true">
+    <div class="modal-box level-up">
+      <div class="alert-code text-mint" style="font-size:12px;">[SYSTEM NOTIFICATION]</div>
+      <h3 class="head-font text-mint" id="milestoneTitle" style="margin:6px 0; font-size:18px; letter-spacing:0.08em;">MILESTONE UNLOCKED</h3>
+      <p id="milestoneDesc" style="margin:0 0 14px; color:var(--text-main); font-size:14px;"></p>
+      <button type="button" class="sys-btn mint full" id="closeMilestoneBtn">ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <!-- EDIT BENCHMARK MODAL -->
+  <div class="modal-backdrop" id="editBenchModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="panel-header">
+        <h3 class="panel-title" id="editBenchTitle">[EDIT BENCHMARK]</h3>
+      </div>
+      <form id="editBenchForm" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="editBenchId" />
+        <div>
+          <label class="field-label" id="editBenchValLabel" for="editBenchValInput">CURRENT BEST</label>
+          <input type="text" id="editBenchValInput" class="sys-input" required />
+        </div>
+        <div>
+          <label class="field-label" id="editBenchTargetLabel" for="editBenchTargetInput">TARGET GOAL</label>
+          <input type="text" id="editBenchTargetInput" class="sys-input" required />
+        </div>
+        <div class="form-grid-2">
+          <button type="button" class="sys-btn crimson" id="cancelEditBenchBtn">CANCEL</button>
+          <button type="submit" class="sys-btn primary">SAVE</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM RESET SAMPLE MODAL -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="alert-code text-crimson">[SYSTEM WARNING]</div>
+      <h3 class="head-font" style="margin:6px 0 8px; font-size:15px; color:var(--text-main);">RESET TO SAMPLE DATA?</h3>
+      <p style="margin:0 0 14px; font-size:13px; color:var(--text-muted);">
+        This will overwrite your current local logs and restore the pre-loaded baseline workouts, benchmarks, and yesterday's meals. Export JSON first if you want a backup.
+      </p>
+      <div class="form-grid-2">
+        <button type="button" class="sys-btn" id="cancelResetBtn">CANCEL</button>
+        <button type="button" class="sys-btn crimson" id="confirmResetBtn">CONFIRM RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'solo_system_tracker_v1';
+
+      // ---------- LOCAL DATE UTILITIES ----------
+      function getLocalDateStr(dateObj) {
+        const d = dateObj || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function shiftDays(dateObj, deltaDays) {
+        const d = new Date(dateObj.getTime());
+        d.setDate(d.getDate() + deltaDays);
+        return d;
+      }
+
+      function formatTimeHHMM(ts) {
+        const d = new Date(ts);
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function parseTimeToSeconds(str) {
+        if (typeof str === 'number') return str;
+        const clean = String(str || '').trim();
+        if (!clean) return NaN;
+        if (clean.includes(':')) {
+          const parts = clean.split(':').map(Number);
+          if (parts.some(isNaN)) return NaN;
+          if (parts.length === 2) return parts[0] * 60 + parts[1];
+          if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+          return NaN;
+        }
+        const n = parseFloat(clean);
+        return isNaN(n) ? NaN : n;
+      }
+
+      function formatSeconds(sec, showTenths) {
+        if (!isFinite(sec) || sec < 0) return '--';
+        const mins = Math.floor(sec / 60);
+        const rem = sec - mins * 60;
+        const remStr = showTenths
+          ? rem.toFixed(1).padStart(4, '0')
+          : String(Math.round(rem)).padStart(2, '0');
+        if (mins === 0 && showTenths) return rem.toFixed(1) + 's';
+        return mins + ':' + remStr;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function uid(prefix) {
+        return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // ---------- FUEL PRESETS (MEAT & FRUIT ONLY) ----------
+      const FUEL_PRESETS = [
+        { name: 'Steak / Beef 200g', protein: 48, notes: 'High-protein red meat staple', isSurplus: false },
+        { name: 'Chicken Breast 200g', protein: 46, notes: 'Lean poultry protein hit', isSurplus: false },
+        { name: 'Whole Eggs x3', protein: 18, notes: 'Whole eggs + micronutrients', isSurplus: false },
+        { name: 'Salmon / Fish 180g', protein: 38, notes: 'Omega-3 + high protein', isSurplus: false },
+        { name: 'Milk / Dairy Protein', protein: 20, notes: 'Fast liquid protein', isSurplus: false },
+        { name: 'Banana / Fruit Bowl', protein: 2, notes: 'Surplus Boost — fast glycogen', isSurplus: true }
+      ];
+
+      // ---------- TAILORED EXERCISE DATABASE ----------
+      const EXERCISE_POOL = [
+        // HOME
+        {
+          id: 'home_oa_pushup',
+          env: 'HOME',
+          name: 'One-Arm Wide Push-Ups',
+          pattern: 'push',
+          muscles: 'Chest, Anterior Delts, Triceps, Anti-Rotation Core',
+          baseSets: 4,
+          repScheme: '5–8 / side',
+          tempo: '3-1-X',
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 6,
+          cues: [
+            'Widen stance to lock pelvis square—zero hip twist.',
+            'Control a strict 3s eccentric lowering to chest depth.',
+            'Drive explosively through palm while bracing obliques.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'home_deficit_pushup',
+          env: 'HOME',
+          name: 'Slow-Eccentric Deficit Push-Ups',
+          pattern: 'push',
+          muscles: 'Pecs (deep stretch), Triceps, Serratus',
+          baseSets: 4,
+          repScheme: '10–14 reps (pack optional)',
+          tempo: '3-1-1',
+          includeBw: true,
+          defaultWeight: 10,
+          defaultReps: 12,
+          cues: [
+            'Elevate hands on DBs or books for extra chest stretch.',
+            'Pause 1 full second at the bottom without relaxing scapulae.',
+            'Add weighted backpack once 14 slow reps feel clean.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'home_bss',
+          env: 'HOME',
+          name: 'Bulgarian Split Squats (Pack + DBs)',
+          pattern: 'legs',
+          muscles: 'Quads, Glutes, Hip Stabilizers',
+          baseSets: 4,
+          repScheme: '8–12 / leg',
+          tempo: '3-1-1',
+          includeBw: true,
+          defaultWeight: 18,
+          defaultReps: 10,
+          cues: [
+            'Slight forward torso lean to load glute and quad evenly.',
+            'Drop back knee straight down under control for 3 seconds.',
+            'Drive through full front foot without letting knee cave.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'home_sl_rdl',
+          env: 'HOME',
+          name: 'Single-Leg DB RDLs',
+          pattern: 'legs',
+          muscles: 'Hamstrings, Glutes, Foot/Ankle Stability',
+          baseSets: 3,
+          repScheme: '10–12 / leg',
+          tempo: '3-1-1',
+          includeBw: false,
+          defaultWeight: 15,
+          defaultReps: 10,
+          cues: [
+            'Hinge hips back with soft front knee and square pelvis.',
+            'Keep DB close to shin until hamstring tension peaks.',
+            'Squeeze glute cleanly at lockout without lumbar hyperextension.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'home_lat_raise',
+          env: 'HOME',
+          name: 'DB Lateral Raises',
+          pattern: 'push',
+          muscles: 'Medial Deltoids',
+          baseSets: 3,
+          repScheme: '15–20 reps',
+          tempo: '2-1-2',
+          includeBw: false,
+          defaultWeight: 8,
+          defaultReps: 16,
+          cues: [
+            'Lead with elbows slightly forward in the scapular plane.',
+            'Pause briefly at shoulder height—no momentum swing.',
+            'Lower slowly to maintain continuous medial delt tension.'
+          ],
+          priority: 3
+        },
+        {
+          id: 'home_rear_delt',
+          env: 'HOME',
+          name: 'Bent-Over Rear-Delt Flyes',
+          pattern: 'pull',
+          muscles: 'Posterior Delts, Rhomboids, Mid-Traps',
+          baseSets: 3,
+          repScheme: '15–20 reps',
+          tempo: '2-1-2',
+          includeBw: false,
+          defaultWeight: 8,
+          defaultReps: 16,
+          cues: [
+            'Hinge torso near parallel with neutral spine.',
+            'Sweep DBs wide rather than pulling straight back.',
+            'Keep traps depressed away from ears.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'home_db_curls',
+          env: 'HOME',
+          name: 'Strict DB Bicep Curls',
+          pattern: 'pull',
+          muscles: 'Biceps Brachii, Brachialis',
+          baseSets: 3,
+          repScheme: '10–14 reps',
+          tempo: '3-0-1',
+          includeBw: false,
+          defaultWeight: 12,
+          defaultReps: 12,
+          cues: [
+            'Pin elbows slightly ahead of ribs with zero torso sway.',
+            'Supinate pinky high at top contraction.',
+            'Take 3 full seconds on the lowering phase.'
+          ],
+          priority: 3
+        },
+        {
+          id: 'home_oblique_bend',
+          env: 'HOME',
+          name: 'Weighted Oblique Side Bends',
+          pattern: 'core',
+          muscles: 'Internal/External Obliques, QL',
+          baseSets: 3,
+          repScheme: '12–15 / side',
+          tempo: '2-1-1',
+          includeBw: false,
+          defaultWeight: 16,
+          defaultReps: 14,
+          cues: [
+            'Hold heavy pack or DB on one side; move strictly in frontal plane.',
+            'Stretch down under control, then crunch rib toward pelvis.',
+            'Avoid leaning forward or twisting hips.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'home_hollow_vacuum',
+          env: 'HOME',
+          name: 'Hollow-Body Holds + Stomach Vacuums',
+          pattern: 'core',
+          muscles: 'Transverse Abdominis, Rectus Abdominis',
+          baseSets: 3,
+          repScheme: '40s hold + 20s vacuum',
+          tempo: 'ISO',
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 40,
+          cues: [
+            'Glue lower back flat to floor during hollow hold.',
+            'Exhale fully and draw navel inward/upward for stomach vacuums.',
+            'Breathe shallowly without releasing deep core tension.'
+          ],
+          priority: 1,
+          recoveryFriendly: true
+        },
+
+        // BARS + PACK
+        {
+          id: 'bars_muscleup',
+          env: 'BARS',
+          name: 'Explosive Bar Muscle-Ups',
+          pattern: 'pull',
+          muscles: 'Lats, Explosive Pull Power, Transition Triceps',
+          baseSets: 4,
+          repScheme: '2–4 clean reps (unweighted, FIRST)',
+          tempo: 'X-0-2',
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 3,
+          freshFirst: true,
+          cues: [
+            'Perform unweighted FIRST while CNS is completely fresh.',
+            'Pull in a slight C-arc toward lower chest/sternum—not straight up.',
+            'Snap chest over bar fast and lock out dips cleanly.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'bars_wt_pullup',
+          env: 'BARS',
+          name: 'Weighted Pull-Ups (BW + Pack)',
+          pattern: 'pull',
+          muscles: 'Lats, Upper Back, Biceps, Grip',
+          baseSets: 4,
+          repScheme: '5–8 reps @ heavy pack',
+          tempo: '2-1-X',
+          includeBw: true,
+          defaultWeight: 15,
+          defaultReps: 6,
+          cues: [
+            'Start every rep from a full dead-hang with depressed shoulders.',
+            'Drive elbows down to ribs until chin clears bar cleanly.',
+            'Control 2s descent to protect elbows under pack load.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'bars_wt_dips',
+          env: 'BARS',
+          name: 'Weighted Parallel-Bar Dips (BW + Pack)',
+          pattern: 'push',
+          muscles: 'Lower/Mid Chest, Triceps, Front Delts',
+          baseSets: 4,
+          repScheme: '6–10 reps @ heavy pack',
+          tempo: '2-1-X',
+          includeBw: true,
+          defaultWeight: 15,
+          defaultReps: 8,
+          cues: [
+            'Lean torso slightly forward and keep shoulders packed down.',
+            'Descend to 90°+ elbow bend without shrugging.',
+            'Press to full lockout while keeping pack tight to torso.'
+          ],
+          priority: 3
+        },
+        {
+          id: 'bars_highrep_pullup',
+          env: 'BARS',
+          name: 'High-Rep Bodyweight Pull-Ups',
+          pattern: 'pull',
+          muscles: 'Lat Endurance, Forearms (16+ Target)',
+          baseSets: 3,
+          repScheme: '1–2 max-effort sets toward 16+ reps',
+          tempo: '1-0-X',
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 12,
+          cues: [
+            'Keep rhythm crisp and elastic without kipping legs.',
+            'Exhale on each pull; reset grip briefly at bottom only if needed.',
+            'Track consecutive strict reps to push past the 16-rep benchmark.'
+          ],
+          priority: 4
+        },
+        {
+          id: 'bars_hlr',
+          env: 'BARS',
+          name: 'Hanging Leg Raises / Windshield Wipers',
+          pattern: 'core',
+          muscles: 'Lower Abs, Obliques, Hip Flexors, Grip',
+          baseSets: 3,
+          repScheme: '10–14 reps',
+          tempo: '2-1-2',
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 12,
+          cues: [
+            'Initiate with posterior pelvic tilt—curl tailbone toward bar.',
+            'Eliminate body swing between every rep.',
+            'Use windshield wipers at top to hammer rotational obliques.'
+          ],
+          priority: 5,
+          recoveryFriendly: true
+        },
+
+        // GYM
+        {
+          id: 'gym_bench',
+          env: 'GYM',
+          name: 'Barbell Bench Press',
+          pattern: 'push',
+          muscles: 'Pecs, Triceps, Front Delts (60 kg+ Progression)',
+          baseSets: 4,
+          repScheme: '5–6 reps @ 60–67.5 kg',
+          tempo: '2-1-X',
+          includeBw: false,
+          defaultWeight: 62.5,
+          defaultReps: 5,
+          cues: [
+            'Retract & depress scapulae into bench with steady leg drive.',
+            'Lower bar to lower-sternum line with ~45° elbow tuck.',
+            'Pause lightly on chest, then press up and slightly back.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'gym_wt_dips',
+          env: 'GYM',
+          name: 'Weighted Dip Belt Dips',
+          pattern: 'push',
+          muscles: 'Pecs, Triceps, Shoulder Stability',
+          baseSets: 3,
+          repScheme: '6–10 reps',
+          tempo: '2-1-1',
+          includeBw: true,
+          defaultWeight: 15,
+          defaultReps: 8,
+          cues: [
+            'Brace core so plates hang vertically without swinging.',
+            'Control bottom stretch cleanly before driving to lockout.',
+            'Stop 1 rep shy of shoulder rounding.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'gym_smith_incline',
+          env: 'GYM',
+          name: 'Smith Machine Incline Press',
+          pattern: 'push',
+          muscles: 'Upper Chest, Delts, Triceps',
+          baseSets: 3,
+          repScheme: '8–12 reps',
+          tempo: '3-1-1',
+          includeBw: false,
+          defaultWeight: 50,
+          defaultReps: 10,
+          cues: [
+            'Note: Smith bars have counterbalanced tare (often 7–15 kg) & rail friction—track Smith loads separately from free-weight bench.',
+            'Set bench at 30° so bar path aligns with upper sternum.',
+            'Use slow 3s eccentrics to maximize hypertrophy safely.'
+          ],
+          priority: 3
+        },
+        {
+          id: 'gym_cable_row',
+          env: 'GYM',
+          name: 'Seated Cable Row / Weighted Pull-Ups',
+          pattern: 'pull',
+          muscles: 'Mid-Back, Lats, Rear Delts',
+          baseSets: 4,
+          repScheme: '8–12 reps',
+          tempo: '2-1-1',
+          includeBw: false,
+          defaultWeight: 55,
+          defaultReps: 10,
+          cues: [
+            'Pull handle to lower ribs while keeping chest tall.',
+            'Hold 1-second scapular squeeze at peak contraction.',
+            'Allow controlled forward protraction on eccentric.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'gym_squat',
+          env: 'GYM',
+          name: 'Barbell Back Squat / Hack Squat',
+          pattern: 'legs',
+          muscles: 'Quads, Glutes, Core Bracing',
+          baseSets: 4,
+          repScheme: '6–8 reps',
+          tempo: '3-0-X',
+          includeBw: false,
+          defaultWeight: 80,
+          defaultReps: 6,
+          cues: [
+            '360° diaphragmatic brace before unlocking hips and knees.',
+            'Track knees cleanly over mid-foot to parallel or below.',
+            'Drive chest and hips up together out of the hole.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'gym_cable_chop',
+          env: 'GYM',
+          name: 'Cable Woodchoppers',
+          pattern: 'core',
+          muscles: 'Obliques, Rotational Core',
+          baseSets: 3,
+          repScheme: '12 / side',
+          tempo: '2-1-1',
+          includeBw: false,
+          defaultWeight: 20,
+          defaultReps: 12,
+          cues: [
+            'Keep arms long and rotate through thoracic spine, not arms.',
+            'Resist the return pull slowly to load eccentric obliques.',
+            'Plant feet wide for stable anti-sway base.'
+          ],
+          priority: 4,
+          recoveryFriendly: true
+        },
+
+        // POOL
+        {
+          id: 'pool_50_free',
+          env: 'POOL',
+          name: '50m Freestyle Speed Repeats',
+          pattern: 'swim',
+          isCardio: true,
+          defaultDist: 50,
+          defaultUnit: 'm',
+          muscles: 'Anaerobic Sprint Power, Catch Mechanics (< 28.0s Target)',
+          baseSets: 6,
+          repScheme: '6 × 50m @ 27.5–29.0s (Rest 90–120s)',
+          tempo: 'MAX / CLEAN',
+          cues: [
+            'Target split: sub-28.0s (~13.5s first 25m + 14.3s back 25m).',
+            'Keep head neutral, high-elbow early vertical forearm catch.',
+            'Limit breaths to 1–2 total on race-pace 50m efforts.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'pool_400_breast',
+          env: 'POOL',
+          name: '400m Breaststroke Threshold Pacing',
+          pattern: 'swim',
+          isCardio: true,
+          defaultDist: 400,
+          defaultUnit: 'm',
+          muscles: 'Aerobic Swim Endurance, Glide Efficiency (8:18 Target)',
+          baseSets: 1,
+          repScheme: '400m continuous or 4×100m @ 2:04/100m',
+          tempo: '62s / 50m',
+          cues: [
+            '8:18 target = 2:04.5 per 100m (62.2s per 50m).',
+            'Maximize streamline glide after every whip kick—do not rush stroke rate.',
+            'Shoot hands forward fast on recovery with chin tucked.'
+          ],
+          priority: 2
+        },
+        {
+          id: 'pool_50_breast',
+          env: 'POOL',
+          name: '50m Breaststroke Glide & Stroke-Count',
+          pattern: 'swim',
+          isCardio: true,
+          defaultDist: 50,
+          defaultUnit: 'm',
+          muscles: 'Pullout Efficiency, Kick Propulsion',
+          baseSets: 4,
+          repScheme: '4 × 50m @ 58–62s (Rest 45s)',
+          tempo: 'GLIDE FOCUS',
+          cues: [
+            'Hold underwater pullout streamline until momentum slows.',
+            'Count strokes per 25m and aim to keep stroke count low and crisp.',
+            'Drive heels snap-together to finish every kick.'
+          ],
+          priority: 3,
+          recoveryFriendly: true
+        },
+
+        // RUN
+        {
+          id: 'run_800_int',
+          env: 'RUN',
+          name: '800m Speed-Endurance Intervals',
+          pattern: 'run',
+          isCardio: true,
+          defaultDist: 800,
+          defaultUnit: 'm',
+          muscles: 'VO2 Max, Lactate Tolerance (2:20 Target)',
+          baseSets: 4,
+          repScheme: '3–4 × 800m @ 2:20–2:28 (Rest 3:00)',
+          tempo: '1:10 / 400m',
+          cues: [
+            '2:20 800m = 2:55/km (20.6 km/h) -> 70s per 400m lap.',
+            'Stay relaxed through shoulders on lap 1; drive knees on final 250m.',
+            'Take full 3-minute walk/jog recovery so quality stays sharp.'
+          ],
+          priority: 1
+        },
+        {
+          id: 'run_aerobic_tempo',
+          env: 'RUN',
+          name: 'Aerobic Run (13–15 km/h Zone)',
+          pattern: 'run',
+          isCardio: true,
+          defaultDist: 5,
+          defaultUnit: 'km',
+          muscles: 'Aerobic Engine, Running Economy',
+          baseSets: 1,
+          repScheme: '3–6 km @ 13–15 km/h',
+          tempo: '4:37–4:00 /km',
+          cues: [
+            'Pace guide: 13 km/h = 4:37/km | 14 km/h = 4:17/km | 15 km/h = 4:00/km.',
+            'Maintain 175–185 spm cadence with light mid-foot strike.',
+            'Keep breathing rhythmic (2-2 or 3-3) without straining.'
+          ],
+          priority: 2,
+          recoveryFriendly: true
+        }
+      ];
+
+      // ---------- DEFAULT SAMPLE DATA BUILDER ----------
+      function buildSampleData() {
+        const now = new Date();
+        const today = getLocalDateStr(now);
+        const yest = getLocalDateStr(shiftDays(now, -1));
+        const d2 = getLocalDateStr(shiftDays(now, -2));
+        const d3 = getLocalDateStr(shiftDays(now, -3));
+        const d4 = getLocalDateStr(shiftDays(now, -4));
+
+        const hoursAgo = function (h) {
+          return now.getTime() - h * 3600 * 1000;
+        };
+
+        return {
+          version: 1,
+          settings: {
+            bodyweightKg: 70
+          },
+          ui: {
+            activeTab: 'quests',
+            env: 'BARS',
+            time: 30,
+            energy: 'FRESH',
+            overrideFatigue: false
+          },
+          nutrition: {
+            [today]: {
+              meals: [
+                { id: uid('m'), name: 'Whole Eggs x3', protein: 18, notes: 'Morning fuel', ts: hoursAgo(5) },
+                { id: uid('m'), name: 'Chicken Breast 200g', protein: 46, notes: 'Post-class lunch', ts: hoursAgo(2) }
+              ],
+              surplusHit: false,
+              surplusNote: ''
+            },
+            [yest]: {
+              meals: [
+                { id: uid('m'), name: 'Steak / Beef 200g', protein: 48, notes: 'Dinner staple', ts: hoursAgo(22) },
+                { id: uid('m'), name: 'Salmon / Fish 180g', protein: 38, notes: 'Lunch', ts: hoursAgo(29) },
+                { id: uid('m'), name: 'Milk / Dairy Protein', protein: 20, notes: 'Post-bars shake', ts: hoursAgo(25) },
+                { id: uid('m'), name: 'Banana / Fruit Bowl', protein: 2, notes: 'Surplus Boost', ts: hoursAgo(24) }
+              ],
+              surplusHit: true,
+              surplusNote: '~3,000 kcal surplus hit'
+            },
+            [d2]: {
+              meals: [
+                { id: uid('m'), name: 'Chicken Breast 200g', protein: 46, notes: '', ts: hoursAgo(52) },
+                { id: uid('m'), name: 'Steak / Beef 200g', protein: 48, notes: '', ts: hoursAgo(47) },
+                { id: uid('m'), name: 'Whole Eggs x3', protein: 18, notes: '', ts: hoursAgo(56) }
+              ],
+              surplusHit: true,
+              surplusNote: 'Clean surplus'
+            },
+            [d3]: {
+              meals: [
+                { id: uid('m'), name: 'Salmon / Fish 180g', protein: 38, notes: '', ts: hoursAgo(74) },
+                { id: uid('m'), name: 'Steak / Beef 200g', protein: 48, notes: '', ts: hoursAgo(70) },
+                { id: uid('m'), name: 'Milk / Dairy Protein', protein: 20, notes: '', ts: hoursAgo(69) }
+              ],
+              surplusHit: true,
+              surplusNote: ''
+            },
+            [d4]: {
+              meals: [
+                { id: uid('m'), name: 'Chicken Breast 200g', protein: 46, notes: '', ts: hoursAgo(98) },
+                { id: uid('m'), name: 'Milk / Dairy Protein', protein: 20, notes: '', ts: hoursAgo(96) }
+              ],
+              surplusHit: false,
+              surplusNote: ''
+            }
+          },
+          workouts: [
+            {
+              id: uid('w'),
+              date: yest,
+              ts: hoursAgo(18),
+              mode: 'strength',
+              exercise: 'Weighted Pull-Ups (BW + Pack)',
+              pattern: 'pull',
+              weight: 12.5,
+              reps: 6,
+              rpe: 8.5,
+              tempo: '2-1-X',
+              includeBw: true,
+              totalLoad: 82.5,
+              isPr: false
+            },
+            {
+              id: uid('w'),
+              date: yest,
+              ts: hoursAgo(17.8),
+              mode: 'strength',
+              exercise: 'High-Rep Bodyweight Pull-Ups',
+              pattern: 'pull',
+              weight: 0,
+              reps: 12,
+              rpe: 9,
+              tempo: '1-0-X',
+              includeBw: true,
+              totalLoad: 70,
+              isPr: true
+            },
+            {
+              id: uid('w'),
+              date: d2,
+              ts: hoursAgo(44),
+              mode: 'cardio',
+              exercise: '50m Freestyle Speed Repeats',
+              pattern: 'swim',
+              distance: 50,
+              unit: 'm',
+              timeSec: 29.8,
+              notes: 'Push-off sprint',
+              isPr: true
+            },
+            {
+              id: uid('w'),
+              date: d3,
+              ts: hoursAgo(70),
+              mode: 'strength',
+              exercise: 'Barbell Bench Press',
+              pattern: 'push',
+              weight: 60,
+              reps: 5,
+              rpe: 8,
+              tempo: '2-1-X',
+              includeBw: false,
+              totalLoad: 60,
+              isPr: true
+            },
+            {
+              id: uid('w'),
+              date: d4,
+              ts: hoursAgo(94),
+              mode: 'cardio',
+              exercise: '800m Speed-Endurance Intervals',
+              pattern: 'run',
+              distance: 800,
+              unit: 'm',
+              timeSec: 152,
+              notes: '74s + 78s splits',
+              isPr: false
+            }
+          ],
+          sessionNotes: {
+            [today]: ''
+          },
+          benchmarks: [
+            { id: 'pullups', name: 'Consecutive Pull-Ups', type: 'higher', unit: 'reps', current: 12, target: 16, baseline: 8 },
+            { id: 'muscleups', name: 'Clean Bar Muscle-Ups', type: 'higher', unit: 'reps', current: 2, target: 5, baseline: 0 },
+            { id: 'bench', name: 'Barbell Bench Press', type: 'higher', unit: 'kg', current: 60, target: 80, baseline: 50 },
+            { id: 'free50', name: '50m Freestyle', type: 'lower', unit: 'sec', current: 29.8, target: 28.0, baseline: 32.0 },
+            { id: 'breast400', name: '400m Breaststroke', type: 'lower', unit: 'time', current: 522, target: 498, baseline: 560 },
+            { id: 'run800', name: '800m Run', type: 'lower', unit: 'time', current: 152, target: 140, baseline: 170 },
+            { id: 'runpace', name: 'Aerobic Run Pace', type: 'higher', unit: 'km/h', current: 13.4, target: 15.0, baseline: 12.0 }
+          ],
+          prLog: [
+            { id: uid('pr'), date: yest, label: 'Consecutive Pull-Ups', value: '12 reps' },
+            { id: uid('pr'), date: d2, label: '50m Freestyle', value: '29.8s' },
+            { id: uid('pr'), date: d3, label: 'Barbell Bench Press', value: '60 kg × 5' }
+          ],
+          schedule: [
+            { id: 'wake', label: 'Wake-Up & Sunlight Anchor', time: '06:45', enabled: true, desc: 'Get 10-15 min outdoor daylight to lock your circadian clock.' },
+            { id: 'train', label: 'Peak Training Window', time: '17:30', enabled: true, desc: 'Core body temp peaks — prime time for strength, bars, pool, or run.' },
+            { id: 'protein', label: 'Protein Floor Check (100g+)', time: '20:00', enabled: true, desc: 'Verify 100g-135g protein floor and caloric surplus status.' },
+            { id: 'winddown', label: 'Melatonin Wind-Down', time: '22:00', enabled: true, desc: 'Dim bright/overhead lights, stop heavy meals, cool room.' },
+            { id: 'bedtime', label: 'Lights Out / Target Sleep', time: '22:45', enabled: true, desc: 'Target 8.0h recovery sleep for muscle repair and CNS recharge.' }
+          ],
+          sleepLogs: [
+            { id: uid('s'), date: today, bedtime: '23:05', wakeTime: '06:50', durationMin: 465, quality: 4, notes: 'Solid recovery, slight late start' },
+            { id: uid('s'), date: yest, bedtime: '22:40', wakeTime: '06:45', durationMin: 485, quality: 5, notes: 'Deep sleep after weighted bars' },
+            { id: uid('s'), date: d2, bedtime: '23:30', wakeTime: '06:50', durationMin: 440, quality: 3, notes: 'Late screen time delayed sleep onset' },
+            { id: uid('s'), date: d3, bedtime: '22:50', wakeTime: '06:45', durationMin: 475, quality: 4, notes: 'Cool room, woke up sharp' }
+          ],
+          milestonesUnlocked: []
+        };
+      }
+
+      // ---------- STATE MANAGEMENT ----------
+      let state = null;
+      let lastUndoSnapshot = null;
+      let toastTimeout = null;
+      let logMode = 'strength';
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.nutrition && Array.isArray(parsed.workouts) && Array.isArray(parsed.benchmarks)) {
+              state = parsed;
+              if (!state.settings) state.settings = { bodyweightKg: 70 };
+              if (!state.ui) state.ui = { activeTab: 'quests', env: 'BARS', time: 30, energy: 'FRESH', overrideFatigue: false };
+              if (!state.sessionNotes) state.sessionNotes = {};
+              if (!state.prLog) state.prLog = [];
+              if (!state.milestonesUnlocked) state.milestonesUnlocked = [];
+              if (!Array.isArray(state.schedule) || !state.schedule.length) {
+                state.schedule = buildSampleData().schedule;
+              }
+              if (!Array.isArray(state.sleepLogs)) {
+                state.sleepLogs = buildSampleData().sleepLogs;
+              }
+              return;
+            }
+          }
+        } catch (e) {
+          // Storage unavailable or corrupted -> fall back to sample data
+        }
+        state = buildSampleData();
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore quota/sandbox errors gracefully
+        }
+      }
+
+      function captureUndo() {
+        lastUndoSnapshot = JSON.stringify(state);
+      }
+
+      function undoLastAction() {
+        if (!lastUndoSnapshot) return;
+        try {
+          state = JSON.parse(lastUndoSnapshot);
+          lastUndoSnapshot = null;
+          saveState();
+          renderAll();
+          showToast('Last action reverted.', false);
+        } catch (e) {
+          showToast('Unable to revert.', false);
+        }
+      }
+
+      function showToast(msg, allowUndo) {
+        const bar = document.getElementById('toastBar');
+        const msgEl = document.getElementById('toastMsg');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        msgEl.textContent = msg;
+        if (allowUndo && lastUndoSnapshot) {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+        bar.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          bar.classList.remove('show');
+        }, 4200);
+      }
+
+      function showMilestone(title, desc, key) {
+        if (key) {
+          if (state.milestonesUnlocked.includes(key)) return;
+          state.milestonesUnlocked.push(key);
+          saveState();
+        }
+        document.getElementById('milestoneTitle').textContent = title;
+        document.getElementById('milestoneDesc').textContent = desc;
+        document.getElementById('milestoneModal').classList.add('open');
+        playSystemChime(true);
+      }
+
+      // ---------- AUDIO & HAPTIC FEEDBACK ----------
+      let audioCtx = null;
+      function playSystemChime(isLevelUp) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const notes = isLevelUp ? [523.25, 659.25, 783.99, 1046.5] : [660, 880, 1100];
+          const now = audioCtx.currentTime;
+          notes.forEach(function (freq, idx) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.24);
+          });
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      // ---------- REST COUNTDOWN TIMER ----------
+      const timer = {
+        totalSec: 90,
+        remainingSec: 90,
+        running: false,
+        intervalId: null
+      };
+
+      function updateTimerUI() {
+        const mins = Math.floor(timer.remainingSec / 60);
+        const secs = timer.remainingSec % 60;
+        const formatted = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        const pct = timer.totalSec > 0 ? Math.max(0, Math.min(100, (timer.remainingSec / timer.totalSec) * 100)) : 0;
+
+        const mainClock = document.getElementById('mainTimerClock');
+        const drawerClock = document.getElementById('drawerTimerClock');
+        const mainBar = document.getElementById('mainTimerBar');
+        const drawerBar = document.getElementById('drawerTimerBar');
+        const mainBtn = document.getElementById('mainTimerStartPause');
+        const drawerBtn = document.getElementById('drawerStartPauseBtn');
+        const topPill = document.getElementById('topTimerPill');
+        const statusLbl = document.getElementById('timerStatusLabel');
+
+        mainClock.textContent = formatted;
+        drawerClock.textContent = formatted;
+        mainBar.style.width = pct + '%';
+        drawerBar.style.width = pct + '%';
+
+        const isDone = timer.remainingSec === 0 && !timer.running;
+        mainClock.classList.toggle('done', isDone);
+        drawerClock.classList.toggle('done', isDone);
+
+        mainBtn.textContent = timer.running ? 'PAUSE' : 'START';
+        drawerBtn.textContent = timer.running ? 'PAUSE' : 'START';
+        statusLbl.textContent = timer.running ? 'ACTIVE' : (isDone ? 'REST COMPLETE' : 'READY');
+
+        if (timer.running) {
+          topPill.textContent = formatted;
+          topPill.classList.add('timer-running');
+        } else {
+          topPill.textContent = 'TIMER';
+          topPill.classList.remove('timer-running');
+        }
+      }
+
+      function setTimerDuration(sec) {
+        const clean = Math.max(5, Math.min(900, parseInt(sec, 10) || 90));
+        if (timer.intervalId) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+        }
+        timer.running = false;
+        timer.totalSec = clean;
+        timer.remainingSec = clean;
+        document.getElementById('customTimerSec').value = clean;
+        updateTimerUI();
+      }
+
+      function toggleTimer() {
+        if (timer.running) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+          timer.running = false;
+          updateTimerUI();
+          return;
+        }
+        if (timer.remainingSec <= 0) {
+          timer.remainingSec = timer.totalSec;
+        }
+        timer.running = true;
+        updateTimerUI();
+        timer.intervalId = setInterval(function () {
+          timer.remainingSec = Math.max(0, timer.remainingSec - 1);
+          if (timer.remainingSec === 0) {
+            clearInterval(timer.intervalId);
+            timer.intervalId = null;
+            timer.running = false;
+            playSystemChime(false);
+            if (navigator.vibrate) {
+              try { navigator.vibrate([140, 70, 200]); } catch (e) {}
+            }
+            showToast('[SYSTEM] Rest timer complete — ready for next set.', false);
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+
+      // ---------- NUTRITION HELPERS ----------
+      function getDayNutrition(dateStr) {
+        if (!state.nutrition[dateStr]) {
+          state.nutrition[dateStr] = { meals: [], surplusHit: false, surplusNote: '' };
+        }
+        return state.nutrition[dateStr];
+      }
+
+      function getProteinTotal(dateStr) {
+        const day = state.nutrition[dateStr];
+        if (!day || !Array.isArray(day.meals)) return 0;
+        return day.meals.reduce(function (sum, m) { return sum + (Number(m.protein) || 0); }, 0);
+      }
+
+      function computeProteinStreak() {
+        const now = new Date();
+        let streak = 0;
+        const todayStr = getLocalDateStr(now);
+        const startOffset = getProteinTotal(todayStr) >= 100 ? 0 : -1;
+        for (let i = startOffset; i >= -60; i--) {
+          const dStr = getLocalDateStr(shiftDays(now, i));
+          if (getProteinTotal(dStr) >= 100) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function computeWeeklySessions() {
+        const now = new Date();
+        const dayOfWeek = (now.getDay() + 6) % 7; // Mon=0..Sun=6
+        const monday = shiftDays(now, -dayOfWeek);
+        const weekDates = new Set();
+        for (let i = 0; i < 7; i++) {
+          weekDates.add(getLocalDateStr(shiftDays(monday, i)));
+        }
+        const activeDays = new Set();
+        state.workouts.forEach(function (w) {
+          if (weekDates.has(w.date)) activeDays.add(w.date);
+        });
+        return activeDays.size;
+      }
+
+      function addMeal(name, protein, notes) {
+        const today = getLocalDateStr();
+        const beforeProtein = getProteinTotal(today);
+        captureUndo();
+        const day = getDayNutrition(today);
+        day.meals.push({
+          id: uid('m'),
+          name: name.trim(),
+          protein: Math.max(0, Math.round(Number(protein) || 0)),
+          notes: (notes || '').trim(),
+          ts: Date.now()
+        });
+        saveState();
+        renderAll();
+        showToast('Logged: ' + name + ' (+' + Math.round(Number(protein) || 0) + 'g P)', true);
+
+        const afterProtein = getProteinTotal(today);
+        if (beforeProtein < 100 && afterProtein >= 100) {
+          showMilestone(
+            'DAILY PROTEIN FLOOR CLEARED',
+            'You hit ' + afterProtein + 'g protein today. Minimum 100g floor secured—keep pushing into the 135g peak zone.',
+            'floor_' + today
+          );
+        } else if (beforeProtein < 135 && afterProtein >= 135) {
+          showMilestone(
+            'PEAK PROTEIN TARGET ACHIEVED',
+            'You reached ' + afterProtein + 'g protein today! Anabolic recovery capacity maximized.',
+            'peak_' + today
+          );
+        }
+      }
+
+      function deleteMeal(mealId) {
+        const today = getLocalDateStr();
+        const day = getDayNutrition(today);
+        const idx = day.meals.findIndex(function (m) { return m.id === mealId; });
+        if (idx === -1) return;
+        captureUndo();
+        const removed = day.meals.splice(idx, 1)[0];
+        saveState();
+        renderAll();
+        showToast('Deleted: ' + removed.name, true);
+      }
+
+      // ---------- 48-HOUR FATIGUE ENGINE ----------
+      function getRecentFatigueMap() {
+        const cutoff = Date.now() - 48 * 3600 * 1000;
+        const map = {};
+        state.workouts.forEach(function (w) {
+          if (w.ts >= cutoff && w.pattern) {
+            const hrs = Math.max(1, Math.round((Date.now() - w.ts) / 3600000));
+            if (!map[w.pattern] || hrs < map[w.pattern]) {
+              map[w.pattern] = hrs;
+            }
+          }
+        });
+        return map;
+      }
+
+      function getLastPerformanceForExercise(exName) {
+        const target = exName.toLowerCase();
+        const matches = state.workouts
+          .filter(function (w) { return (w.exercise || '').toLowerCase() === target; })
+          .sort(function (a, b) { return b.ts - a.ts; });
+        if (!matches.length) return null;
+        return matches[0];
+      }
+
+      function getBestPerformanceForExercise(exName, mode) {
+        const target = exName.toLowerCase();
+        const matches = state.workouts.filter(function (w) {
+          return (w.exercise || '').toLowerCase() === target && w.mode === mode;
+        });
+        if (!matches.length) return null;
+        if (mode === 'cardio') {
+          return matches.reduce(function (best, cur) {
+            return cur.timeSec < best.timeSec ? cur : best;
+          });
+        }
+        return matches.reduce(function (best, cur) {
+          const curScore = (cur.totalLoad || cur.weight || 0) * 100 + (cur.reps || 0);
+          const bestScore = (best.totalLoad || best.weight || 0) * 100 + (best.reps || 0);
+          return curScore > bestScore ? cur : best;
+        });
+      }
+
+      function formatWorkoutSummary(w) {
+        if (!w) return 'No prior log';
+        if (w.mode === 'cardio') {
+          const distStr = w.distance + w.unit;
+          return distStr + ' in ' + formatSeconds(w.timeSec, w.timeSec < 60);
+        }
+        if (w.includeBw) {
+          return (w.weight > 0 ? 'BW+' + w.weight + 'kg' : 'BW') + ' × ' + w.reps + ' (' + w.totalLoad + 'kg)';
+        }
+        return (w.weight > 0 ? w.weight + 'kg × ' : '') + w.reps + ' reps';
+      }
+
+      // ---------- BENCHMARK AUTO-UPDATER ----------
+      function checkAndUpdateBenchmarks(entry) {
+        const name = (entry.exercise || '').toLowerCase();
+        let triggeredPr = false;
+
+        function updateBench(id, newVal, labelVal) {
+          const b = state.benchmarks.find(function (x) { return x.id === id; });
+          if (!b) return;
+          const isBetter = b.type === 'higher' ? newVal > b.current : newVal < b.current;
+          if (isBetter) {
+            b.current = Number(newVal.toFixed ? newVal.toFixed(2) : newVal);
+            state.prLog.unshift({
+              id: uid('pr'),
+              date: entry.date,
+              label: b.name,
+              value: labelVal
+            });
+            if (state.prLog.length > 20) state.prLog.length = 20;
+            triggeredPr = true;
+            showMilestone(
+              'NEW BENCHMARK PR: ' + b.name.toUpperCase(),
+              'Recorded ' + labelVal + ' — System benchmark updated automatically.',
+              null
+            );
+          }
+        }
+
+        if (entry.mode === 'strength') {
+          if (name.includes('pull-up') && !name.includes('weighted') && entry.weight === 0) {
+            updateBench('pullups', entry.reps, entry.reps + ' reps');
+          } else if (name.includes('pull-up') && entry.weight === 0) {
+            updateBench('pullups', entry.reps, entry.reps + ' reps');
+          }
+          if (name.includes('muscle-up')) {
+            updateBench('muscleups', entry.reps, entry.reps + ' clean reps');
+          }
+          if (name.includes('bench press') && !name.includes('smith')) {
+            updateBench('bench', entry.weight, entry.weight + ' kg × ' + entry.reps);
+          }
+        } else if (entry.mode === 'cardio') {
+          const distM = entry.unit === 'km' ? entry.distance * 1000 : entry.distance;
+          if (entry.pattern === 'swim' && name.includes('free') && Math.abs(distM - 50) < 1) {
+            updateBench('free50', entry.timeSec, formatSeconds(entry.timeSec, true));
+          }
+          if (entry.pattern === 'swim' && name.includes('breast') && Math.abs(distM - 400) < 5) {
+            updateBench('breast400', entry.timeSec, formatSeconds(entry.timeSec, false));
+          }
+          if (entry.pattern === 'run' && Math.abs(distM - 800) < 15) {
+            updateBench('run800', entry.timeSec, formatSeconds(entry.timeSec, false));
+          }
+          if (entry.pattern === 'run' && distM >= 2000 && entry.timeSec > 0) {
+            const kmh = (distM / 1000) / (entry.timeSec / 3600);
+            updateBench('runpace', kmh, kmh.toFixed(1) + ' km/h');
+          }
+        }
+        return triggeredPr;
+      }
+
+      // ---------- RENDERING FUNCTIONS ----------
+      function renderTopHud() {
+        const today = getLocalDateStr();
+        document.getElementById('hudDate').textContent = today;
+        const streak = computeProteinStreak();
+        document.getElementById('hudStreak').textContent = 'STREAK: ' + streak + 'D';
+      }
+
+      function renderQuestsTab() {
+        const now = new Date();
+        const today = getLocalDateStr(now);
+        const hour = now.getHours();
+        const dayData = getDayNutrition(today);
+        const protein = getProteinTotal(today);
+        const trainedToday = state.workouts.some(function (w) { return w.date === today; });
+
+        // Dynamic System Alert Banner
+        const panel = document.getElementById('systemAlertPanel');
+        const codeEl = document.getElementById('systemAlertCode');
+        const msgEl = document.getElementById('systemAlertMsg');
+        const subEl = document.getElementById('systemAlertSub');
+        panel.classList.remove('alert-crimson', 'alert-mint', 'alert-amber');
+
+        const remToFloor = Math.max(0, 100 - protein);
+        const remToPeak = Math.max(0, 135 - protein);
+
+        if (protein >= 135 && dayData.surplusHit) {
+          panel.classList.add('alert-mint');
+          codeEl.className = 'alert-code text-mint';
+          codeEl.textContent = '[SYSTEM CLEAR // OPTIMAL ANABOLIC STATE]';
+          msgEl.textContent = '135G PEAK PROTEIN (' + protein + 'G) & CALORIC SURPLUS ACHIEVED.';
+        } else if (protein >= 100 && dayData.surplusHit) {
+          panel.classList.add('alert-mint');
+          codeEl.className = 'alert-code text-mint';
+          codeEl.textContent = '[SYSTEM STATUS // FLOOR + SURPLUS SECURED]';
+          msgEl.textContent = protein + 'G LOGGED — ' + (remToPeak > 0 ? remToPeak + 'G TO 135G PEAK ZONE.' : 'PEAK ZONE CLEARED.');
+        } else if (protein >= 100 && !dayData.surplusHit) {
+          panel.classList.add('alert-amber');
+          codeEl.className = 'alert-code text-amber';
+          codeEl.textContent = '[SYSTEM NOTICE // SURPLUS PENDING]';
+          msgEl.textContent = '100G FLOOR CLEARED (' + protein + 'G). ADD FRUIT/CARBS TO LOCK CALORIC SURPLUS.';
+        } else if (hour >= 18) {
+          panel.classList.add('alert-crimson');
+          codeEl.className = 'alert-code text-crimson';
+          codeEl.textContent = '[SYSTEM WARNING // PROTEIN DEFICIT]';
+          msgEl.textContent = '[SYSTEM WARNING: ' + remToFloor + 'G PROTEIN REMAINING TO HIT 100G FLOOR]';
+        } else if (hour >= 13 && protein < 50) {
+          panel.classList.add('alert-amber');
+          codeEl.className = 'alert-code text-amber';
+          codeEl.textContent = '[SYSTEM NUDGE // BEHIND PACE]';
+          msgEl.textContent = remToFloor + 'G PROTEIN REMAINING TO HIT 100G FLOOR — LOG A MEAT/EGG STAPLE SOON.';
+        } else {
+          codeEl.className = 'alert-code text-cyan';
+          codeEl.textContent = '[DAILY QUEST // ACTIVE]';
+          msgEl.textContent = remToFloor + 'G PROTEIN REMAINING TO HIT 100G FLOOR (' + remToPeak + 'G TO 135G TARGET).';
+        }
+
+        subEl.textContent = trainedToday
+          ? 'Training Quest: COMPLETED today. Prioritize protein & sleep.'
+          : (hour >= 17 ? 'Training Quest: No session logged yet today — check [TRAIN NOW].' : 'Training Quest: Ready when you are.');
+
+        // 7-Day Quest Strip (M T W T F S S)
+        const weekStrip = document.getElementById('weekStrip');
+        const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+        const dow = (now.getDay() + 6) % 7;
+        const monday = shiftDays(now, -dow);
+        let stripHtml = '';
+        for (let i = 0; i < 7; i++) {
+          const d = shiftDays(monday, i);
+          const dStr = getLocalDateStr(d);
+          const pVal = getProteinTotal(dStr);
+          const tHit = state.workouts.some(function (w) { return w.date === dStr; });
+          const pClass = pVal >= 100 ? 'p-hit' : (pVal > 0 ? 'p-part' : '');
+          const tClass = tHit ? 't-hit' : '';
+          stripHtml += '<div class="day-cell ' + (dStr === today ? 'today' : '') + '">' +
+            '<span class="day-letter">' + letters[i] + '</span>' +
+            '<div class="day-dots">' +
+              '<span class="dot ' + pClass + '" title="Protein: ' + pVal + 'g"></span>' +
+              '<span class="dot ' + tClass + '" title="' + (tHit ? 'Trained' : 'Rest') + '"></span>' +
+            '</div>' +
+          '</div>';
+        }
+        weekStrip.innerHTML = stripHtml;
+
+        // Protein Progress Bar (0 to 150g scale -> 100g = 66.67%, 135g = 90%)
+        const bigNum = document.getElementById('proteinTodayNum');
+        bigNum.textContent = protein + 'g';
+        bigNum.classList.toggle('hit', protein >= 100);
+
+        const fillEl = document.getElementById('proteinProgressFill');
+        const pct = Math.min(100, (protein / 150) * 100);
+        fillEl.style.width = pct + '%';
+        fillEl.classList.toggle('floor-hit', protein >= 100);
+
+        const statusBadge = document.getElementById('proteinStatusBadge');
+        const remText = document.getElementById('proteinRemainingText');
+        if (protein >= 135) {
+          statusBadge.textContent = 'PEAK TARGET HIT';
+          statusBadge.className = 'panel-subtitle text-mint';
+          remText.textContent = '+' + (protein - 135) + 'g above 135g peak';
+        } else if (protein >= 100) {
+          statusBadge.textContent = 'IN TARGET ZONE';
+          statusBadge.className = 'panel-subtitle text-mint';
+          remText.textContent = 'Floor cleared | ' + remToPeak + 'g to 135g';
+        } else {
+          statusBadge.textContent = 'FLOOR: 100G';
+          statusBadge.className = 'panel-subtitle text-amber';
+          remText.textContent = remToFloor + 'g remaining to 100g';
+        }
+
+        // Surplus Toggle & Note
+        const surplusBtn = document.getElementById('surplusToggleBtn');
+        surplusBtn.textContent = dayData.surplusHit ? '[ACHIEVED]' : '[PENDING]';
+        surplusBtn.classList.toggle('achieved', !!dayData.surplusHit);
+        const surplusNoteEl = document.getElementById('surplusNoteInput');
+        if (document.activeElement !== surplusNoteEl) {
+          surplusNoteEl.value = dayData.surplusNote || '';
+        }
+
+        // Fuel Presets
+        const presetGrid = document.getElementById('fuelPresetGrid');
+        presetGrid.innerHTML = FUEL_PRESETS.map(function (p, idx) {
+          return '<button type="button" class="preset-btn" data-preset-idx="' + idx + '">' +
+            '<span class="preset-name">' + escapeHtml(p.name) + '</span>' +
+            '<span class="preset-meta ' + (p.isSurplus ? 'surplus' : '') + '">+' + p.protein + 'g P' + (p.isSurplus ? ' • SURPLUS' : '') + '</span>' +
+          '</button>';
+        }).join('');
+
+        // Today's Logged Meals
+        const listEl = document.getElementById('todayMealsList');
+        document.getElementById('todayMealCount').textContent = dayData.meals.length + (dayData.meals.length === 1 ? ' ENTRY' : ' ENTRIES');
+        if (!dayData.meals.length) {
+          listEl.innerHTML = '<div class="empty-state">No fuel logged today yet. Tap a preset above to begin.</div>';
+        } else {
+          listEl.innerHTML = dayData.meals.slice().reverse().map(function (m) {
+            return '<div class="log-item">' +
+              '<div class="log-item-main">' +
+                '<div class="log-item-title">' +
+                  '<span>' + escapeHtml(m.name) + '</span>' +
+                  '<span class="badge mint">+' + m.protein + 'G P</span>' +
+                '</div>' +
+                '<div class="log-item-sub">' + formatTimeHHMM(m.ts) + (m.notes ? ' • ' + escapeHtml(m.notes) : '') + '</div>' +
+              '</div>' +
+              '<button type="button" class="icon-btn del" data-del-meal="' + m.id + '" aria-label="Delete meal">×</button>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      function renderTrainTab() {
+        const env = state.ui.env || 'BARS';
+        const time = state.ui.time || 30;
+        const energy = state.ui.energy || 'FRESH';
+        const overrideFatigue = !!state.ui.overrideFatigue;
+
+        // Sync active chips
+        document.querySelectorAll('#envFilterRow .filter-chip').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.env === env);
+        });
+        document.querySelectorAll('#timeFilterRow .filter-chip').forEach(function (b) {
+          b.classList.toggle('active', Number(b.dataset.time) === time);
+        });
+        document.querySelectorAll('#energyFilterRow .filter-chip').forEach(function (b) {
+          b.classList.remove('active', 'active-mint', 'active-amber');
+          if (b.dataset.energy === energy) {
+            b.classList.add(energy === 'FRESH' ? 'active-mint' : (energy === 'LOW' ? 'active-amber' : 'active'));
+          }
+        });
+        document.getElementById('overrideFatigueChk').checked = overrideFatigue;
+
+        // 48h Fatigue Scan
+        const fatigueMap = getRecentFatigueMap();
+        const fatiguedPatterns = Object.keys(fatigueMap);
+        const allPatterns = ['push', 'pull', 'legs', 'core'];
+        const freshPatterns = allPatterns.filter(function (p) { return !fatigueMap[p]; });
+
+        const envLabelMap = { HOME: 'HOME', BARS: 'BARS + PACK', GYM: 'GYM', POOL: 'LAP POOL', RUN: 'ROAD / TRACK' };
+        document.getElementById('fatigueEnvTag').textContent = envLabelMap[env] || env;
+
+        const scanEl = document.getElementById('fatigueScanSummary');
+        const noteEl = document.getElementById('fatigueEnvNote');
+        if (fatiguedPatterns.length) {
+          const loadList = fatiguedPatterns.map(function (p) { return p.toUpperCase() + ' ' + fatigueMap[p] + 'H AGO'; }).join(', ');
+          const prioList = freshPatterns.length ? freshPatterns.map(function (p) { return p.toUpperCase(); }).join(' / ') : 'RECOVERY / TECHNIQUE';
+          scanEl.textContent = '[RECENT LOAD: ' + loadList + ' — PRIORITIZING ' + prioList + ']';
+        } else {
+          scanEl.textContent = '[ALL PATTERNS FRESH (>48H RECOVERY) — FULL INTENSITY AUTHORIZED]';
+        }
+
+        const envNotes = {
+          HOME: 'Home Mode: Unilateral stability, 3s slow eccentrics, light DBs + weighted backpack high-tension focus.',
+          BARS: 'Bars + Pack Mode: Explosive unweighted Muscle-Ups sequenced FIRST while fresh, then heavy pack strength & high-rep volume.',
+          GYM: 'Gym Mode: Free-weight Barbell Bench (60kg+ baseline) prioritized; Smith machine notes account for rail friction & tare.',
+          POOL: 'Pool Mode: 50m Freestyle (<28.0s) sprint speed & 400m Breaststroke (8:18 = 2:04.5/100m) pacing targets.',
+          RUN: 'Run Mode: 800m intervals (2:20 = 1:10/400m) & 13–15 km/h aerobic runs (4:37–4:00/km).'
+        };
+        noteEl.textContent = envNotes[env] || '';
+
+        // Filter & Sort Exercises
+        let pool = EXERCISE_POOL.filter(function (ex) { return ex.env === env; });
+
+        // Scale count by time
+        const maxCount = time === 15 ? 3 : (time === 30 ? 4 : 6);
+        const setDelta = time === 15 ? -1 : (time === 60 ? 1 : 0);
+        const energySetDelta = energy === 'LOW' ? -1 : 0;
+
+        pool = pool.map(function (ex) {
+          const hrsAgo = fatigueMap[ex.pattern] || null;
+          const isFatigued = hrsAgo !== null;
+          let score = ex.priority * 10;
+          if (env === 'BARS' && ex.freshFirst && energy === 'FRESH') score -= 25;
+          if (isFatigued && !overrideFatigue && env !== 'POOL' && env !== 'RUN') score += 50;
+          if (energy === 'LOW' && ex.recoveryFriendly) score -= 20;
+          if (energy === 'LOW' && ex.freshFirst) score += 30;
+          return { ex: ex, hrsAgo: hrsAgo, isFatigued: isFatigued, score: score };
+        });
+
+        pool.sort(function (a, b) { return a.score - b.score; });
+
+        // Deprioritize fatigued if enough fresh options exist
+        let selected = pool;
+        if (!overrideFatigue && env !== 'POOL' && env !== 'RUN') {
+          const freshOnly = pool.filter(function (item) { return !item.isFatigued; });
+          if (freshOnly.length >= Math.min(2, maxCount)) {
+            selected = freshOnly.concat(pool.filter(function (item) { return item.isFatigued; }));
+          }
+        }
+        selected = selected.slice(0, maxCount);
+
+        const listEl = document.getElementById('recommendedExercisesList');
+        listEl.innerHTML = selected.map(function (item, idx) {
+          const ex = item.ex;
+          const lastPerf = getLastPerformanceForExercise(ex.name);
+          const sets = Math.max(1, ex.baseSets + setDelta + energySetDelta);
+
+          let whyNow = '';
+          if (ex.freshFirst && energy === 'FRESH') {
+            whyNow = 'CNS FRESH — Sequenced #1 for peak explosive bar transition.';
+          } else if (energy === 'LOW') {
+            whyNow = ex.recoveryFriendly
+              ? 'LOW ENERGY — Prioritized for core/technique/aerobic recovery.'
+              : 'LOW ENERGY — Volume scaled down (' + sets + ' sets) to preserve quality.';
+          } else if (item.isFatigued) {
+            whyNow = 'NOTE: ' + ex.pattern.toUpperCase() + ' trained ' + item.hrsAgo + 'h ago — keep RPE ≤ 8 or swap.';
+          } else {
+            whyNow = ex.pattern.toUpperCase() + ' pattern is fresh (>48h) — optimal window for progressive overload.';
+          }
+
+          const cardClass = ex.freshFirst && energy === 'FRESH'
+            ? 'fresh-priority'
+            : (item.isFatigued ? 'fatigued' : '');
+
+          return '<article class="exercise-card ' + cardClass + '">' +
+            '<div class="ex-top">' +
+              '<div>' +
+                '<h3 class="ex-name">' + (idx + 1) + '. ' + escapeHtml(ex.name) + '</h3>' +
+                '<div class="ex-muscles">' + escapeHtml(ex.muscles) + '</div>' +
+              '</div>' +
+              '<span class="badge ' + (item.isFatigued ? 'amber' : 'mint') + '">' + ex.pattern.toUpperCase() + '</span>' +
+            '</div>' +
+            '<div class="ex-why">[WHY NOW] ' + escapeHtml(whyNow) + '</div>' +
+            '<div class="ex-metrics">' +
+              '<div><span class="text-muted">PRESCRIPTION:</span><br><strong class="text-cyan">' + sets + ' × ' + escapeHtml(ex.repScheme) + '</strong></div>' +
+              '<div><span class="text-muted">TEMPO / PACE:</span><br><strong class="text-mint">' + escapeHtml(ex.tempo) + '</strong></div>' +
+              '<div style="grid-column: span 2; border-top:1px solid rgba(0,216,255,0.14); padding-top:5px;">' +
+                '<span class="text-muted">LAST LOGGED: </span>' +
+                '<span class="text-main">' + escapeHtml(formatWorkoutSummary(lastPerf)) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<ul class="ex-cues">' +
+              ex.cues.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') +
+            '</ul>' +
+            '<button type="button" class="sys-btn primary full" data-load-ex="' + ex.id + '">[LOAD INTO LOG]</button>' +
+          '</article>';
+        }).join('');
+      }
+
+      function populateExerciseDatalists() {
+        const strList = document.getElementById('strengthExerciseList');
+        const cardioList = document.getElementById('cardioActivityList');
+        const strNames = new Set();
+        const cardioNames = new Set();
+        EXERCISE_POOL.forEach(function (ex) {
+          if (ex.isCardio) cardioNames.add(ex.name);
+          else strNames.add(ex.name);
+        });
+        state.workouts.forEach(function (w) {
+          if (w.mode === 'cardio') cardioNames.add(w.exercise);
+          else strNames.add(w.exercise);
+        });
+        strList.innerHTML = Array.from(strNames).map(function (n) { return '<option value="' + escapeHtml(n) + '">'; }).join('');
+        cardioList.innerHTML = Array.from(cardioNames).map(function (n) { return '<option value="' + escapeHtml(n) + '">'; }).join('');
+      }
+
+      function updateLogLiveReadouts() {
+        const bw = Number(state.settings.bodyweightKg) || 70;
+        document.getElementById('logBwBadge').textContent = 'BW: ' + bw + ' KG';
+
+        if (logMode === 'strength') {
+          const exName = document.getElementById('strExerciseInput').value.trim();
+          const weight = parseFloat(document.getElementById('strWeightInput').value) || 0;
+          const reps = parseInt(document.getElementById('strRepsInput').value, 10) || 0;
+          const incBw = document.getElementById('strIncludeBwChk').checked;
+          const total = incBw ? (bw + weight) : weight;
+          document.getElementById('totalLoadReadout').textContent = incBw
+            ? ('BW ' + bw + ' + ' + weight + ' = ' + total.toFixed(1) + ' kg')
+            : (total.toFixed(1) + ' kg');
+
+          const best = exName ? getBestPerformanceForExercise(exName, 'strength') : null;
+          const targetEl = document.getElementById('targetToBeatText');
+          const prBadge = document.getElementById('livePrBadge');
+          if (best) {
+            targetEl.textContent = 'TARGET TO BEAT: ' + formatWorkoutSummary(best);
+            const curScore = total * 100 + reps;
+            const bestScore = (best.totalLoad || best.weight || 0) * 100 + (best.reps || 0);
+            prBadge.classList.toggle('hidden', !(reps > 0 && curScore > bestScore));
+          } else {
+            targetEl.textContent = exName ? 'FIRST RECORD FOR THIS EXERCISE' : 'Select an exercise to view previous best';
+            prBadge.classList.add('hidden');
+          }
+        } else {
+          const actName = document.getElementById('cardioActivityInput').value.trim();
+          const pattern = document.getElementById('cardioPatternSelect').value;
+          const dist = parseFloat(document.getElementById('cardioDistInput').value) || 0;
+          const unit = document.getElementById('cardioUnitSelect').value;
+          const sec = parseTimeToSeconds(document.getElementById('cardioTimeInput').value);
+          const paceEl = document.getElementById('cardioPaceReadout');
+
+          const distM = unit === 'km' ? dist * 1000 : dist;
+          if (distM > 0 && isFinite(sec) && sec > 0) {
+            if (pattern === 'swim') {
+              const sec50 = sec / (distM / 50);
+              const sec100 = sec / (distM / 100);
+              paceEl.textContent = sec50.toFixed(1) + 's/50m  |  ' + formatSeconds(sec100, false) + '/100m';
+            } else {
+              const km = distM / 1000;
+              const kmh = km / (sec / 3600);
+              const secPerKm = sec / km;
+              paceEl.textContent = kmh.toFixed(2) + ' km/h  |  ' + formatSeconds(secPerKm, false) + '/km';
+            }
+          } else {
+            paceEl.textContent = '--';
+          }
+
+          const best = actName ? getBestPerformanceForExercise(actName, 'cardio') : null;
+          const targetEl = document.getElementById('targetToBeatText');
+          const prBadge = document.getElementById('livePrBadge');
+          if (best) {
+            targetEl.textContent = 'BEST TO BEAT: ' + formatWorkoutSummary(best);
+            prBadge.classList.toggle('hidden', !(isFinite(sec) && sec > 0 && sec < best.timeSec));
+          } else {
+            targetEl.textContent = actName ? 'FIRST RECORD FOR THIS ACTIVITY' : 'Select an activity to view previous best';
+            prBadge.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderLogTab() {
+        populateExerciseDatalists();
+        updateLogLiveReadouts();
+
+        const today = getLocalDateStr();
+        const todaySets = state.workouts
+          .filter(function (w) { return w.date === today; })
+          .sort(function (a, b) { return b.ts - a.ts; });
+
+        document.getElementById('todaySetsCount').textContent = todaySets.length + (todaySets.length === 1 ? ' SET' : ' SETS');
+        const listEl = document.getElementById('todayWorkoutsList');
+
+        if (!todaySets.length) {
+          listEl.innerHTML = '<div class="empty-state">No sets or splits logged today yet. Load an exercise from [TRAIN NOW] or log above.</div>';
+        } else {
+          listEl.innerHTML = todaySets.map(function (w) {
+            let sub = formatTimeHHMM(w.ts) + ' • ' + formatWorkoutSummary(w);
+            if (w.mode === 'strength') {
+              if (w.rpe) sub += ' • RPE ' + w.rpe;
+              if (w.tempo) sub += ' • ' + w.tempo;
+            } else if (w.notes) {
+              sub += ' • ' + w.notes;
+            }
+            return '<div class="log-item">' +
+              '<div class="log-item-main">' +
+                '<div class="log-item-title">' +
+                  '<span>' + escapeHtml(w.exercise) + '</span>' +
+                  '<span class="badge">' + escapeHtml((w.pattern || '').toUpperCase()) + '</span>' +
+                  (w.isPr ? '<span class="badge mint">NEW PR</span>' : '') +
+                '</div>' +
+                '<div class="log-item-sub">' + escapeHtml(sub) + '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:4px;">' +
+                '<button type="button" class="icon-btn" data-edit-set="' + w.id + '">EDIT</button>' +
+                '<button type="button" class="icon-btn del" data-del-set="' + w.id + '">×</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        const noteEl = document.getElementById('sessionNoteInput');
+        if (document.activeElement !== noteEl) {
+          noteEl.value = state.sessionNotes[today] || '';
+        }
+      }
+
+      function formatBenchValue(b, val) {
+        if (b.unit === 'time') return formatSeconds(val, false);
+        if (b.unit === 'sec') return Number(val).toFixed(1) + 's';
+        if (b.unit === 'km/h') return Number(val).toFixed(1) + ' km/h';
+        return val + ' ' + b.unit;
+      }
+
+      function calcBenchProgress(b) {
+        if (b.type === 'higher') {
+          const span = b.target - b.baseline;
+          if (span <= 0) return b.current >= b.target ? 100 : 0;
+          return Math.max(0, Math.min(100, Math.round(((b.current - b.baseline) / span) * 100)));
+        } else {
+          const span = b.baseline - b.target;
+          if (span <= 0) return b.current <= b.target ? 100 : 0;
+          return Math.max(0, Math.min(100, Math.round(((b.baseline - b.current) / span) * 100)));
+        }
+      }
+
+      function renderStatusTab() {
+        const streak = computeProteinStreak();
+        const weekly = computeWeeklySessions();
+        const prs = state.prLog.length;
+
+        document.getElementById('statusProteinStreak').textContent = streak + 'd';
+        document.getElementById('statusWeeklySessions').textContent = String(weekly);
+        document.getElementById('statusTotalPrs').textContent = String(prs);
+
+        // Derive Hunter Rank
+        const score = streak * 2 + weekly * 3 + prs * 4;
+        const rank = score >= 45 ? 'S-RANK' : score >= 32 ? 'A-RANK' : score >= 20 ? 'B-RANK' : score >= 10 ? 'C-RANK' : 'D-RANK';
+        document.getElementById('hunterRankBadge').textContent = rank;
+
+        const bwInput = document.getElementById('bodyweightInput');
+        if (document.activeElement !== bwInput) {
+          bwInput.value = state.settings.bodyweightKg || 70;
+        }
+
+        // Benchmarks List
+        const benchEl = document.getElementById('benchmarksList');
+        benchEl.innerHTML = state.benchmarks.map(function (b) {
+          const pct = calcBenchProgress(b);
+          const complete = pct >= 100;
+          return '<div class="bench-card">' +
+            '<div class="bench-top">' +
+              '<div>' +
+                '<div style="font-weight:700; font-size:14px; color:var(--text-main);">' + escapeHtml(b.name) + '</div>' +
+                '<div class="mono" style="font-size:11px; color:var(--text-muted);">' +
+                  'BEST: <span class="' + (complete ? 'text-mint' : 'text-cyan') + '" style="font-weight:700;">' + escapeHtml(formatBenchValue(b, b.current)) + '</span>' +
+                  '  |  GOAL: ' + escapeHtml(formatBenchValue(b, b.target)) +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px;">' +
+                '<span class="mono ' + (complete ? 'text-mint' : 'text-cyan') + '" style="font-size:12px; font-weight:700;">' + pct + '%</span>' +
+                '<button type="button" class="icon-btn" data-edit-bench="' + b.id + '">EDIT</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="bench-bar"><div class="bench-fill ' + (complete ? 'complete' : '') + '" style="width:' + pct + '%;"></div></div>' +
+          '</div>';
+        }).join('');
+
+        // PR Timeline
+        const prEl = document.getElementById('prTimelineList');
+        if (!state.prLog.length) {
+          prEl.innerHTML = '<div class="empty-state">No personal records logged yet. Beat a benchmark in [LOG] to record a PR.</div>';
+        } else {
+          prEl.innerHTML = state.prLog.slice(0, 10).map(function (p) {
+            return '<div class="log-item">' +
+              '<div class="log-item-main">' +
+                '<div class="log-item-title">' +
+                  '<span>' + escapeHtml(p.label) + '</span>' +
+                  '<span class="badge mint">' + escapeHtml(p.value) + '</span>' +
+                '</div>' +
+                '<div class="log-item-sub">' + escapeHtml(p.date) + '</div>' +
+              '</div>' +
+              '<span class="mono text-mint" style="font-size:11px; font-weight:700;">[PR]</span>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      // ---------- CIRCADIAN, SLEEP & LIVE NOTIFICATION ENGINE ----------
+      function hhmmToMin(str) {
+        if (!str || !String(str).includes(':')) return 0;
+        const p = String(str).split(':').map(Number);
+        return ((p[0] || 0) * 60 + (p[1] || 0)) % 1440;
+      }
+
+      function computeSleepDurationMin(bedStr, wakeStr) {
+        const b = hhmmToMin(bedStr);
+        const w = hhmmToMin(wakeStr);
+        let diff = w - b;
+        if (diff <= 0) diff += 1440;
+        return diff;
+      }
+
+      function formatDurationMin(mins) {
+        const m = Math.max(0, Math.round(mins || 0));
+        const h = Math.floor(m / 60);
+        const r = m % 60;
+        return h + 'h ' + String(r).padStart(2, '0') + 'm';
+      }
+
+      function getScheduleItem(id, fallbackTime) {
+        const found = (state.schedule || []).find(function (s) { return s.id === id; });
+        return found ? found.time : fallbackTime;
+      }
+
+      function updateSleepDurationPreview() {
+        const bed = document.getElementById('sleepBedInput').value;
+        const wake = document.getElementById('sleepWakeInput').value;
+        const mins = computeSleepDurationMin(bed, wake);
+        document.getElementById('sleepDurationPreview').textContent = formatDurationMin(mins);
+      }
+
+      function getNotificationStatusText() {
+        if (!('Notification' in window)) return 'USE .ICS';
+        if (Notification.permission === 'granted') return 'LIVE: ON';
+        if (Notification.permission === 'denied') return 'BLOCKED';
+        return 'TAP ENABLE';
+      }
+
+      function dispatchSystemNotification(title, body) {
+        playSystemChime(false);
+        showToast(title + ' — ' + body, false);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(title, { body: body });
+          } catch (e) {}
+        }
+      }
+
+      function requestAndTestNotification() {
+        if (!('Notification' in window)) {
+          showToast('Browser notifications unavailable here — use [SYNC SCHEDULE TO .ICS] for phone alerts.', false);
+          renderSleepTab();
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          dispatchSystemNotification('[SYSTEM ALERT]', 'Live alerts active! Protein, training, and sleep reminders are armed.');
+          renderSleepTab();
+          return;
+        }
+        Notification.requestPermission().then(function (perm) {
+          if (perm === 'granted') {
+            dispatchSystemNotification('[SYSTEM ALERT]', 'Live notifications enabled. Stay locked in, Hunter.');
+          } else {
+            showToast('Browser blocked alerts — download the .ICS file to get guaranteed mobile calendar notifications.', false);
+          }
+          renderSleepTab();
+        }).catch(function () {
+          showToast('Notification prompt unavailable in preview — download .ICS for reliable phone alerts.', false);
+          renderSleepTab();
+        });
+      }
+
+      const firedAlertsThisDay = {};
+      function checkScheduledAlerts() {
+        const now = new Date();
+        const today = getLocalDateStr(now);
+        const curHHMM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        (state.schedule || []).forEach(function (item) {
+          if (!item.enabled || item.time !== curHHMM) return;
+          const key = today + '_' + item.id + '_' + curHHMM;
+          if (firedAlertsThisDay[key]) return;
+          firedAlertsThisDay[key] = true;
+          dispatchSystemNotification('[SYSTEM SCHEDULE] ' + item.label.toUpperCase(), item.desc || 'Scheduled anchor time reached.');
+        });
+      }
+
+      function renderSleepTab() {
+        const now = new Date();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        const nowHHMM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        document.getElementById('circadianClockBadge').textContent = nowHHMM;
+
+        const wakeMin = hhmmToMin(getScheduleItem('wake', '06:45'));
+        const bedMin = hhmmToMin(getScheduleItem('bedtime', '22:45'));
+        const windMin = (bedMin - 90 + 1440) % 1440;
+
+        // Calculate minutes since wake (0..1439)
+        const sinceWake = (nowMin - wakeMin + 1440) % 1440;
+        const awakeWindow = (bedMin - wakeMin + 1440) % 1440;
+
+        let phaseName = '';
+        let phaseDesc = '';
+        let phaseAccent = 'var(--cyan)';
+        if (sinceWake >= awakeWindow) {
+          phaseName = 'DEEP & REM RECOVERY WINDOW';
+          phaseDesc = 'Melatonin is elevated. Deep slow-wave sleep drives growth hormone & muscle repair early; REM consolidates motor skills later. Keep room cool and dark.';
+          phaseAccent = '#7C9CFF';
+        } else if (sinceWake < 120) {
+          phaseName = 'CORTISOL PEAK // MORNING LIGHT ANCHOR';
+          phaseDesc = 'First 2 hours post-wake: get 10–15 min of outdoor sunlight immediately to suppress residual melatonin and start the ~15-hour countdown to tonight\'s sleep.';
+          phaseAccent = 'var(--amber)';
+        } else if (sinceWake < 360) {
+          phaseName = 'COGNITIVE & DEEP FOCUS PEAK';
+          phaseDesc = 'Alertness and analytical focus are peaking. Ideal window for study, demanding mental tasks, and technical skill work.';
+          phaseAccent = 'var(--cyan)';
+        } else if (sinceWake < 510) {
+          phaseName = 'MID-DAY CIRCADIAN DIP';
+          phaseDesc = 'Natural afternoon dip in core alertness. Eat a protein-anchored meal, take a brief walk, or use a 15–20 min power rest if fatigued.';
+          phaseAccent = '#82A4C7';
+        } else if (sinceWake < awakeWindow - 90) {
+          phaseName = 'PHYSICAL PERFORMANCE PEAK (CORE TEMP HIGH)';
+          phaseDesc = 'Core body temperature, grip strength, and reaction speed peak here—prime window for heavy bench, muscle-ups, sprints, or fast 50m freestyle splits.';
+          phaseAccent = 'var(--mint)';
+        } else {
+          phaseName = 'MELATONIN ONSET // WIND-DOWN PHASE';
+          phaseDesc = 'Final 90 minutes before target bedtime: dim overhead lights, enable night shift on screens, stop intense workouts, and let core body temperature drop.';
+          phaseAccent = '#B784FF';
+        }
+
+        const phaseCard = document.getElementById('circadianPhaseCard');
+        phaseCard.style.borderLeftColor = phaseAccent;
+        const phaseNameEl = document.getElementById('circadianPhaseName');
+        phaseNameEl.textContent = phaseName;
+        phaseNameEl.style.color = phaseAccent;
+        document.getElementById('circadianPhaseDesc').textContent = phaseDesc;
+
+        // 24h Circadian Bar (00:00 -> 24:00)
+        function classifyMinute(m) {
+          const sw = (m - wakeMin + 1440) % 1440;
+          if (sw >= awakeWindow) return 'seg-sleep';
+          if (sw < 120) return 'seg-wake';
+          if (sw < 360) return 'seg-focus';
+          if (sw < 510) return 'seg-dip';
+          if (sw < awakeWindow - 90) return 'seg-peak';
+          return 'seg-wind';
+        }
+        const barEl = document.getElementById('circadianTimelineBar');
+        let segHtml = '';
+        let curCls = classifyMinute(0);
+        let segStart = 0;
+        for (let m = 15; m <= 1440; m += 15) {
+          const cls = m < 1440 ? classifyMinute(m) : null;
+          if (cls !== curCls) {
+            const widthPct = ((m - segStart) / 1440) * 100;
+            segHtml += '<div class="circadian-seg ' + curCls + '" style="width:' + widthPct.toFixed(2) + '%;"></div>';
+            curCls = cls;
+            segStart = m;
+          }
+        }
+        barEl.innerHTML = segHtml;
+        document.getElementById('circadianNeedle').style.left = ((nowMin / 1440) * 100).toFixed(2) + '%';
+
+        // Schedule & Notification Status
+        const permText = getNotificationStatusText();
+        const permBadge = document.getElementById('notifPermBadge');
+        permBadge.textContent = permText;
+        permBadge.className = 'badge ' + (permText === 'LIVE: ON' ? 'mint' : (permText === 'BLOCKED' ? 'crimson' : 'amber'));
+
+        const schedEl = document.getElementById('scheduleRowsList');
+        schedEl.innerHTML = (state.schedule || []).map(function (s) {
+          return '<div class="schedule-row">' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:700; font-size:13px; color:var(--text-main);">' + escapeHtml(s.label) + '</div>' +
+              '<div style="font-size:11px; color:var(--text-muted);">' + escapeHtml(s.desc || '') + '</div>' +
+            '</div>' +
+            '<input type="time" class="sys-input schedule-time-input" data-sched-time="' + s.id + '" value="' + escapeHtml(s.time) + '" aria-label="' + escapeHtml(s.label) + ' time" />' +
+            '<button type="button" class="toggle-btn ' + (s.enabled ? 'achieved' : '') + '" data-sched-toggle="' + s.id + '" style="padding:5px 7px; font-size:10px;">' + (s.enabled ? 'ON' : 'OFF') + '</button>' +
+          '</div>';
+        }).join('');
+
+        // Sleep Stats (last 7 logged nights)
+        const logs = (state.sleepLogs || []).slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date);
+        });
+        const recent7 = logs.slice(0, 7);
+        const avgMin = recent7.length
+          ? recent7.reduce(function (sum, l) { return sum + (l.durationMin || 0); }, 0) / recent7.length
+          : 0;
+        const debtMin = recent7.reduce(function (sum, l) {
+          return sum + Math.max(0, 480 - (l.durationMin || 0));
+        }, 0);
+
+        // Consistency: % of nights within 35 min of target bedtime
+        let consistentCount = 0;
+        recent7.forEach(function (l) {
+          const b = hhmmToMin(l.bedtime);
+          let diff = Math.abs(b - bedMin);
+          if (diff > 720) diff = 1440 - diff;
+          if (diff <= 35) consistentCount++;
+        });
+        const consPct = recent7.length ? Math.round((consistentCount / recent7.length) * 100) : 0;
+
+        document.getElementById('sleepAvgVal').textContent = recent7.length ? (avgMin / 60).toFixed(1) + 'h' : '--';
+        document.getElementById('sleepConsistencyVal').textContent = recent7.length ? consPct + '%' : '--';
+        document.getElementById('sleepDebtVal').textContent = recent7.length ? (debtMin / 60).toFixed(1) + 'h' : '--';
+
+        const dateInput = document.getElementById('sleepDateInput');
+        if (!dateInput.value) dateInput.value = getLocalDateStr();
+        updateSleepDurationPreview();
+
+        // Sleep Logs List
+        document.getElementById('sleepLogsCount').textContent = logs.length + (logs.length === 1 ? ' NIGHT' : ' NIGHTS');
+        const logsEl = document.getElementById('sleepLogsList');
+        if (!logs.length) {
+          logsEl.innerHTML = '<div class="empty-state">No sleep logs yet. Log last night above to track recovery.</div>';
+        } else {
+          logsEl.innerHTML = logs.slice(0, 10).map(function (l) {
+            const dur = formatDurationMin(l.durationMin);
+            const hit8h = l.durationMin >= 450;
+            return '<div class="log-item">' +
+              '<div class="log-item-main">' +
+                '<div class="log-item-title">' +
+                  '<span class="mono">' + escapeHtml(l.date) + '</span>' +
+                  '<span class="badge ' + (hit8h ? 'mint' : 'amber') + '">' + dur + '</span>' +
+                  '<span class="badge">Q:' + l.quality + '/5</span>' +
+                '</div>' +
+                '<div class="log-item-sub">' + escapeHtml(l.bedtime) + ' → ' + escapeHtml(l.wakeTime) + (l.notes ? ' • ' + escapeHtml(l.notes) : '') + '</div>' +
+              '</div>' +
+              '<button type="button" class="icon-btn del" data-del-sleep="' + l.id + '" aria-label="Delete sleep log">×</button>' +
+            '</div>';
+          }).join('');
+        }
+
+        // Dynamic Personalized Sleep Advice
+        const advice = [];
+        const minsToBed = (bedMin - nowMin + 1440) % 1440;
+        if (sinceWake >= awakeWindow || minsToBed <= 90) {
+          advice.push({
+            level: 'urgent',
+            title: '[LIVE WIND-DOWN PROTOCOL ACTIVE]',
+            body: 'You are inside your pre-sleep/sleep window (Target: ' + getScheduleItem('bedtime', '22:45') + '). Drop screen brightness, avoid overhead white light, cool your bedroom (18–19°C), and lock in a consistent wake-up at ' + getScheduleItem('wake', '06:45') + '.'
+          });
+        }
+        if (recent7.length && avgMin < 450) {
+          advice.push({
+            level: 'warn',
+            title: '[SLEEP DEBT DETECTED — ' + (avgMin / 60).toFixed(1) + 'H AVG]',
+            body: 'Averaging under 7.5h blunts muscle protein synthesis, reaction speed (50m sprint starts), and CNS recovery. Shift bedtime 30 minutes earlier for the next 3 nights to clear ' + (debtMin / 60).toFixed(1) + 'h of sleep debt.'
+          });
+        } else if (recent7.length) {
+          advice.push({
+            level: 'ok',
+            title: '[RECOVERY DURATION ON TARGET — ' + (avgMin / 60).toFixed(1) + 'H AVG]',
+            body: 'Strong sleep foundation for strength progression and high-output calisthenics. Keep protecting your 7.5–8.5h nightly window.'
+          });
+        }
+        if (recent7.length >= 2 && consPct < 70) {
+          advice.push({
+            level: 'warn',
+            title: '[CIRCADIAN DRIFT WARNING — ' + consPct + '% CONSISTENCY]',
+            body: 'Your bedtime is drifting by more than 35 minutes across nights. Anchor your wake time (' + getScheduleItem('wake', '06:45') + ') within ±30 min daily—even on weekends—to eliminate social jetlag.'
+          });
+        }
+        advice.push({
+          level: 'ok',
+          title: '[ATHLETE CIRCADIAN ANCHORS]',
+          body: '1) Morning: 10–15 min direct outdoor light within 30 min of waking. 2) Training: Aim for your afternoon core-temp peak (' + getScheduleItem('train', '17:30') + ') and finish intense sessions ≥3h before bed. 3) Fuel: Finish heavy meat meals ≥2h before sleep; if short on protein late, use lighter milk/dairy protein so digestion stays calm.'
+        });
+
+        document.getElementById('sleepAdviceList').innerHTML = advice.map(function (a) {
+          return '<div class="advice-item ' + (a.level === 'urgent' ? 'urgent' : (a.level === 'warn' ? 'warn' : '')) + '">' +
+            '<div class="advice-title">' + escapeHtml(a.title) + '</div>' +
+            '<div>' + escapeHtml(a.body) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function switchTab(tabName) {
+        state.ui.activeTab = tabName;
+        saveState();
+        document.querySelectorAll('.tab-view').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        if (tabName === 'train') renderTrainTab();
+        if (tabName === 'log') renderLogTab();
+        if (tabName === 'sleep') renderSleepTab();
+        if (tabName === 'status') renderStatusTab();
+        if (tabName === 'quests') renderQuestsTab();
+      }
+
+      function setLogMode(mode) {
+        logMode = mode;
+        document.getElementById('modeStrengthBtn').classList.toggle('active', mode === 'strength');
+        document.getElementById('modeCardioBtn').classList.toggle('active', mode === 'cardio');
+        document.getElementById('strengthLogForm').classList.toggle('hidden', mode !== 'strength');
+        document.getElementById('cardioLogForm').classList.toggle('hidden', mode !== 'cardio');
+        updateLogLiveReadouts();
+      }
+
+      function loadExerciseIntoLog(exId) {
+        const ex = EXERCISE_POOL.find(function (x) { return x.id === exId; });
+        if (!ex) return;
+        switchTab('log');
+        if (ex.isCardio) {
+          setLogMode('cardio');
+          document.getElementById('cardioActivityInput').value = ex.name;
+          document.getElementById('cardioPatternSelect').value = ex.pattern;
+          document.getElementById('cardioDistInput').value = ex.defaultDist || 50;
+          document.getElementById('cardioUnitSelect').value = ex.defaultUnit || 'm';
+          document.getElementById('cardioTimeInput').value = '';
+          document.getElementById('cardioNotesInput').value = ex.tempo || '';
+        } else {
+          setLogMode('strength');
+          const last = getLastPerformanceForExercise(ex.name);
+          document.getElementById('strExerciseInput').value = ex.name;
+          document.getElementById('strPatternSelect').value = ex.pattern;
+          document.getElementById('strWeightInput').value = last ? last.weight : (ex.defaultWeight || 0);
+          document.getElementById('strRepsInput').value = last ? last.reps : (ex.defaultReps || 8);
+          document.getElementById('strTempoInput').value = ex.tempo || '';
+          document.getElementById('strIncludeBwChk').checked = !!ex.includeBw;
+        }
+        updateLogLiveReadouts();
+        showToast('Loaded into Logger: ' + ex.name, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderAll() {
+        renderTopHud();
+        renderQuestsTab();
+        renderTrainTab();
+        renderLogTab();
+        renderSleepTab();
+        renderStatusTab();
+        updateTimerUI();
+      }
+
+      // ---------- EXPORT / ICS / NOTIFICATIONS ----------
+      function triggerFileDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function generateIcsContent() {
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const ymd = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
+        const stamp = ymd + 'T120000Z';
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//SYSTEM HUD//Solo Leveling Training Nutrition & Sleep//EN',
+          'CALSCALE:GREGORIAN'
+        ];
+        const items = (state.schedule || []).filter(function (s) { return s.enabled; });
+        items.forEach(function (s) {
+          const parts = String(s.time || '20:00').split(':').map(Number);
+          const startMin = (parts[0] || 0) * 60 + (parts[1] || 0);
+          const endMin = (startMin + 15) % 1440;
+          const startStr = pad(Math.floor(startMin / 60)) + pad(startMin % 60) + '00';
+          const endStr = pad(Math.floor(endMin / 60)) + pad(endMin % 60) + '00';
+          lines.push(
+            'BEGIN:VEVENT',
+            'UID:system-' + s.id + '@huntersystem.local',
+            'DTSTAMP:' + stamp,
+            'DTSTART:' + ymd + 'T' + startStr,
+            'DTEND:' + ymd + 'T' + endStr,
+            'RRULE:FREQ=DAILY',
+            'SUMMARY:[SYSTEM] ' + s.label,
+            'DESCRIPTION:' + (s.desc || 'SYSTEM HUD daily schedule anchor.'),
+            'BEGIN:VALARM',
+            'TRIGGER:-PT5M',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:' + s.label,
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        });
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      function exportCsvData() {
+        const rows = [['Type', 'Date', 'Name', 'Category', 'Value1', 'Value2', 'Notes']];
+        Object.keys(state.nutrition).sort().forEach(function (d) {
+          const day = state.nutrition[d];
+          (day.meals || []).forEach(function (m) {
+            rows.push(['MEAL', d, m.name, 'protein', m.protein + 'g', day.surplusHit ? 'Surplus:YES' : 'Surplus:NO', m.notes || '']);
+          });
+        });
+        state.workouts.forEach(function (w) {
+          if (w.mode === 'cardio') {
+            rows.push(['WORKOUT', w.date, w.exercise, w.pattern, w.distance + w.unit, formatSeconds(w.timeSec, true), w.notes || '']);
+          } else {
+            rows.push(['WORKOUT', w.date, w.exercise, w.pattern, w.totalLoad + 'kg total', w.reps + ' reps @ RPE ' + (w.rpe || '-'), w.tempo || '']);
+          }
+        });
+        (state.sleepLogs || []).forEach(function (s) {
+          rows.push(['SLEEP', s.date, 'Sleep Session', 'quality:' + s.quality + '/5', formatDurationMin(s.durationMin), s.bedtime + '-' + s.wakeTime, s.notes || '']);
+        });
+        const csv = rows.map(function (r) {
+          return r.map(function (cell) {
+            return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\n');
+        triggerFileDownload('system_hud_export_' + getLocalDateStr() + '.csv', csv, 'text/csv;charset=utf-8');
+        showToast('CSV exported successfully.', false);
+      }
+
+      // ---------- EVENT LISTENERS ----------
+      function bindEvents() {
+        // Bottom Nav
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.dataset.tab);
+          });
+        });
+
+        // Top HUD Quick +10g Protein
+        document.getElementById('quickPlus10Btn').addEventListener('click', function () {
+          addMeal('Quick Protein Boost', 10, 'Top HUD quick-add');
+        });
+
+        // Top HUD Timer Drawer toggle
+        document.getElementById('topTimerPill').addEventListener('click', function () {
+          document.getElementById('floatingTimerDrawer').classList.toggle('open');
+        });
+        document.getElementById('drawerCloseBtn').addEventListener('click', function () {
+          document.getElementById('floatingTimerDrawer').classList.remove('open');
+        });
+
+        // Timer Controls
+        document.getElementById('mainTimerStartPause').addEventListener('click', toggleTimer);
+        document.getElementById('drawerStartPauseBtn').addEventListener('click', toggleTimer);
+        document.getElementById('mainTimerReset').addEventListener('click', function () {
+          setTimerDuration(document.getElementById('customTimerSec').value);
+        });
+        document.getElementById('drawerResetBtn').addEventListener('click', function () {
+          setTimerDuration(timer.totalSec);
+        });
+        document.getElementById('customTimerSec').addEventListener('change', function (e) {
+          setTimerDuration(e.target.value);
+        });
+        document.querySelectorAll('.timer-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setTimerDuration(btn.dataset.sec);
+          });
+        });
+
+        // Undo Toast
+        document.getElementById('toastUndoBtn').addEventListener('click', undoLastAction);
+
+        // Tab 1: Surplus Toggle & Note
+        document.getElementById('surplusToggleBtn').addEventListener('click', function () {
+          const today = getLocalDateStr();
+          captureUndo();
+          const day = getDayNutrition(today);
+          day.surplusHit = !day.surplusHit;
+          saveState();
+          renderAll();
+          showToast(day.surplusHit ? 'Caloric Surplus marked [ACHIEVED].' : 'Caloric Surplus set to [PENDING].', true);
+          if (day.surplusHit && getProteinTotal(today) >= 100) {
+            showMilestone('DAILY FUEL QUEST COMPLETE', 'Both 100g+ protein floor and caloric surplus are locked in for today.', 'full_fuel_' + today);
+          }
+        });
+
+        document.getElementById('surplusNoteInput').addEventListener('input', function (e) {
+          const day = getDayNutrition(getLocalDateStr());
+          day.surplusNote = e.target.value;
+          saveState();
+        });
+
+        // Tab 1: Fuel Presets delegation
+        document.getElementById('fuelPresetGrid').addEventListener('click', function (e) {
+          const btn = e.target.closest('.preset-btn');
+          if (!btn) return;
+          const p = FUEL_PRESETS[Number(btn.dataset.presetIdx)];
+          if (p) addMeal(p.name, p.protein, p.notes);
+        });
+
+        // Tab 1: Repeat Yesterday's Meals
+        document.getElementById('repeatYesterdayBtn').addEventListener('click', function () {
+          const yestStr = getLocalDateStr(shiftDays(new Date(), -1));
+          const yestData = state.nutrition[yestStr];
+          if (!yestData || !yestData.meals || !yestData.meals.length) {
+            showToast('No meals found for yesterday (' + yestStr + ').', false);
+            return;
+          }
+          captureUndo();
+          const todayData = getDayNutrition(getLocalDateStr());
+          yestData.meals.forEach(function (m) {
+            todayData.meals.push({
+              id: uid('m'),
+              name: m.name,
+              protein: m.protein,
+              notes: m.notes ? m.notes + ' (repeated)' : 'Repeated from yesterday',
+              ts: Date.now()
+            });
+          });
+          saveState();
+          renderAll();
+          showToast('Copied ' + yestData.meals.length + ' meals from yesterday.', true);
+        });
+
+        // Tab 1: Custom Meal Form
+        document.getElementById('customMealForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const nameEl = document.getElementById('customMealName');
+          const protEl = document.getElementById('customMealProtein');
+          const noteEl = document.getElementById('customMealNotes');
+          if (!nameEl.value.trim()) return;
+          addMeal(nameEl.value, protEl.value, noteEl.value);
+          nameEl.value = '';
+          protEl.value = '';
+          noteEl.value = '';
+        });
+
+        // Tab 1: Delete Meal delegation
+        document.getElementById('todayMealsList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-del-meal]');
+          if (btn) deleteMeal(btn.dataset.delMeal);
+        });
+
+        // Tab 2: Train Now Filters
+        document.getElementById('envFilterRow').addEventListener('click', function (e) {
+          const btn = e.target.closest('.filter-chip');
+          if (!btn) return;
+          state.ui.env = btn.dataset.env;
+          saveState();
+          renderTrainTab();
+        });
+        document.getElementById('timeFilterRow').addEventListener('click', function (e) {
+          const btn = e.target.closest('.filter-chip');
+          if (!btn) return;
+          state.ui.time = Number(btn.dataset.time);
+          saveState();
+          renderTrainTab();
+        });
+        document.getElementById('energyFilterRow').addEventListener('click', function (e) {
+          const btn = e.target.closest('.filter-chip');
+          if (!btn) return;
+          state.ui.energy = btn.dataset.energy;
+          saveState();
+          renderTrainTab();
+        });
+        document.getElementById('overrideFatigueChk').addEventListener('change', function (e) {
+          state.ui.overrideFatigue = e.target.checked;
+          saveState();
+          renderTrainTab();
+        });
+        document.getElementById('recommendedExercisesList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-load-ex]');
+          if (btn) loadExerciseIntoLog(btn.dataset.loadEx);
+        });
+
+        // Tab 3: Logger Mode & Live Readouts
+        document.getElementById('modeStrengthBtn').addEventListener('click', function () { setLogMode('strength'); });
+        document.getElementById('modeCardioBtn').addEventListener('click', function () { setLogMode('cardio'); });
+
+        ['strExerciseInput', 'strWeightInput', 'strRepsInput', 'strIncludeBwChk',
+         'cardioActivityInput', 'cardioPatternSelect', 'cardioDistInput', 'cardioUnitSelect', 'cardioTimeInput'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateLogLiveReadouts);
+          document.getElementById(id).addEventListener('change', updateLogLiveReadouts);
+        });
+
+        document.getElementById('quickPlusRepBtn').addEventListener('click', function () {
+          const el = document.getElementById('strRepsInput');
+          el.value = (parseInt(el.value, 10) || 0) + 1;
+          updateLogLiveReadouts();
+        });
+        document.getElementById('quickPlusKgBtn').addEventListener('click', function () {
+          const el = document.getElementById('strWeightInput');
+          el.value = ((parseFloat(el.value) || 0) + 2.5).toFixed(1);
+          updateLogLiveReadouts();
+        });
+        document.getElementById('repeatLastSetBtn').addEventListener('click', function () {
+          const lastStr = state.workouts.slice().sort(function (a, b) { return b.ts - a.ts; }).find(function (w) { return w.mode === 'strength'; });
+          if (!lastStr) {
+            showToast('No previous strength set to repeat.', false);
+            return;
+          }
+          document.getElementById('strExerciseInput').value = lastStr.exercise;
+          document.getElementById('strPatternSelect').value = lastStr.pattern;
+          document.getElementById('strWeightInput').value = lastStr.weight;
+          document.getElementById('strRepsInput').value = lastStr.reps;
+          document.getElementById('strRpeInput').value = lastStr.rpe || 8.5;
+          document.getElementById('strTempoInput').value = lastStr.tempo || '';
+          document.getElementById('strIncludeBwChk').checked = !!lastStr.includeBw;
+          updateLogLiveReadouts();
+          showToast('Pre-filled last set: ' + lastStr.exercise, false);
+        });
+
+        // Submit Strength Set
+        document.getElementById('strengthLogForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const exName = document.getElementById('strExerciseInput').value.trim();
+          const pattern = document.getElementById('strPatternSelect').value;
+          const weight = parseFloat(document.getElementById('strWeightInput').value) || 0;
+          const reps = parseInt(document.getElementById('strRepsInput').value, 10) || 0;
+          const rpe = parseFloat(document.getElementById('strRpeInput').value) || 8;
+          const tempo = document.getElementById('strTempoInput').value.trim();
+          const incBw = document.getElementById('strIncludeBwChk').checked;
+          if (!exName || reps <= 0) return;
+
+          const bw = Number(state.settings.bodyweightKg) || 70;
+          const totalLoad = Number((incBw ? bw + weight : weight).toFixed(1));
+          const prevBest = getBestPerformanceForExercise(exName, 'strength');
+          const curScore = totalLoad * 100 + reps;
+          const bestScore = prevBest ? ((prevBest.totalLoad || prevBest.weight || 0) * 100 + (prevBest.reps || 0)) : -1;
+          const isPr = prevBest ? curScore > bestScore : false;
+
+          captureUndo();
+          const entry = {
+            id: uid('w'),
+            date: getLocalDateStr(),
+            ts: Date.now(),
+            mode: 'strength',
+            exercise: exName,
+            pattern: pattern,
+            weight: weight,
+            reps: reps,
+            rpe: rpe,
+            tempo: tempo,
+            includeBw: incBw,
+            totalLoad: totalLoad,
+            isPr: isPr
+          };
+          state.workouts.push(entry);
+          const benchPr = checkAndUpdateBenchmarks(entry);
+          if (benchPr) entry.isPr = true;
+          saveState();
+          renderAll();
+          showToast('Set logged: ' + exName + ' (' + reps + ' reps)', true);
+        });
+
+        // Submit Cardio Split
+        document.getElementById('cardioLogForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const actName = document.getElementById('cardioActivityInput').value.trim();
+          const pattern = document.getElementById('cardioPatternSelect').value;
+          const dist = parseFloat(document.getElementById('cardioDistInput').value) || 0;
+          const unit = document.getElementById('cardioUnitSelect').value;
+          const sec = parseTimeToSeconds(document.getElementById('cardioTimeInput').value);
+          const notes = document.getElementById('cardioNotesInput').value.trim();
+
+          if (!actName || dist <= 0 || !isFinite(sec) || sec <= 0) {
+            showToast('Enter a valid time (e.g., 28.5 or 8:18) and distance.', false);
+            return;
+          }
+
+          const prevBest = getBestPerformanceForExercise(actName, 'cardio');
+          const isPr = prevBest ? sec < prevBest.timeSec : false;
+
+          captureUndo();
+          const entry = {
+            id: uid('w'),
+            date: getLocalDateStr(),
+            ts: Date.now(),
+            mode: 'cardio',
+            exercise: actName,
+            pattern: pattern,
+            distance: dist,
+            unit: unit,
+            timeSec: Number(sec.toFixed(2)),
+            notes: notes,
+            isPr: isPr
+          };
+          state.workouts.push(entry);
+          const benchPr = checkAndUpdateBenchmarks(entry);
+          if (benchPr) entry.isPr = true;
+          saveState();
+          renderAll();
+          showToast('Split logged: ' + actName + ' (' + formatSeconds(sec, sec < 60) + ')', true);
+        });
+
+        // Today's Workouts Edit / Delete
+        document.getElementById('todayWorkoutsList').addEventListener('click', function (e) {
+          const delBtn = e.target.closest('[data-del-set]');
+          if (delBtn) {
+            const id = delBtn.dataset.delSet;
+            const idx = state.workouts.findIndex(function (w) { return w.id === id; });
+            if (idx !== -1) {
+              captureUndo();
+              const removed = state.workouts.splice(idx, 1)[0];
+              saveState();
+              renderAll();
+              showToast('Deleted set: ' + removed.exercise, true);
+            }
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-set]');
+          if (editBtn) {
+            const id = editBtn.dataset.editSet;
+            const idx = state.workouts.findIndex(function (w) { return w.id === id; });
+            if (idx === -1) return;
+            const w = state.workouts[idx];
+            captureUndo();
+            state.workouts.splice(idx, 1);
+            saveState();
+            if (w.mode === 'cardio') {
+              setLogMode('cardio');
+              document.getElementById('cardioActivityInput').value = w.exercise;
+              document.getElementById('cardioPatternSelect').value = w.pattern;
+              document.getElementById('cardioDistInput').value = w.distance;
+              document.getElementById('cardioUnitSelect').value = w.unit;
+              document.getElementById('cardioTimeInput').value = formatSeconds(w.timeSec, w.timeSec < 60).replace('s', '');
+              document.getElementById('cardioNotesInput').value = w.notes || '';
+            } else {
+              setLogMode('strength');
+              document.getElementById('strExerciseInput').value = w.exercise;
+              document.getElementById('strPatternSelect').value = w.pattern;
+              document.getElementById('strWeightInput').value = w.weight;
+              document.getElementById('strRepsInput').value = w.reps;
+              document.getElementById('strRpeInput').value = w.rpe || 8.5;
+              document.getElementById('strTempoInput').value = w.tempo || '';
+              document.getElementById('strIncludeBwChk').checked = !!w.includeBw;
+            }
+            renderAll();
+            showToast('Loaded set into editor — adjust & re-save.', true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+
+        // Session Notes auto-save
+        document.getElementById('sessionNoteInput').addEventListener('input', function (e) {
+          state.sessionNotes[getLocalDateStr()] = e.target.value;
+          saveState();
+        });
+
+        // Tab 4: Update Bodyweight
+        document.getElementById('saveBodyweightBtn').addEventListener('click', function () {
+          const val = parseFloat(document.getElementById('bodyweightInput').value);
+          if (!isFinite(val) || val < 35 || val > 200) {
+            showToast('Enter a valid bodyweight between 35 and 200 kg.', false);
+            return;
+          }
+          state.settings.bodyweightKg = val;
+          saveState();
+          renderAll();
+          showToast('Bodyweight updated to ' + val + ' kg.', false);
+        });
+
+        // Tab 4: Edit Benchmark Modal
+        document.getElementById('benchmarksList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-edit-bench]');
+          if (!btn) return;
+          const b = state.benchmarks.find(function (x) { return x.id === btn.dataset.editBench; });
+          if (!b) return;
+          document.getElementById('editBenchId').value = b.id;
+          document.getElementById('editBenchTitle').textContent = '[EDIT: ' + b.name.toUpperCase() + ']';
+          document.getElementById('editBenchValLabel').textContent = 'CURRENT BEST (' + b.unit.toUpperCase() + ')';
+          document.getElementById('editBenchTargetLabel').textContent = 'TARGET GOAL (' + b.unit.toUpperCase() + ')';
+          document.getElementById('editBenchValInput').value = b.unit === 'time' ? formatSeconds(b.current, false) : b.current;
+          document.getElementById('editBenchTargetInput').value = b.unit === 'time' ? formatSeconds(b.target, false) : b.target;
+          document.getElementById('editBenchModal').classList.add('open');
+        });
+
+        document.getElementById('cancelEditBenchBtn').addEventListener('click', function () {
+          document.getElementById('editBenchModal').classList.remove('open');
+        });
+
+        document.getElementById('editBenchForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('editBenchId').value;
+          const b = state.benchmarks.find(function (x) { return x.id === id; });
+          if (!b) return;
+          const rawVal = document.getElementById('editBenchValInput').value;
+          const rawTarget = document.getElementById('editBenchTargetInput').value;
+          const newVal = b.unit === 'time' ? parseTimeToSeconds(rawVal) : parseFloat(rawVal);
+          const newTarget = b.unit === 'time' ? parseTimeToSeconds(rawTarget) : parseFloat(rawTarget);
+          if (!isFinite(newVal) || !isFinite(newTarget)) {
+            showToast('Invalid numeric or mm:ss value.', false);
+            return;
+          }
+          b.current = newVal;
+          b.target = newTarget;
+          saveState();
+          document.getElementById('editBenchModal').classList.remove('open');
+          renderStatusTab();
+          showToast('Benchmark updated: ' + b.name, false);
+        });
+
+        // Milestone Modal Close
+        document.getElementById('closeMilestoneBtn').addEventListener('click', function () {
+          document.getElementById('milestoneModal').classList.remove('open');
+        });
+
+        // Tab: Sleep, Circadian & Schedule Listeners
+        document.getElementById('scheduleRowsList').addEventListener('change', function (e) {
+          const inp = e.target.closest('[data-sched-time]');
+          if (!inp) return;
+          const item = (state.schedule || []).find(function (s) { return s.id === inp.dataset.schedTime; });
+          if (item && inp.value) {
+            item.time = inp.value;
+            saveState();
+            renderSleepTab();
+            showToast('Updated ' + item.label + ' to ' + item.time, false);
+          }
+        });
+
+        document.getElementById('scheduleRowsList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-sched-toggle]');
+          if (!btn) return;
+          const item = (state.schedule || []).find(function (s) { return s.id === btn.dataset.schedToggle; });
+          if (item) {
+            item.enabled = !item.enabled;
+            saveState();
+            renderSleepTab();
+            showToast(item.label + (item.enabled ? ' alert ARMED.' : ' alert MUTED.'), false);
+          }
+        });
+
+        document.getElementById('sleepEnableNotifBtn').addEventListener('click', requestAndTestNotification);
+        document.getElementById('sleepTestNotifBtn').addEventListener('click', function () {
+          dispatchSystemNotification('[SYSTEM TEST ALERT]', 'Notification chime & banner verified.');
+        });
+        document.getElementById('sleepSyncIcsBtn').addEventListener('click', function () {
+          triggerFileDownload('system_hud_schedule_reminders.ics', generateIcsContent(), 'text/calendar;charset=utf-8');
+          showToast('Downloaded .ICS with your custom circadian & training schedule.', false);
+        });
+
+        document.getElementById('sleepBedInput').addEventListener('input', updateSleepDurationPreview);
+        document.getElementById('sleepWakeInput').addEventListener('input', updateSleepDurationPreview);
+
+        document.getElementById('sleepLogForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const dateVal = document.getElementById('sleepDateInput').value || getLocalDateStr();
+          const bedVal = document.getElementById('sleepBedInput').value;
+          const wakeVal = document.getElementById('sleepWakeInput').value;
+          const qualVal = parseInt(document.getElementById('sleepQualitySelect').value, 10) || 4;
+          const notesVal = document.getElementById('sleepNotesInput').value.trim();
+          const durMin = computeSleepDurationMin(bedVal, wakeVal);
+
+          captureUndo();
+          if (!Array.isArray(state.sleepLogs)) state.sleepLogs = [];
+          // Replace existing entry for same date or add new
+          const existingIdx = state.sleepLogs.findIndex(function (l) { return l.date === dateVal; });
+          const rec = {
+            id: uid('s'),
+            date: dateVal,
+            bedtime: bedVal,
+            wakeTime: wakeVal,
+            durationMin: durMin,
+            quality: qualVal,
+            notes: notesVal
+          };
+          if (existingIdx !== -1) state.sleepLogs[existingIdx] = rec;
+          else state.sleepLogs.unshift(rec);
+          saveState();
+          document.getElementById('sleepNotesInput').value = '';
+          renderAll();
+          showToast('Logged sleep: ' + formatDurationMin(durMin) + ' (Q:' + qualVal + '/5)', true);
+        });
+
+        document.getElementById('sleepLogsList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-del-sleep]');
+          if (!btn) return;
+          const idx = (state.sleepLogs || []).findIndex(function (l) { return l.id === btn.dataset.delSleep; });
+          if (idx === -1) return;
+          captureUndo();
+          const removed = state.sleepLogs.splice(idx, 1)[0];
+          saveState();
+          renderAll();
+          showToast('Deleted sleep log (' + removed.date + ').', true);
+        });
+
+        // Notifications & ICS Export
+        document.getElementById('testNotificationBtn').addEventListener('click', function () {
+          if (!('Notification' in window)) {
+            showToast('[SYSTEM ALERT] Browser notifications unavailable here — use .ICS reminders.', false);
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            try {
+              new Notification('[SYSTEM ALERT]', { body: 'Daily Quest Active: Check your 100g–135g protein floor & training status.' });
+              showToast('Test [SYSTEM ALERT] notification dispatched.', false);
+            } catch (e) {
+              showToast('Notification blocked by frame policy — use .ICS reminders.', false);
+            }
+          } else {
+            Notification.requestPermission().then(function (perm) {
+              if (perm === 'granted') {
+                try {
+                  new Notification('[SYSTEM ALERT]', { body: 'System notifications enabled. Stay consistent, Hunter.' });
+                } catch (e) {}
+                showToast('Permission granted & test alert sent.', false);
+              } else {
+                showToast('Notification permission denied — use .ICS calendar reminders.', false);
+              }
+            }).catch(function () {
+              showToast('Notification prompt unavailable here — use .ICS reminders.', false);
+            });
+          }
+        });
+
+        document.getElementById('downloadIcsBtn').addEventListener('click', function () {
+          triggerFileDownload('system_hud_reminders.ics', generateIcsContent(), 'text/calendar;charset=utf-8');
+          showToast('Downloaded system_hud_reminders.ics', false);
+        });
+
+        // Backup: Export JSON / CSV / Import JSON / Reset Sample
+        document.getElementById('exportJsonBtn').addEventListener('click', function () {
+          triggerFileDownload('system_hud_backup_' + getLocalDateStr() + '.json', JSON.stringify(state, null, 2), 'application/json');
+          showToast('JSON backup exported.', false);
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsvData);
+
+        document.getElementById('importJsonTriggerBtn').addEventListener('click', function () {
+          document.getElementById('importJsonFileInput').click();
+        });
+
+        document.getElementById('importJsonFileInput').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const imported = JSON.parse(reader.result);
+              if (!imported || typeof imported !== 'object' || !imported.nutrition || !Array.isArray(imported.workouts) || !Array.isArray(imported.benchmarks)) {
+                showToast('Invalid JSON structure — missing required System tables.', false);
+                return;
+              }
+              captureUndo();
+              state = imported;
+              if (!state.settings) state.settings = { bodyweightKg: 70 };
+              if (!state.ui) state.ui = { activeTab: 'quests', env: 'BARS', time: 30, energy: 'FRESH', overrideFatigue: false };
+              if (!state.sessionNotes) state.sessionNotes = {};
+              if (!state.prLog) state.prLog = [];
+              if (!state.milestonesUnlocked) state.milestonesUnlocked = [];
+              if (!Array.isArray(state.schedule)) state.schedule = buildSampleData().schedule;
+              if (!Array.isArray(state.sleepLogs)) state.sleepLogs = [];
+              saveState();
+              renderAll();
+              showToast('System backup imported successfully.', true);
+            } catch (err) {
+              showToast('Could not parse JSON file.', false);
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetSampleTriggerBtn').addEventListener('click', function () {
+          document.getElementById('resetModal').classList.add('open');
+        });
+        document.getElementById('cancelResetBtn').addEventListener('click', function () {
+          document.getElementById('resetModal').classList.remove('open');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', function () {
+          captureUndo();
+          state = buildSampleData();
+          saveState();
+          document.getElementById('resetModal').classList.remove('open');
+          renderAll();
+          showToast('Sample baseline data restored.', true);
+        });
+      }
+
+      // ---------- INIT ----------
+      loadState();
+      bindEvents();
+      switchTab(state.ui.activeTab || 'quests');
+      renderAll();
+      checkScheduledAlerts();
+      setInterval(function () {
+        checkScheduledAlerts();
+        if (state.ui.activeTab === 'sleep') renderSleepTab();
+      }, 20000);
+    })();
+  </script>
+</body>
+</html>

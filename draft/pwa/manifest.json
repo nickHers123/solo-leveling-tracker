@@ -1,0 +1,25 @@
+{
+  "name": "SYSTEM // Hunter HUD",
+  "short_name": "SYSTEM HUD",
+  "description": "Personal strength, calisthenics, swimming, running, sleep, and high-protein nutrition HUD.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040711",
+  "theme_color": "#040711",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
