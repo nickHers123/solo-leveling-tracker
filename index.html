@@ -1737,6 +1737,65 @@
       margin-bottom: 3px;
     }
 
+    .title-date-nowrap {
+      white-space: nowrap;
+    }
+
+    .calorie-stat-box {
+      text-align: right;
+      flex-shrink: 0;
+      padding: 6px 8px;
+      background: rgba(4, 11, 26, 0.78);
+      border: 1px solid rgba(255, 184, 0, 0.34);
+      border-radius: 2px;
+      min-width: 108px;
+    }
+
+    .calorie-big {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--amber);
+      line-height: 1.15;
+    }
+
+    .calorie-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .plan-day-top-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    .bw-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+
+    .bw-history-title {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    .protein-targets-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1796,7 +1855,7 @@
           <div class="alert-sub" id="systemAlertSub"></div>
           <div class="week-strip" id="weekStrip"></div>
           <div class="strip-legend">
-            <span><i class="dot p-hit"></i> 100g+ P</span>
+            <span><i class="dot p-hit"></i> <span id="weekStripProteinLegend">100g+ P</span></span>
             <span><i class="dot t-hit"></i> Trained</span>
           </div>
         </div>
@@ -1822,20 +1881,26 @@
           </div>
 
           <div class="protein-stats-row">
-            <div>
-              <span class="protein-big" id="proteinTodayNum">0g</span>
-              <span class="mono text-muted" style="font-size:12px;"> / 135g</span>
+            <div style="min-width:0;">
+              <div>
+                <span class="protein-big" id="proteinTodayNum">0g</span>
+                <span class="mono text-muted" style="font-size:12px;" id="proteinPeakDenom"> / 135g</span>
+              </div>
+              <div class="protein-target-label" style="text-align:left; margin-top:4px;" id="proteinRemainingText">100g to floor</div>
             </div>
-            <div class="protein-target-label" id="proteinRemainingText">100g to floor</div>
+            <div class="calorie-stat-box" id="calorieStatBox">
+              <div class="calorie-big" id="caloriesTodayNum">0 kcal</div>
+              <div class="calorie-sub" id="caloriesUnknownText">0 meals</div>
+            </div>
           </div>
 
           <div class="progress-track-wrap">
             <div class="progress-track">
-              <div class="progress-target-zone" title="Target Zone: 100g–135g"></div>
+              <div class="progress-target-zone" id="proteinTargetZone" title="Target Zone"></div>
               <div class="progress-fill" id="proteinProgressFill"></div>
             </div>
-            <div class="progress-marker m100"><span>100G FLOOR</span></div>
-            <div class="progress-marker m135"><span>135G PEAK</span></div>
+            <div class="progress-marker m100" id="proteinFloorMarker"><span id="proteinFloorMarkerLabel">100G FLOOR</span></div>
+            <div class="progress-marker m135" id="proteinPeakMarker"><span id="proteinPeakMarkerLabel">135G PEAK</span></div>
           </div>
 
           <div class="surplus-row">
@@ -1870,19 +1935,23 @@
             <h2 class="panel-title">[CUSTOM FUEL ENTRY]</h2>
           </div>
           <form id="customMealForm" style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <label class="field-label" for="customMealName">MEAL NAME</label>
+              <input type="text" id="customMealName" class="sys-input" placeholder="e.g. Pork 200g" required />
+            </div>
             <div class="form-grid-2">
               <div>
-                <label class="field-label" for="customMealName">MEAL NAME</label>
-                <input type="text" id="customMealName" class="sys-input" placeholder="e.g. Pork 200g" required />
+                <label class="field-label" for="customMealProtein">PROTEIN (G)</label>
+                <input type="number" id="customMealProtein" class="sys-input" min="0" max="300" step="1" placeholder="40" required />
               </div>
               <div>
-                <label class="field-label" for="customMealProtein">PROTEIN (G)</label>
-                <input type="number" id="customMealProtein" class="sys-input" min="0" max="200" step="1" placeholder="40" required />
+                <label class="field-label" for="customMealCalories">CALORIES (KCAL, OPT.)</label>
+                <input type="number" id="customMealCalories" class="sys-input" min="0" max="5000" step="1" placeholder="Optional" />
               </div>
             </div>
             <div>
-              <label class="field-label" for="customMealNotes">OPTIONAL NOTES / CALORIES</label>
-              <input type="text" id="customMealNotes" class="sys-input" placeholder="e.g., +450 kcal, post-training" />
+              <label class="field-label" for="customMealNotes">OPTIONAL NOTES</label>
+              <input type="text" id="customMealNotes" class="sys-input" placeholder="e.g., post-training, with rice" />
             </div>
             <label class="checkbox-row">
               <input type="checkbox" id="saveCustomMealAsPresetChk" />
@@ -2289,7 +2358,7 @@
           <div class="stat-grid-3" style="margin-bottom:10px;">
             <div class="stat-tile">
               <div class="stat-val text-mint" id="statusProteinStreak">0d</div>
-              <div class="stat-lbl">100G+ STREAK</div>
+              <div class="stat-lbl" id="statusProteinStreakLabel">100G+ STREAK</div>
             </div>
             <div class="stat-tile">
               <div class="stat-val text-cyan" id="statusWeeklySessions">0</div>
@@ -2308,6 +2377,29 @@
             </div>
             <button type="button" class="sys-btn mint" id="saveBodyweightBtn">UPDATE BW</button>
           </div>
+
+          <div class="bw-history-head">
+            <span class="bw-history-title">[RECENT BODYWEIGHT ENTRIES]</span>
+            <span class="panel-subtitle" id="bwHistoryCount">0 ENTRIES</span>
+          </div>
+          <div class="log-list" id="bodyweightHistoryList"></div>
+
+          <div class="divider-line" style="margin:12px 0 10px;"></div>
+          <div class="bw-history-head" style="margin-top:0;">
+            <span class="bw-history-title">[DAILY PROTEIN TARGETS (G)]</span>
+            <span class="panel-subtitle">PEAK ≥ FLOOR</span>
+          </div>
+          <div class="protein-targets-grid">
+            <div>
+              <label class="field-label" for="proteinFloorInput">FLOOR (G)</label>
+              <input type="number" id="proteinFloorInput" class="sys-input" step="1" min="20" max="400" value="100" />
+            </div>
+            <div>
+              <label class="field-label" for="proteinPeakInput">PEAK (G)</label>
+              <input type="number" id="proteinPeakInput" class="sys-input" step="1" min="20" max="500" value="135" />
+            </div>
+            <button type="button" class="sys-btn mint" id="saveProteinTargetsBtn" style="height:38px;">SAVE</button>
+          </div>
         </div>
 
         <div class="hud-panel" id="progressChartsPanel">
@@ -2320,6 +2412,20 @@
             </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;" id="progressChartsList"></div>
+        </div>
+
+        <!-- One Exercise Over Time -->
+        <div class="hud-panel" id="exerciseHistoryPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[EXERCISE HISTORY]</h2>
+            <span class="panel-subtitle" id="exerciseHistoryCount">0 LOGS</span>
+          </div>
+          <div>
+            <label class="field-label" for="exerciseHistorySelect">SELECT EXERCISE</label>
+            <select id="exerciseHistorySelect" class="sys-select"></select>
+          </div>
+          <div id="exerciseHistoryChartWrap" style="margin-top:8px;"></div>
+          <div class="log-list" id="exerciseHistoryList" style="margin-top:8px;"></div>
         </div>
 
         <!-- Core Benchmarks -->
@@ -2423,9 +2529,15 @@
           <label class="field-label" for="editMealNameInput">MEAL NAME</label>
           <input type="text" id="editMealNameInput" class="sys-input" required />
         </div>
-        <div>
-          <label class="field-label" for="editMealProteinInput">PROTEIN (G)</label>
-          <input type="number" id="editMealProteinInput" class="sys-input" min="0" max="300" step="1" required />
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="editMealProteinInput">PROTEIN (G)</label>
+            <input type="number" id="editMealProteinInput" class="sys-input" min="0" max="300" step="1" required />
+          </div>
+          <div>
+            <label class="field-label" for="editMealCaloriesInput">CALORIES (OPT.)</label>
+            <input type="number" id="editMealCaloriesInput" class="sys-input" min="0" max="5000" step="1" placeholder="Optional" />
+          </div>
         </div>
         <div>
           <label class="field-label" for="editMealNotesInput">NOTES / PORTION</label>
@@ -2450,9 +2562,15 @@
           <label class="field-label" for="presetNameInput">MEAL NAME</label>
           <input type="text" id="presetNameInput" class="sys-input" placeholder="e.g. Greek Yogurt + Whey" required />
         </div>
-        <div>
-          <label class="field-label" for="presetProteinInput">PROTEIN (G)</label>
-          <input type="number" id="presetProteinInput" class="sys-input" min="0" max="250" step="1" placeholder="38" required />
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="presetProteinInput">PROTEIN (G)</label>
+            <input type="number" id="presetProteinInput" class="sys-input" min="0" max="300" step="1" placeholder="38" required />
+          </div>
+          <div>
+            <label class="field-label" for="presetCaloriesInput">CALORIES (OPT.)</label>
+            <input type="number" id="presetCaloriesInput" class="sys-input" min="0" max="5000" step="1" placeholder="Optional" />
+          </div>
         </div>
         <div>
           <label class="field-label" for="presetNotesInput">PORTION NOTE</label>
@@ -2465,6 +2583,36 @@
         <div class="form-grid-2">
           <button type="button" class="sys-btn crimson" id="cancelCustomPresetBtn">CANCEL</button>
           <button type="submit" class="sys-btn primary">SAVE PRESET</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT PLANNED DAY MODAL -->
+  <div class="modal-backdrop" id="editPlanDayModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="panel-header">
+        <h3 class="panel-title" id="editPlanDayTitle">[EDIT PLANNED DAY]</h3>
+      </div>
+      <form id="editPlanDayForm" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="editPlanDayIndex" />
+        <div>
+          <label class="field-label" for="planDayTypeSelect">SESSION TYPE</label>
+          <select id="planDayTypeSelect" class="sys-select">
+            <option value="GYM">Strength (Gym)</option>
+            <option value="BARS">Bars / Calisthenics</option>
+            <option value="SWIM">Swim (Pool)</option>
+            <option value="RUN">Run</option>
+            <option value="REST">Rest &amp; Recovery</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="planDayTargetInput">TARGET TEXT (OPTIONAL)</label>
+          <textarea id="planDayTargetInput" class="sys-textarea" placeholder="Leave blank to use default target for this session type"></textarea>
+        </div>
+        <div class="form-grid-2">
+          <button type="button" class="sys-btn crimson" id="cancelEditPlanDayBtn">CANCEL</button>
+          <button type="submit" class="sys-btn primary">SAVE DAY</button>
         </div>
       </form>
     </div>
@@ -3108,6 +3256,82 @@
         }
       ];
 
+      // ---------- PROTEIN TARGETS, CALORIES & PLAN HELPERS ----------
+      function getProteinTargets() {
+        const rawFloor = Number(state && state.settings && state.settings.proteinFloorG);
+        const rawPeak = Number(state && state.settings && state.settings.proteinPeakG);
+        const floor = isFinite(rawFloor) && rawFloor >= 20 ? Math.round(rawFloor) : 100;
+        const peak = isFinite(rawPeak) && rawPeak >= floor ? Math.round(rawPeak) : Math.max(floor, 135);
+        return { floor: floor, peak: peak };
+      }
+
+      function parseOptionalCalories(raw) {
+        if (raw === '' || raw == null) return null;
+        const n = Math.round(Number(raw));
+        return isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function getCalorieSummary(dateStr) {
+        const day = state && state.nutrition && state.nutrition[dateStr];
+        const meals = day && Array.isArray(day.meals) ? day.meals : [];
+        let totalKcal = 0;
+        let knownCount = 0;
+        let unknownCount = 0;
+        meals.forEach(function (m) {
+          const cal = parseOptionalCalories(m.calories);
+          if (cal !== null) {
+            totalKcal += cal;
+            knownCount++;
+          } else {
+            unknownCount++;
+          }
+        });
+        return {
+          totalKcal: totalKcal,
+          knownCount: knownCount,
+          unknownCount: unknownCount,
+          totalMeals: meals.length
+        };
+      }
+
+      function getPlanTypeTemplate(type, targets) {
+        const t = targets || getDefaultPlanTargets(state ? state.benchmarks : []);
+        const pt = getProteinTargets();
+        const map = {
+          GYM: {
+            type: 'GYM',
+            env: 'GYM',
+            title: 'Strength — Barbell Bench & Legs',
+            targetText: 'Barbell Bench Press 4×5 @ ' + t.benchKg + 'kg • Squats & Cable Rows'
+          },
+          BARS: {
+            type: 'BARS',
+            env: 'BARS',
+            title: 'Calisthenics / Bars + Pack',
+            targetText: 'Muscle-ups first • Weighted Pull-Ups +' + t.weightedPullupKg + 'kg • Max Pull-Ups target: ' + t.pullupsReps + ' reps'
+          },
+          SWIM: {
+            type: 'SWIM',
+            env: 'POOL',
+            title: 'Swimming — 50m Speed + Glide',
+            targetText: '6 × 50m Freestyle @ ' + t.free50Sec.toFixed(1) + 's target + breaststroke drills'
+          },
+          RUN: {
+            type: 'RUN',
+            env: 'RUN',
+            title: 'Running — Speed or Aerobic',
+            targetText: '3–4 × 800m @ ' + formatSeconds(t.run800Sec, false) + ' or 5 km @ ' + t.runPaceKmh.toFixed(1) + ' km/h'
+          },
+          REST: {
+            type: 'REST',
+            env: 'HOME',
+            title: 'Rest & Recovery',
+            targetText: 'Full CNS recovery • ' + pt.floor + 'g+ protein • 8.0h sleep • Optional hollow holds'
+          }
+        };
+        return map[type] || map.REST;
+      }
+
       // ---------- PORTED NEON FEATURES ----------
 function getDefaultPlanTargets(benchmarks) {
         const findVal = function (id, fallback) {
@@ -3159,7 +3383,7 @@ function buildWeekDays(weekStartStr, targets, prevDoneMap) {
           {
             dayIndex: 6, dayLabel: 'SUN', type: 'REST', env: 'HOME',
             title: 'Rest & Recovery',
-            targetText: 'Full CNS recovery • 100g+ protein • 8.0h sleep • Optional hollow holds'
+            targetText: 'Full CNS recovery • ' + getProteinTargets().floor + 'g+ protein • 8.0h sleep • Optional hollow holds'
           }
         ];
         return templates.map(function (tpl) {
@@ -3346,9 +3570,11 @@ function ensureCurrentWeeklyPlan(forceResync) {
           const lookbackStart = shiftDateStr(curMonday, -7);
           const todayStr = getLocalDateStr();
           const doneMap = {};
+          const customMap = {};
           let doneCount = 0;
           state.weeklyPlan.days.forEach(function (d) {
             doneMap[d.dayIndex] = !!d.done;
+            if (d.custom) customMap[d.dayIndex] = d;
             if (d.type !== 'REST' && d.done) doneCount++;
           });
           const evalRes = evaluateRecentProgression(
@@ -3360,7 +3586,20 @@ function ensureCurrentWeeklyPlan(forceResync) {
           state.weeklyPlan.targets = evalRes.targets;
           state.weeklyPlan.progressionNote = evalRes.note;
           state.weeklyPlan.progressed = evalRes.progressed;
-          state.weeklyPlan.days = buildWeekDays(curMonday, evalRes.targets, doneMap);
+          state.weeklyPlan.days = buildWeekDays(curMonday, evalRes.targets, doneMap).map(function (d) {
+            if (customMap[d.dayIndex]) {
+              const prev = customMap[d.dayIndex];
+              return Object.assign({}, d, {
+                type: prev.type,
+                env: prev.env,
+                title: prev.title,
+                targetText: prev.targetText,
+                done: !!prev.done,
+                custom: true
+              });
+            }
+            return d;
+          });
           saveState();
         }
       }
@@ -3547,20 +3786,38 @@ function renderProgressCharts() {
           .sort(function (a, b) { return a.date.localeCompare(b.date); })
           .map(function (s) { return { date: s.date, value: Number((s.durationMin / 60).toFixed(2)) }; });
 
+        const bwPts = (state.bodyweightLog || [])
+          .filter(function (e) { return e.date && e.date >= cutoffStr && e.date <= todayStr && isFinite(Number(e.kg)) && Number(e.kg) > 0; })
+          .slice()
+          .sort(function (a, b) { return a.date.localeCompare(b.date); })
+          .map(function (e) { return { date: e.date, value: Number(e.kg) }; });
+
+        const pt = getProteinTargets();
         const benchMap = {};
         (state.benchmarks || []).forEach(function (b) { benchMap[b.id] = b; });
 
         const charts = [
           {
             title: 'DAILY PROTEIN (G)',
-            dir: '↑ HIGHER IS BETTER • 100G FLOOR',
+            dir: '↑ HIGHER IS BETTER • ' + pt.floor + 'G FLOOR',
             points: proteinPts,
             color: '#00FFA3',
             floorZero: true,
-            refLine: 100,
-            refLabel: '100G',
+            refLine: pt.floor,
+            refLabel: pt.floor + 'G',
             formatVal: function (v) { return Math.round(v) + 'g'; },
             statText: proteinPts.length ? ('LAST: ' + Math.round(proteinPts[proteinPts.length - 1].value) + 'g') : 'NO DATA'
+          },
+          {
+            title: 'BODYWEIGHT (KG)',
+            dir: 'DATED ENTRIES • ' + weeks + 'W WINDOW',
+            points: bwPts,
+            color: '#B784FF',
+            floorZero: false,
+            refLine: null,
+            formatVal: function (v) { return Number(v).toFixed(1) + 'kg'; },
+            emptyText: 'No dated bodyweight entries in this window.',
+            statText: bwPts.length ? ('LAST: ' + Number(bwPts[bwPts.length - 1].value).toFixed(1) + ' kg') : 'NO DATA'
           },
           {
             title: 'PULL-UPS (REPS)',
@@ -3690,6 +3947,8 @@ function openEditMealModal(mealId) {
         document.getElementById('editMealId').value = meal.id;
         document.getElementById('editMealNameInput').value = meal.name;
         document.getElementById('editMealProteinInput').value = meal.protein;
+        const cal = parseOptionalCalories(meal.calories);
+        document.getElementById('editMealCaloriesInput').value = cal !== null ? cal : '';
         document.getElementById('editMealNotesInput').value = meal.notes || '';
         document.getElementById('editMealModal').classList.add('open');
       }
@@ -3698,6 +3957,7 @@ function openCustomPresetModal(presetId) {
         const idEl = document.getElementById('customPresetId');
         const nameEl = document.getElementById('presetNameInput');
         const protEl = document.getElementById('presetProteinInput');
+        const calEl = document.getElementById('presetCaloriesInput');
         const noteEl = document.getElementById('presetNotesInput');
         const surpEl = document.getElementById('presetSurplusChk');
 
@@ -3708,6 +3968,8 @@ function openCustomPresetModal(presetId) {
           idEl.value = found.id;
           nameEl.value = found.name;
           protEl.value = found.protein;
+          const cal = parseOptionalCalories(found.calories);
+          calEl.value = cal !== null ? cal : '';
           noteEl.value = found.notes || '';
           surpEl.checked = !!found.isSurplus;
         } else {
@@ -3715,10 +3977,23 @@ function openCustomPresetModal(presetId) {
           idEl.value = '';
           nameEl.value = '';
           protEl.value = '';
+          calEl.value = '';
           noteEl.value = '';
           surpEl.checked = false;
         }
         document.getElementById('customPresetModal').classList.add('open');
+      }
+function openEditPlanDayModal(dayIndex) {
+        ensureCurrentWeeklyPlan(false);
+        const day = (state.weeklyPlan && state.weeklyPlan.days || []).find(function (d) { return d.dayIndex === dayIndex; });
+        if (!day) return;
+        document.getElementById('editPlanDayIndex').value = String(day.dayIndex);
+        document.getElementById('editPlanDayTitle').textContent = '[EDIT ' + day.dayLabel + ' // ' + day.date + ']';
+        document.getElementById('planDayTypeSelect').value = day.type || 'REST';
+        const targetEl = document.getElementById('planDayTargetInput');
+        targetEl.value = day.targetText || '';
+        targetEl.dataset.touched = '0';
+        document.getElementById('editPlanDayModal').classList.add('open');
       }
 function deleteCustomPreset(presetId) {
         const list = state.customFuelPresets || [];
@@ -3763,7 +4038,10 @@ function renderWeeklyPlan() {
               '<div class="plan-day-target">' + escapeHtml(d.targetText) + '</div>' +
             '</div>' +
             '<div class="plan-day-actions">' +
-              (!isRest ? '<button type="button" class="icon-btn xs" data-plan-env="' + d.env + '" title="Load in Train Now">LOAD</button>' : '') +
+              '<div class="plan-day-top-actions">' +
+                (!isRest ? '<button type="button" class="icon-btn xs" data-plan-env="' + d.env + '" title="Load in Train Now">LOAD</button>' : '') +
+                '<button type="button" class="icon-btn xs" data-plan-edit="' + d.dayIndex + '" title="Change planned session">EDIT</button>' +
+              '</div>' +
               '<button type="button" class="toggle-btn ' + (d.done ? 'achieved' : '') + '" data-plan-done="' + d.dayIndex + '" style="padding:4px 7px; font-size:10px;">' + (d.done ? 'DONE ✓' : 'MARK') + '</button>' +
             '</div>' +
           '</div>';
@@ -3775,57 +4053,87 @@ function renderQuestsTab() {
         const today = getLocalDateStr(now);
         const isToday = selectedDate === today;
         const hour = now.getHours();
+        const pt = getProteinTargets();
+        const floor = pt.floor;
+        const peak = pt.peak;
 
-        // System Alert always reflects live today status
-        const todayData = getDayNutrition(today);
-        const todayProtein = getProteinTotal(today);
-        const trainedToday = state.workouts.some(function (w) { return w.date === today; });
+        // Selected day's nutrition & training status
+        const dayData = getDayNutrition(selectedDate);
+        const protein = getProteinTotal(selectedDate);
+        const trainedOnViewDay = state.workouts.some(function (w) { return w.date === selectedDate; });
+        const remToFloor = Math.max(0, floor - protein);
+        const remToPeak = Math.max(0, peak - protein);
 
+        // System Alert Banner describes the day being viewed
         const panel = document.getElementById('systemAlertPanel');
         const codeEl = document.getElementById('systemAlertCode');
         const msgEl = document.getElementById('systemAlertMsg');
         const subEl = document.getElementById('systemAlertSub');
         panel.classList.remove('alert-crimson', 'alert-mint', 'alert-amber');
 
-        const todayRemToFloor = Math.max(0, 100 - todayProtein);
-        const todayRemToPeak = Math.max(0, 135 - todayProtein);
-
-        if (todayProtein >= 135 && todayData.surplusHit) {
-          panel.classList.add('alert-mint');
-          codeEl.className = 'alert-code text-mint';
-          codeEl.textContent = '[SYSTEM CLEAR // OPTIMAL ANABOLIC STATE]';
-          msgEl.textContent = '135G PEAK PROTEIN (' + todayProtein + 'G) & CALORIC SURPLUS ACHIEVED.';
-        } else if (todayProtein >= 100 && todayData.surplusHit) {
-          panel.classList.add('alert-mint');
-          codeEl.className = 'alert-code text-mint';
-          codeEl.textContent = '[SYSTEM STATUS // FLOOR + SURPLUS SECURED]';
-          msgEl.textContent = todayProtein + 'G LOGGED — ' + (todayRemToPeak > 0 ? todayRemToPeak + 'G TO 135G PEAK ZONE.' : 'PEAK ZONE CLEARED.');
-        } else if (todayProtein >= 100 && !todayData.surplusHit) {
-          panel.classList.add('alert-amber');
-          codeEl.className = 'alert-code text-amber';
-          codeEl.textContent = '[SYSTEM NOTICE // SURPLUS PENDING]';
-          msgEl.textContent = '100G FLOOR CLEARED (' + todayProtein + 'G). ADD FRUIT/CARBS TO LOCK CALORIC SURPLUS.';
-        } else if (hour >= 18) {
-          panel.classList.add('alert-crimson');
-          codeEl.className = 'alert-code text-crimson';
-          codeEl.textContent = '[SYSTEM WARNING // PROTEIN DEFICIT]';
-          msgEl.textContent = '[SYSTEM WARNING: ' + todayRemToFloor + 'G PROTEIN REMAINING TO HIT 100G FLOOR]';
-        } else if (hour >= 13 && todayProtein < 50) {
-          panel.classList.add('alert-amber');
-          codeEl.className = 'alert-code text-amber';
-          codeEl.textContent = '[SYSTEM NUDGE // BEHIND PACE]';
-          msgEl.textContent = todayRemToFloor + 'G PROTEIN REMAINING TO HIT 100G FLOOR — LOG A MEAT/EGG STAPLE SOON.';
+        if (isToday) {
+          if (protein >= peak && dayData.surplusHit) {
+            panel.classList.add('alert-mint');
+            codeEl.className = 'alert-code text-mint';
+            codeEl.textContent = '[SYSTEM CLEAR // OPTIMAL ANABOLIC STATE]';
+            msgEl.textContent = peak + 'G PEAK PROTEIN (' + protein + 'G) & CALORIC SURPLUS ACHIEVED.';
+          } else if (protein >= floor && dayData.surplusHit) {
+            panel.classList.add('alert-mint');
+            codeEl.className = 'alert-code text-mint';
+            codeEl.textContent = '[SYSTEM STATUS // FLOOR + SURPLUS SECURED]';
+            msgEl.textContent = protein + 'G LOGGED — ' + (remToPeak > 0 ? remToPeak + 'G TO ' + peak + 'G PEAK ZONE.' : 'PEAK ZONE CLEARED.');
+          } else if (protein >= floor && !dayData.surplusHit) {
+            panel.classList.add('alert-amber');
+            codeEl.className = 'alert-code text-amber';
+            codeEl.textContent = '[SYSTEM NOTICE // SURPLUS PENDING]';
+            msgEl.textContent = floor + 'G FLOOR CLEARED (' + protein + 'G). ADD FRUIT/CARBS TO LOCK CALORIC SURPLUS.';
+          } else if (hour >= 18) {
+            panel.classList.add('alert-crimson');
+            codeEl.className = 'alert-code text-crimson';
+            codeEl.textContent = '[SYSTEM WARNING // PROTEIN DEFICIT]';
+            msgEl.textContent = '[SYSTEM WARNING: ' + remToFloor + 'G PROTEIN REMAINING TO HIT ' + floor + 'G FLOOR]';
+          } else if (hour >= 13 && protein < Math.round(floor * 0.5)) {
+            panel.classList.add('alert-amber');
+            codeEl.className = 'alert-code text-amber';
+            codeEl.textContent = '[SYSTEM NUDGE // BEHIND PACE]';
+            msgEl.textContent = remToFloor + 'G PROTEIN REMAINING TO HIT ' + floor + 'G FLOOR — LOG A MEAT/EGG STAPLE SOON.';
+          } else {
+            codeEl.className = 'alert-code text-cyan';
+            codeEl.textContent = '[DAILY QUEST // ACTIVE]';
+            msgEl.textContent = remToFloor + 'G PROTEIN REMAINING TO HIT ' + floor + 'G FLOOR (' + remToPeak + 'G TO ' + peak + 'G TARGET).';
+          }
+          subEl.textContent = trainedOnViewDay
+            ? 'Training Quest: COMPLETED today. Prioritize protein & sleep.'
+            : (hour >= 17 ? 'Training Quest: No session logged yet today — check [TRAIN NOW].' : 'Training Quest: Ready when you are.');
         } else {
-          codeEl.className = 'alert-code text-cyan';
-          codeEl.textContent = '[DAILY QUEST // ACTIVE]';
-          msgEl.textContent = todayRemToFloor + 'G PROTEIN REMAINING TO HIT 100G FLOOR (' + todayRemToPeak + 'G TO 135G TARGET).';
+          if (protein >= peak && dayData.surplusHit) {
+            panel.classList.add('alert-mint');
+            codeEl.className = 'alert-code text-mint';
+            codeEl.textContent = '[PAST DAY ' + selectedDate + ' // PEAK + SURPLUS]';
+            msgEl.textContent = protein + 'G LOGGED (' + peak + 'G PEAK HIT) & CALORIC SURPLUS ACHIEVED.';
+          } else if (protein >= floor && dayData.surplusHit) {
+            panel.classList.add('alert-mint');
+            codeEl.className = 'alert-code text-mint';
+            codeEl.textContent = '[PAST DAY ' + selectedDate + ' // FLOOR + SURPLUS]';
+            msgEl.textContent = protein + 'G LOGGED — ' + floor + 'G FLOOR & SURPLUS SECURED' + (remToPeak > 0 ? ' (' + remToPeak + 'G BELOW ' + peak + 'G PEAK).' : '.');
+          } else if (protein >= floor && !dayData.surplusHit) {
+            panel.classList.add('alert-amber');
+            codeEl.className = 'alert-code text-amber';
+            codeEl.textContent = '[PAST DAY ' + selectedDate + ' // SURPLUS PENDING]';
+            msgEl.textContent = protein + 'G LOGGED (' + floor + 'G FLOOR CLEARED). CALORIC SURPLUS WAS NOT MARKED.';
+          } else {
+            panel.classList.add('alert-crimson');
+            codeEl.className = 'alert-code text-crimson';
+            codeEl.textContent = '[PAST DAY ' + selectedDate + ' // PROTEIN DEFICIT]';
+            msgEl.textContent = protein + 'G LOGGED ON ' + selectedDate + ' — ' + remToFloor + 'G SHORT OF ' + floor + 'G FLOOR.';
+          }
+          subEl.textContent = trainedOnViewDay
+            ? 'Training (' + selectedDate + '): COMPLETED.'
+            : 'Training (' + selectedDate + '): No session logged.';
         }
 
-        subEl.textContent = trainedToday
-          ? 'Training Quest: COMPLETED today. Prioritize protein & sleep.'
-          : (hour >= 17 ? 'Training Quest: No session logged yet today — check [TRAIN NOW].' : 'Training Quest: Ready when you are.');
-
         // 7-Day Quest Strip (clickable for today & past days)
+        document.getElementById('weekStripProteinLegend').textContent = floor + 'g+ P';
         const weekStrip = document.getElementById('weekStrip');
         const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
         const dow = (now.getDay() + 6) % 7;
@@ -3837,7 +4145,7 @@ function renderQuestsTab() {
           const isFuture = dStr > today;
           const pVal = getProteinTotal(dStr);
           const tHit = state.workouts.some(function (w) { return w.date === dStr; });
-          const pClass = pVal >= 100 ? 'p-hit' : (pVal > 0 ? 'p-part' : '');
+          const pClass = pVal >= floor ? 'p-hit' : (pVal > 0 ? 'p-part' : '');
           const tClass = tHit ? 't-hit' : '';
           const cellCls = (dStr === today ? 'today ' : '') +
             (dStr === selectedDate && !isToday ? 'selected-past ' : '') +
@@ -3852,45 +4160,90 @@ function renderQuestsTab() {
         }
         weekStrip.innerHTML = stripHtml;
 
-        // Selected Day's Protein & Surplus
-        const dayData = getDayNutrition(selectedDate);
-        const protein = getProteinTotal(selectedDate);
-        const remToFloor = Math.max(0, 100 - protein);
-        const remToPeak = Math.max(0, 135 - protein);
-
-        document.getElementById('proteinPanelTitle').textContent = isToday
-          ? '[DAILY PROTEIN & SURPLUS]'
-          : '[PROTEIN & SURPLUS // ' + selectedDate + ']';
-        document.getElementById('fuelLogPanelTitle').textContent = isToday
+        // Selected Day's Protein, Calories & Surplus
+        const titleEl = document.getElementById('proteinPanelTitle');
+        if (isToday) {
+          titleEl.textContent = '[DAILY PROTEIN & SURPLUS]';
+        } else {
+          titleEl.innerHTML = '[PROTEIN // <span class="title-date-nowrap">' + escapeHtml(selectedDate) + '</span>]';
+        }
+        document.getElementById('fuelLogPanelTitle').innerHTML = isToday
           ? "[TODAY'S FUEL LOG]"
-          : '[FUEL LOG // ' + selectedDate + ']';
+          : '[FUEL LOG // <span class="title-date-nowrap">' + escapeHtml(selectedDate) + '</span>]';
         document.getElementById('submitMealBtn').textContent = isToday
           ? 'LOG FUEL ENTRY'
           : 'LOG FUEL ENTRY (' + selectedDate + ')';
 
         const bigNum = document.getElementById('proteinTodayNum');
         bigNum.textContent = protein + 'g';
-        bigNum.classList.toggle('hit', protein >= 100);
+        bigNum.classList.toggle('hit', protein >= floor);
+        document.getElementById('proteinPeakDenom').textContent = ' / ' + peak + 'g';
+
+        // Daily calories readout next to protein
+        const calSummary = getCalorieSummary(selectedDate);
+        const calNumEl = document.getElementById('caloriesTodayNum');
+        const calSubEl = document.getElementById('caloriesUnknownText');
+        if (calSummary.totalMeals === 0) {
+          calNumEl.textContent = '0 kcal';
+          calSubEl.textContent = 'No meals logged';
+        } else if (calSummary.knownCount === 0) {
+          calNumEl.textContent = '-- kcal';
+          calSubEl.textContent = calSummary.unknownCount + (calSummary.unknownCount === 1 ? ' meal no kcal' : ' meals no kcal');
+        } else {
+          calNumEl.textContent = calSummary.totalKcal.toLocaleString() + ' kcal';
+          calSubEl.textContent = calSummary.unknownCount > 0
+            ? (calSummary.unknownCount + (calSummary.unknownCount === 1 ? ' meal no kcal' : ' meals no kcal'))
+            : 'All meals tracked';
+        }
+
+        // Dynamic protein bar & markers
+        const barMax = Math.max(10, peak / 0.9);
+        const floorPct = Math.min(90, (floor / barMax) * 100);
+        const peakPct = Math.min(92, (peak / barMax) * 100);
+
+        const zoneEl = document.getElementById('proteinTargetZone');
+        zoneEl.style.left = floorPct.toFixed(2) + '%';
+        zoneEl.style.width = Math.max(0, peakPct - floorPct).toFixed(2) + '%';
+        zoneEl.title = 'Target Zone: ' + floor + 'g–' + peak + 'g';
+
+        const floorMarker = document.getElementById('proteinFloorMarker');
+        const peakMarker = document.getElementById('proteinPeakMarker');
+        const floorMarkerLbl = document.getElementById('proteinFloorMarkerLabel');
+        const peakMarkerLbl = document.getElementById('proteinPeakMarkerLabel');
+
+        floorMarker.style.left = floorPct.toFixed(2) + '%';
+        peakMarker.style.left = peakPct.toFixed(2) + '%';
+        if (floor === peak) {
+          floorMarkerLbl.textContent = floor + 'G TARGET';
+          peakMarker.classList.add('hidden');
+        } else if (peakPct - floorPct < 15) {
+          floorMarkerLbl.textContent = floor + '–' + peak + 'G';
+          peakMarker.classList.add('hidden');
+        } else {
+          floorMarkerLbl.textContent = floor + 'G FLOOR';
+          peakMarkerLbl.textContent = peak + 'G PEAK';
+          peakMarker.classList.remove('hidden');
+        }
 
         const fillEl = document.getElementById('proteinProgressFill');
-        const pct = Math.min(100, (protein / 150) * 100);
+        const pct = Math.min(100, (protein / barMax) * 100);
         fillEl.style.width = pct + '%';
-        fillEl.classList.toggle('floor-hit', protein >= 100);
+        fillEl.classList.toggle('floor-hit', protein >= floor);
 
         const statusBadge = document.getElementById('proteinStatusBadge');
         const remText = document.getElementById('proteinRemainingText');
-        if (protein >= 135) {
-          statusBadge.textContent = 'PEAK TARGET HIT';
+        if (protein >= peak) {
+          statusBadge.textContent = isToday ? 'PEAK TARGET HIT' : 'PEAK HIT';
           statusBadge.className = 'panel-subtitle text-mint';
-          remText.textContent = '+' + (protein - 135) + 'g above 135g peak';
-        } else if (protein >= 100) {
-          statusBadge.textContent = 'IN TARGET ZONE';
+          remText.textContent = '+' + (protein - peak) + 'g above ' + peak + 'g peak';
+        } else if (protein >= floor) {
+          statusBadge.textContent = isToday ? 'IN TARGET ZONE' : 'TARGET ZONE';
           statusBadge.className = 'panel-subtitle text-mint';
-          remText.textContent = 'Floor cleared | ' + remToPeak + 'g to 135g';
+          remText.textContent = 'Floor cleared | ' + remToPeak + 'g to ' + peak + 'g';
         } else {
-          statusBadge.textContent = 'FLOOR: 100G';
+          statusBadge.textContent = 'FLOOR: ' + floor + 'G';
           statusBadge.className = 'panel-subtitle text-amber';
-          remText.textContent = remToFloor + 'g remaining to 100g';
+          remText.textContent = remToFloor + 'g remaining to ' + floor + 'g';
         }
 
         // Surplus Toggle & Note
@@ -3914,11 +4267,13 @@ function renderQuestsTab() {
         }).join('');
 
         const customHtml = (state.customFuelPresets || []).map(function (p) {
+          const cal = parseOptionalCalories(p.calories);
+          const metaStr = '+' + p.protein + 'g P' + (cal !== null ? ' • ' + cal + ' kcal' : '') + (p.isSurplus ? ' • SURPLUS' : '');
           return '<div class="preset-card custom-preset">' +
             '<button type="button" class="preset-btn" data-custom-preset-id="' + p.id + '">' +
               '<span class="preset-name">' + escapeHtml(p.name) + '</span>' +
               (p.notes ? '<span class="preset-note-line">' + escapeHtml(p.notes) + '</span>' : '') +
-              '<span class="preset-meta ' + (p.isSurplus ? 'surplus' : '') + '">+' + p.protein + 'g P' + (p.isSurplus ? ' • SURPLUS' : '') + '</span>' +
+              '<span class="preset-meta ' + (p.isSurplus ? 'surplus' : '') + '">' + escapeHtml(metaStr) + '</span>' +
             '</button>' +
             '<div class="preset-card-actions">' +
               '<span class="preset-custom-tag">[OWN]</span>' +
@@ -3939,11 +4294,13 @@ function renderQuestsTab() {
           listEl.innerHTML = '<div class="empty-state">No fuel logged for ' + escapeHtml(selectedDate) + '. Tap a preset or log a meal above.</div>';
         } else {
           listEl.innerHTML = dayData.meals.slice().reverse().map(function (m) {
+            const cal = parseOptionalCalories(m.calories);
             return '<div class="log-item">' +
               '<div class="log-item-main">' +
                 '<div class="log-item-title">' +
                   '<span>' + escapeHtml(m.name) + '</span>' +
                   '<span class="badge mint">+' + m.protein + 'G P</span>' +
+                  (cal !== null ? '<span class="badge amber">' + cal + ' KCAL</span>' : '') +
                 '</div>' +
                 '<div class="log-item-sub">' + formatTimeHHMM(m.ts) + (m.notes ? ' • ' + escapeHtml(m.notes) : '') + '</div>' +
               '</div>' +
@@ -4029,7 +4386,9 @@ function renderLogTab() {
         return {
           version: 1,
           settings: {
-            bodyweightKg: 70
+            bodyweightKg: 70,
+            proteinFloorG: 100,
+            proteinPeakG: 135
           },
           ui: {
             activeTab: 'quests',
@@ -4037,8 +4396,10 @@ function renderLogTab() {
             time: 30,
             energy: 'FRESH',
             overrideFatigue: false,
-            chartWeeks: 8
+            chartWeeks: 8,
+            selectedHistoryExercise: ''
           },
+          bodyweightLog: [],
           customFuelPresets: [],
           weeklyPlan: (function () {
             const curMonday = getMondayDateStr(now);
@@ -4220,9 +4581,20 @@ function renderLogTab() {
       let selectedDate = getLocalDateStr();
 
       function normalizeStateDefaults() {
-        if (!state.settings) state.settings = { bodyweightKg: 70 };
-        if (!state.ui) state.ui = { activeTab: 'quests', env: 'BARS', time: 30, energy: 'FRESH', overrideFatigue: false, chartWeeks: 8 };
+        if (!state.settings) state.settings = { bodyweightKg: 70, proteinFloorG: 100, proteinPeakG: 135 };
+        if (!isFinite(Number(state.settings.bodyweightKg))) state.settings.bodyweightKg = 70;
+        const floor = isFinite(Number(state.settings.proteinFloorG)) && Number(state.settings.proteinFloorG) >= 20
+          ? Math.round(Number(state.settings.proteinFloorG))
+          : 100;
+        const peak = isFinite(Number(state.settings.proteinPeakG)) && Number(state.settings.proteinPeakG) >= floor
+          ? Math.round(Number(state.settings.proteinPeakG))
+          : Math.max(floor, 135);
+        state.settings.proteinFloorG = floor;
+        state.settings.proteinPeakG = peak;
+        if (!Array.isArray(state.bodyweightLog)) state.bodyweightLog = [];
+        if (!state.ui) state.ui = { activeTab: 'quests', env: 'BARS', time: 30, energy: 'FRESH', overrideFatigue: false, chartWeeks: 8, selectedHistoryExercise: '' };
         if (!state.ui.chartWeeks) state.ui.chartWeeks = 8;
+        if (typeof state.ui.selectedHistoryExercise !== 'string') state.ui.selectedHistoryExercise = '';
         if (!state.sessionNotes) state.sessionNotes = {};
         if (!state.prLog) state.prLog = [];
         if (!state.milestonesUnlocked) state.milestonesUnlocked = [];
@@ -4447,13 +4819,14 @@ function renderLogTab() {
       }
 
       function computeProteinStreak() {
+        const floor = getProteinTargets().floor;
         const now = new Date();
         let streak = 0;
         const todayStr = getLocalDateStr(now);
-        const startOffset = getProteinTotal(todayStr) >= 100 ? 0 : -1;
+        const startOffset = getProteinTotal(todayStr) >= floor ? 0 : -1;
         for (let i = startOffset; i >= -60; i--) {
           const dStr = getLocalDateStr(shiftDays(now, i));
-          if (getProteinTotal(dStr) >= 100) {
+          if (getProteinTotal(dStr) >= floor) {
             streak++;
           } else {
             break;
@@ -4477,36 +4850,40 @@ function renderLogTab() {
         return activeDays.size;
       }
 
-      function addMeal(name, protein, notes, targetDateStr) {
+      function addMeal(name, protein, notes, targetDateStr, calories) {
         const dateStr = targetDateStr || selectedDate || getLocalDateStr();
         const today = getLocalDateStr();
+        const pt = getProteinTargets();
         const beforeProtein = getProteinTotal(dateStr);
+        const calVal = parseOptionalCalories(calories);
         captureUndo();
         const day = getDayNutrition(dateStr);
         day.meals.push({
           id: uid('m'),
           name: name.trim(),
           protein: Math.max(0, Math.round(Number(protein) || 0)),
+          calories: calVal,
           notes: (notes || '').trim(),
           ts: getTimestampForDate(dateStr)
         });
         saveState();
         renderAll();
         const dateSuffix = dateStr === today ? '' : ' (' + dateStr + ')';
-        showToast('Logged' + dateSuffix + ': ' + name + ' (+' + Math.round(Number(protein) || 0) + 'g P)', true);
+        const calSuffix = calVal !== null ? ', ' + calVal + ' kcal' : '';
+        showToast('Logged' + dateSuffix + ': ' + name + ' (+' + Math.round(Number(protein) || 0) + 'g P' + calSuffix + ')', true);
 
         const afterProtein = getProteinTotal(dateStr);
         if (dateStr === today) {
-          if (beforeProtein < 100 && afterProtein >= 100) {
+          if (beforeProtein < pt.floor && afterProtein >= pt.floor) {
             showMilestone(
               'DAILY PROTEIN FLOOR CLEARED',
-              'You hit ' + afterProtein + 'g protein today. Minimum 100g floor secured—keep pushing into the 135g peak zone.',
+              'You hit ' + afterProtein + 'g protein today. Minimum ' + pt.floor + 'g floor secured' + (pt.peak > pt.floor ? '—keep pushing into the ' + pt.peak + 'g peak zone.' : '.'),
               'floor_' + today
             );
-          } else if (beforeProtein < 135 && afterProtein >= 135) {
+          } else if (pt.peak > pt.floor && beforeProtein < pt.peak && afterProtein >= pt.peak) {
             showMilestone(
               'PEAK PROTEIN TARGET ACHIEVED',
-              'You reached ' + afterProtein + 'g protein today! Anabolic recovery capacity maximized.',
+              'You reached ' + afterProtein + 'g protein today! Anabolic recovery capacity maximized (' + pt.peak + 'g peak).',
               'peak_' + today
             );
           }
@@ -4884,12 +5261,151 @@ function renderLogTab() {
         }
       }
 
+      function renderExerciseHistory() {
+        const selectEl = document.getElementById('exerciseHistorySelect');
+        const chartWrap = document.getElementById('exerciseHistoryChartWrap');
+        const listEl = document.getElementById('exerciseHistoryList');
+        const countEl = document.getElementById('exerciseHistoryCount');
+        if (!selectEl || !chartWrap || !listEl) return;
+
+        const loggedSet = new Set();
+        (state.workouts || []).forEach(function (w) {
+          if (w.exercise && w.exercise.trim()) loggedSet.add(w.exercise.trim());
+        });
+        const loggedNames = Array.from(loggedSet).sort(function (a, b) { return a.localeCompare(b); });
+
+        const otherSet = new Set();
+        EXERCISE_POOL.forEach(function (ex) {
+          if (!loggedSet.has(ex.name)) otherSet.add(ex.name);
+        });
+        const otherNames = Array.from(otherSet).sort(function (a, b) { return a.localeCompare(b); });
+
+        let selectedEx = state.ui.selectedHistoryExercise || '';
+        const allNames = loggedNames.concat(otherNames);
+        if (!selectedEx || !allNames.includes(selectedEx)) {
+          // Prefer a logged exercise other than pull-ups/bench if available
+          const nonDefault = loggedNames.find(function (n) {
+            const low = n.toLowerCase();
+            return !low.includes('pull-up') && !low.includes('bench');
+          });
+          selectedEx = nonDefault || loggedNames[0] || otherNames[0] || '';
+          state.ui.selectedHistoryExercise = selectedEx;
+        }
+
+        let optHtml = '';
+        if (loggedNames.length) {
+          optHtml += '<optgroup label="Logged Exercises">' +
+            loggedNames.map(function (n) {
+              return '<option value="' + escapeHtml(n) + '"' + (n === selectedEx ? ' selected' : '') + '>' + escapeHtml(n) + '</option>';
+            }).join('') +
+          '</optgroup>';
+        }
+        if (otherNames.length) {
+          optHtml += '<optgroup label="Other Exercises (No Logs Yet)">' +
+            otherNames.map(function (n) {
+              return '<option value="' + escapeHtml(n) + '"' + (n === selectedEx ? ' selected' : '') + '>' + escapeHtml(n) + '</option>';
+            }).join('') +
+          '</optgroup>';
+        }
+        selectEl.innerHTML = optHtml;
+
+        const targetLow = selectedEx.toLowerCase();
+        const matches = (state.workouts || [])
+          .filter(function (w) { return (w.exercise || '').trim().toLowerCase() === targetLow; })
+          .slice()
+          .sort(function (a, b) {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return (b.ts || 0) - (a.ts || 0);
+          });
+
+        countEl.textContent = matches.length + (matches.length === 1 ? ' LOG' : ' LOGS');
+
+        if (!matches.length) {
+          chartWrap.innerHTML = '';
+          listEl.innerHTML = '<div class="empty-state">No logs recorded yet for ' + escapeHtml(selectedEx || 'this exercise') + '. Log a set or split in [LOG] to track it over time.</div>';
+          return;
+        }
+
+        const isCardio = matches[0].mode === 'cardio';
+        const hasWeight = !isCardio && matches.some(function (w) { return (Number(w.weight) || 0) > 0; });
+
+        // Build chronological daily best points for the mini trend chart
+        const byDate = {};
+        matches.forEach(function (w) {
+          if (!w.date) return;
+          let val = 0;
+          if (isCardio) val = Number(w.timeSec) || 0;
+          else if (hasWeight) val = Number(w.includeBw ? w.totalLoad : w.weight) || 0;
+          else val = Number(w.reps) || 0;
+          if (!isFinite(val) || val <= 0) return;
+          if (byDate[w.date] == null) byDate[w.date] = val;
+          else byDate[w.date] = isCardio ? Math.min(byDate[w.date], val) : Math.max(byDate[w.date], val);
+        });
+        const pts = Object.keys(byDate).sort().map(function (d) { return { date: d, value: byDate[d] }; });
+
+        const metricLabel = isCardio
+          ? 'TIME (LOWER IS BETTER)'
+          : (hasWeight ? 'BEST LOAD (KG)' : 'BEST REPS');
+        const fmtFn = isCardio
+          ? function (v) { return formatSeconds(v, v < 60); }
+          : (hasWeight ? function (v) { return Number(v).toFixed(1) + 'kg'; } : function (v) { return Math.round(v) + 'r'; });
+
+        chartWrap.innerHTML = '<div class="chart-card">' +
+          '<div class="chart-head">' +
+            '<div>' +
+              '<div class="chart-title">' + escapeHtml(selectedEx.toUpperCase()) + '</div>' +
+              '<div class="chart-dir">' + escapeHtml(metricLabel) + '</div>' +
+            '</div>' +
+            '<div class="chart-stat">' + (pts.length ? ('LAST: ' + escapeHtml(fmtFn(pts[pts.length - 1].value))) : 'NO DATA') + '</div>' +
+          '</div>' +
+          buildSvgLineChart(pts, {
+            title: selectedEx,
+            weeks: Number(state.ui.chartWeeks) || 8,
+            color: isCardio ? '#FFB800' : '#00D8FF',
+            floorZero: !isCardio && !hasWeight,
+            formatVal: fmtFn
+          }) +
+        '</div>';
+
+        listEl.innerHTML = matches.map(function (w) {
+          let primaryBadge = '';
+          let subParts = [];
+          if (w.mode === 'cardio') {
+            primaryBadge = w.distance + w.unit + ' • ' + formatSeconds(w.timeSec, w.timeSec < 60);
+            if (w.notes) subParts.push(w.notes);
+          } else {
+            if (w.includeBw) {
+              primaryBadge = (w.weight > 0 ? 'BW+' + w.weight + 'kg' : 'BW') + ' × ' + w.reps;
+              subParts.push('Total ' + w.totalLoad + 'kg');
+            } else if (w.weight > 0) {
+              primaryBadge = w.weight + 'kg × ' + w.reps;
+            } else {
+              primaryBadge = w.reps + ' reps';
+            }
+            if (w.rpe) subParts.push('RPE ' + w.rpe);
+            if (w.tempo) subParts.push(w.tempo);
+          }
+          return '<div class="log-item">' +
+            '<div class="log-item-main">' +
+              '<div class="log-item-title">' +
+                '<span class="mono text-cyan">' + escapeHtml(w.date) + '</span>' +
+                '<span class="badge ' + (w.isPr ? 'mint' : '') + '">' + escapeHtml(primaryBadge) + '</span>' +
+                (w.isPr ? '<span class="badge mint">PR</span>' : '') +
+              '</div>' +
+              (subParts.length ? '<div class="log-item-sub">' + escapeHtml(subParts.join(' • ')) + '</div>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
       function renderStatusTab() {
+        const pt = getProteinTargets();
         const streak = computeProteinStreak();
         const weekly = computeWeeklySessions();
         const prs = state.prLog.length;
 
         document.getElementById('statusProteinStreak').textContent = streak + 'd';
+        document.getElementById('statusProteinStreakLabel').textContent = pt.floor + 'G+ STREAK';
         document.getElementById('statusWeeklySessions').textContent = String(weekly);
         document.getElementById('statusTotalPrs').textContent = String(prs);
 
@@ -4903,7 +5419,36 @@ function renderLogTab() {
           bwInput.value = state.settings.bodyweightKg || 70;
         }
 
+        // Bodyweight dated history list
+        const bwLogs = (state.bodyweightLog || []).slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date);
+        });
+        document.getElementById('bwHistoryCount').textContent = bwLogs.length + (bwLogs.length === 1 ? ' ENTRY' : ' ENTRIES');
+        const bwListEl = document.getElementById('bodyweightHistoryList');
+        if (!bwLogs.length) {
+          bwListEl.innerHTML = '<div class="empty-state">No dated bodyweight entries yet. Tap UPDATE BW to record today.</div>';
+        } else {
+          bwListEl.innerHTML = bwLogs.slice(0, 8).map(function (entry) {
+            return '<div class="log-item">' +
+              '<div class="log-item-main">' +
+                '<div class="log-item-title">' +
+                  '<span class="mono">' + escapeHtml(entry.date) + '</span>' +
+                  '<span class="badge mint">' + Number(entry.kg).toFixed(1) + ' KG</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="icon-btn del" data-del-bw="' + entry.id + '" aria-label="Delete bodyweight entry">×</button>' +
+            '</div>';
+          }).join('');
+        }
+
+        // Protein target inputs
+        const floorInput = document.getElementById('proteinFloorInput');
+        const peakInput = document.getElementById('proteinPeakInput');
+        if (document.activeElement !== floorInput) floorInput.value = pt.floor;
+        if (document.activeElement !== peakInput) peakInput.value = pt.peak;
+
         renderProgressCharts();
+        renderExerciseHistory();
 
         // Benchmarks List
         const benchEl = document.getElementById('benchmarksList');
@@ -5411,8 +5956,13 @@ function renderLogTab() {
         Object.keys(state.nutrition).sort().forEach(function (d) {
           const day = state.nutrition[d];
           (day.meals || []).forEach(function (m) {
-            rows.push(['MEAL', d, m.name, 'protein', m.protein + 'g', day.surplusHit ? 'Surplus:YES' : 'Surplus:NO', m.notes || '']);
+            const cal = parseOptionalCalories(m.calories);
+            const calCell = cal !== null ? (cal + ' kcal') : 'kcal:unknown';
+            rows.push(['MEAL', d, m.name, 'protein', m.protein + 'g', calCell + ' | ' + (day.surplusHit ? 'Surplus:YES' : 'Surplus:NO'), m.notes || '']);
           });
+        });
+        (state.bodyweightLog || []).slice().sort(function (a, b) { return a.date.localeCompare(b.date); }).forEach(function (bw) {
+          rows.push(['BODYWEIGHT', bw.date, 'Bodyweight', 'status', Number(bw.kg).toFixed(1) + 'kg', '', '']);
         });
         state.workouts.forEach(function (w) {
           if (w.mode === 'cardio') {
@@ -5510,8 +6060,9 @@ function renderLogTab() {
           saveState();
           renderAll();
           showToast(day.surplusHit ? 'Caloric Surplus marked [ACHIEVED].' : 'Caloric Surplus set to [PENDING].', true);
-          if (selectedDate === getLocalDateStr() && day.surplusHit && getProteinTotal(selectedDate) >= 100) {
-            showMilestone('DAILY FUEL QUEST COMPLETE', 'Both 100g+ protein floor and caloric surplus are locked in for today.', 'full_fuel_' + selectedDate);
+          const floor = getProteinTargets().floor;
+          if (selectedDate === getLocalDateStr() && day.surplusHit && getProteinTotal(selectedDate) >= floor) {
+            showMilestone('DAILY FUEL QUEST COMPLETE', 'Both ' + floor + 'g+ protein floor and caloric surplus are locked in for today.', 'full_fuel_' + selectedDate);
           }
         });
 
@@ -5532,6 +6083,7 @@ function renderLogTab() {
           const id = document.getElementById('customPresetId').value;
           const name = document.getElementById('presetNameInput').value.trim();
           const protein = Math.max(0, Math.round(Number(document.getElementById('presetProteinInput').value) || 0));
+          const calories = parseOptionalCalories(document.getElementById('presetCaloriesInput').value);
           const notes = document.getElementById('presetNotesInput').value.trim();
           const isSurplus = document.getElementById('presetSurplusChk').checked;
           if (!name) return;
@@ -5542,11 +6094,12 @@ function renderLogTab() {
             if (existing) {
               existing.name = name;
               existing.protein = protein;
+              existing.calories = calories;
               existing.notes = notes;
               existing.isSurplus = isSurplus;
             }
           } else {
-            state.customFuelPresets.push({ id: uid('cp'), name: name, protein: protein, notes: notes, isSurplus: isSurplus });
+            state.customFuelPresets.push({ id: uid('cp'), name: name, protein: protein, calories: calories, notes: notes, isSurplus: isSurplus });
           }
           saveState();
           document.getElementById('customPresetModal').classList.remove('open');
@@ -5569,7 +6122,7 @@ function renderLogTab() {
           const customBtn = e.target.closest('[data-custom-preset-id]');
           if (customBtn) {
             const cp = (state.customFuelPresets || []).find(function (x) { return x.id === customBtn.dataset.customPresetId; });
-            if (cp) addMeal(cp.name, cp.protein, cp.notes, selectedDate);
+            if (cp) addMeal(cp.name, cp.protein, cp.notes, selectedDate, cp.calories);
           }
         });
 
@@ -5589,6 +6142,7 @@ function renderLogTab() {
               id: uid('m'),
               name: m.name,
               protein: m.protein,
+              calories: parseOptionalCalories(m.calories),
               notes: m.notes ? m.notes + ' (repeated)' : 'Repeated from ' + prevStr,
               ts: tsBase + idx
             });
@@ -5603,19 +6157,22 @@ function renderLogTab() {
           e.preventDefault();
           const nameEl = document.getElementById('customMealName');
           const protEl = document.getElementById('customMealProtein');
+          const calEl = document.getElementById('customMealCalories');
           const noteEl = document.getElementById('customMealNotes');
           const savePresetChk = document.getElementById('saveCustomMealAsPresetChk');
           const name = nameEl.value.trim();
           const protein = Math.max(0, Math.round(Number(protEl.value) || 0));
+          const calories = parseOptionalCalories(calEl.value);
           const notes = noteEl.value.trim();
           if (!name) return;
           if (savePresetChk.checked) {
             if (!Array.isArray(state.customFuelPresets)) state.customFuelPresets = [];
-            state.customFuelPresets.push({ id: uid('cp'), name: name, protein: protein, notes: notes, isSurplus: false });
+            state.customFuelPresets.push({ id: uid('cp'), name: name, protein: protein, calories: calories, notes: notes, isSurplus: false });
           }
-          addMeal(name, protein, notes, selectedDate);
+          addMeal(name, protein, notes, selectedDate, calories);
           nameEl.value = '';
           protEl.value = '';
+          calEl.value = '';
           noteEl.value = '';
           savePresetChk.checked = false;
         });
@@ -5636,6 +6193,7 @@ function renderLogTab() {
           const mealId = document.getElementById('editMealId').value;
           const name = document.getElementById('editMealNameInput').value.trim();
           const protein = Math.max(0, Math.round(Number(document.getElementById('editMealProteinInput').value) || 0));
+          const calories = parseOptionalCalories(document.getElementById('editMealCaloriesInput').value);
           const notes = document.getElementById('editMealNotesInput').value.trim();
           if (!name) return;
           const day = getDayNutrition(selectedDate);
@@ -5644,11 +6202,12 @@ function renderLogTab() {
           captureUndo();
           meal.name = name;
           meal.protein = protein;
+          meal.calories = calories;
           meal.notes = notes;
           saveState();
           document.getElementById('editMealModal').classList.remove('open');
           renderAll();
-          showToast('Updated meal: ' + name + ' (' + protein + 'g P)', true);
+          showToast('Updated meal: ' + name + ' (' + protein + 'g P' + (calories !== null ? ', ' + calories + ' kcal' : '') + ')', true);
         });
 
         document.getElementById('syncWeeklyPlanBtn').addEventListener('click', function () {
@@ -5671,6 +6230,11 @@ function renderLogTab() {
             }
             return;
           }
+          const editBtn = e.target.closest('[data-plan-edit]');
+          if (editBtn) {
+            openEditPlanDayModal(Number(editBtn.dataset.planEdit));
+            return;
+          }
           const loadBtn = e.target.closest('[data-plan-env]');
           if (loadBtn) {
             state.ui.env = loadBtn.dataset.planEnv;
@@ -5678,6 +6242,41 @@ function renderLogTab() {
             renderTrainTab();
             showToast('Loaded ' + state.ui.env + ' in Train Now.', false);
           }
+        });
+
+        document.getElementById('cancelEditPlanDayBtn').addEventListener('click', function () {
+          document.getElementById('editPlanDayModal').classList.remove('open');
+        });
+        document.getElementById('planDayTargetInput').addEventListener('input', function (e) {
+          e.target.dataset.touched = '1';
+        });
+        document.getElementById('planDayTypeSelect').addEventListener('change', function (e) {
+          const targetEl = document.getElementById('planDayTargetInput');
+          if (targetEl.dataset.touched !== '1' || !targetEl.value.trim()) {
+            const tpl = getPlanTypeTemplate(e.target.value, state.weeklyPlan && state.weeklyPlan.targets);
+            targetEl.value = tpl.targetText;
+            targetEl.dataset.touched = '0';
+          }
+        });
+        document.getElementById('editPlanDayForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          ensureCurrentWeeklyPlan(false);
+          const idx = Number(document.getElementById('editPlanDayIndex').value);
+          const newType = document.getElementById('planDayTypeSelect').value;
+          const customTarget = document.getElementById('planDayTargetInput').value.trim();
+          const day = (state.weeklyPlan && state.weeklyPlan.days || []).find(function (d) { return d.dayIndex === idx; });
+          if (!day) return;
+          captureUndo();
+          const tpl = getPlanTypeTemplate(newType, state.weeklyPlan.targets);
+          day.type = tpl.type;
+          day.env = tpl.env;
+          day.title = tpl.title;
+          day.targetText = customTarget || tpl.targetText;
+          day.custom = true;
+          saveState();
+          document.getElementById('editPlanDayModal').classList.remove('open');
+          renderWeeklyPlan();
+          showToast('Updated ' + day.dayLabel + ' to ' + tpl.type + '.', true);
         });
 
         document.getElementById('chartRangeRow').addEventListener('click', function (e) {
@@ -5890,17 +6489,74 @@ function renderLogTab() {
           saveState();
         });
 
-        // Tab 4: Update Bodyweight
+        // Tab 4: Update Bodyweight (dated history + upsert today)
         document.getElementById('saveBodyweightBtn').addEventListener('click', function () {
           const val = parseFloat(document.getElementById('bodyweightInput').value);
           if (!isFinite(val) || val < 35 || val > 200) {
             showToast('Enter a valid bodyweight between 35 and 200 kg.', false);
             return;
           }
+          captureUndo();
+          const today = getLocalDateStr();
           state.settings.bodyweightKg = val;
+          if (!Array.isArray(state.bodyweightLog)) state.bodyweightLog = [];
+          const existing = state.bodyweightLog.find(function (e) { return e.date === today; });
+          if (existing) {
+            existing.kg = val;
+          } else {
+            state.bodyweightLog.push({ id: uid('bw'), date: today, kg: val });
+          }
           saveState();
           renderAll();
-          showToast('Bodyweight updated to ' + val + ' kg.', false);
+          showToast('Bodyweight saved: ' + val.toFixed(1) + ' kg (' + today + ').', true);
+        });
+
+        document.getElementById('bodyweightHistoryList').addEventListener('click', function (e) {
+          const delBtn = e.target.closest('[data-del-bw]');
+          if (!delBtn) return;
+          const id = delBtn.dataset.delBw;
+          const idx = (state.bodyweightLog || []).findIndex(function (x) { return x.id === id; });
+          if (idx === -1) return;
+          captureUndo();
+          const removed = state.bodyweightLog.splice(idx, 1)[0];
+          if (state.bodyweightLog.length) {
+            const latest = state.bodyweightLog.slice().sort(function (a, b) { return b.date.localeCompare(a.date); })[0];
+            state.settings.bodyweightKg = latest.kg;
+          }
+          saveState();
+          renderAll();
+          showToast('Deleted bodyweight entry (' + removed.date + ').', true);
+        });
+
+        // Tab 4: Save Protein Targets
+        document.getElementById('saveProteinTargetsBtn').addEventListener('click', function () {
+          const floorVal = Math.round(Number(document.getElementById('proteinFloorInput').value));
+          const peakVal = Math.round(Number(document.getElementById('proteinPeakInput').value));
+          if (!isFinite(floorVal) || floorVal < 20 || floorVal > 400) {
+            showToast('Enter a valid protein floor between 20 and 400g.', false);
+            return;
+          }
+          if (!isFinite(peakVal) || peakVal < 20 || peakVal > 500) {
+            showToast('Enter a valid protein peak between 20 and 500g.', false);
+            return;
+          }
+          if (peakVal < floorVal) {
+            showToast('Peak target (' + peakVal + 'g) must be at least the floor (' + floorVal + 'g).', false);
+            return;
+          }
+          captureUndo();
+          state.settings.proteinFloorG = floorVal;
+          state.settings.proteinPeakG = peakVal;
+          saveState();
+          renderAll();
+          showToast('Protein targets saved: ' + floorVal + 'g floor / ' + peakVal + 'g peak.', true);
+        });
+
+        // Tab 4: Exercise History Picker
+        document.getElementById('exerciseHistorySelect').addEventListener('change', function (e) {
+          state.ui.selectedHistoryExercise = e.target.value;
+          saveState();
+          renderExerciseHistory();
         });
 
         // Tab 4: Edit Benchmark Modal
@@ -6035,7 +6691,8 @@ function renderLogTab() {
           }
           if (Notification.permission === 'granted') {
             try {
-              new Notification('[SYSTEM ALERT]', { body: 'Daily Quest Active: Check your 100g–135g protein floor & training status.' });
+              const pt = getProteinTargets();
+              new Notification('[SYSTEM ALERT]', { body: 'Daily Quest Active: Check your ' + pt.floor + 'g–' + pt.peak + 'g protein target & training status.' });
               showToast('Test [SYSTEM ALERT] notification dispatched.', false);
             } catch (e) {
               showToast('Notification blocked by frame policy — use .ICS reminders.', false);
