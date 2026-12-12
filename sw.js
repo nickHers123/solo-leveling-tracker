@@ -1,7 +1,9 @@
-var SHELL_CACHE = 'system-hud-shell-v1';
+var SHELL_CACHE = 'system-hud-shell-v2';
 var SHELL_URLS = [
   './',
   './index.html',
+  './sync-decision.js',
+  './garmin-map.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -33,6 +35,15 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  var url;
+  try {
+    url = new URL(event.request.url);
+  } catch (e) {
+    return;
+  }
+  // Leave CDN, fonts, and other origins to the browser. A failed Supabase
+  // script must not be turned into a service-worker Offline response.
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request).catch(function () {
       return caches.match(event.request).then(function (cached) {
