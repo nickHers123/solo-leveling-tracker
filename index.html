@@ -9712,8 +9712,12 @@ function renderLogTab() {
         const hasKey = !!key;
         const meta = loadGarminMeta();
 
-        const badgeText = garminPullInFlight ? 'PULLING...' : (hasKey ? 'AUTO-SYNC ON' : 'FILE ONLY');
-        const badgeCls = garminPullInFlight ? 'badge amber' : (hasKey ? 'badge mint' : 'badge');
+        const badgeText = garminPullInFlight
+          ? 'PULLING...'
+          : (hasKey ? 'AUTO-SYNC (LOCAL)' : 'AUTO-SYNC (SERVER)');
+        const badgeCls = garminPullInFlight
+          ? 'badge amber'
+          : (meta.lastError ? 'badge' : 'badge mint');
 
         ['sleepGarminKeyBadge', 'logGarminKeyBadge'].forEach(function (id) {
           const el = document.getElementById(id);
@@ -9731,8 +9735,8 @@ function renderLogTab() {
         });
 
         let statusText = hasKey
-          ? 'Garmin Personal API key saved locally (auto-pulls on open & foreground resume).'
-          : 'No API key set — file import (CSV / sleepData.json) works offline.';
+          ? 'Garmin Personal API key saved in this browser (auto-pulls on open & foreground resume).'
+          : 'Auto-sync uses the server Garmin key when configured (pulls on open & foreground resume). File import also works offline.';
         let boxCls = 'garmin-status-box';
 
         if (garminPullInFlight) {
@@ -10181,12 +10185,6 @@ function renderLogTab() {
 
       async function pullFromGarmin(isAuto) {
         const key = getGarminApiKey();
-        if (!key) {
-          if (!isAuto) {
-            showToast('Save your Garmin Personal API Key first, or use CSV / JSON file import.', false);
-          }
-          return;
-        }
         if (garminPullInFlight) return;
         if (isAuto) {
           const nowMs = Date.now();
@@ -10202,18 +10200,23 @@ function renderLogTab() {
           const startDate = shiftDateStr(endDate, -13);
           const tzOffsetMin = -new Date().getTimezoneOffset();
 
+          const headers = {
+            'Content-Type': 'application/json'
+          };
+          const payload = {
+            startDate: startDate,
+            endDate: endDate,
+            tzOffsetMin: tzOffsetMin
+          };
+          if (key) {
+            headers['X-Garmin-Api-Key'] = key;
+            payload.apiKey = key;
+          }
+
           const resp = await fetch('/api/garmin', {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Garmin-Api-Key': key
-            },
-            body: JSON.stringify({
-              apiKey: key,
-              startDate: startDate,
-              endDate: endDate,
-              tzOffsetMin: tzOffsetMin
-            })
+            headers: headers,
+            body: JSON.stringify(payload)
           });
 
           const text = await resp.text();
@@ -10378,12 +10381,12 @@ function renderLogTab() {
         // Automatic Garmin pull when returning to foreground
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'visible') {
-            if (getGarminApiKey()) pullFromGarmin(true);
+            pullFromGarmin(true);
             if (loadAuthSession()) syncWithSupabase('resume');
           }
         });
         window.addEventListener('focus', function () {
-          if (getGarminApiKey()) pullFromGarmin(true);
+          pullFromGarmin(true);
         });
       }
 
@@ -10398,9 +10401,7 @@ function renderLogTab() {
       if (loadAuthSession()) {
         syncWithSupabase('startup');
       }
-      if (getGarminApiKey()) {
-        pullFromGarmin(true);
-      }
+      pullFromGarmin(true);
       checkScheduledAlerts();
       setInterval(function () {
         checkScheduledAlerts();

@@ -1,7 +1,8 @@
 // Vercel Serverless Function: api/garmin.js
 // Same-origin proxy for Garmin Personal API (pull-only).
-// Accepts key only from request (header X-Garmin-Api-Key or POST body apiKey)
-// or server env var GARMIN_PERSONAL_API_KEY. Never logs, stores, or returns the key.
+// Accepts key from request (POST body apiKey or header X-Garmin-Api-Key),
+// falling back to process.env.GARMIN_PERSONAL_API_KEY when set.
+// Never logs, stores, or returns keys or tokens.
 
 const GARMIN_BASE = 'https://personal.connectapi.garmin.com';
 const TOKEN_URL = GARMIN_BASE + '/personalapitoken-service/personal-api/personal-api-key/token';
@@ -216,6 +217,23 @@ function mapActivityRecord(act, tzOffsetMin) {
   };
 }
 
+function extractBearerToken(tokenRes) {
+  if (!tokenRes) return '';
+  let candidate = '';
+  if (tokenRes.json && typeof tokenRes.json === 'object') {
+    candidate = tokenRes.json.access_token || tokenRes.json.token || tokenRes.json.accessToken || '';
+  } else if (typeof tokenRes.json === 'string') {
+    candidate = tokenRes.json;
+  } else if (typeof tokenRes.text === 'string') {
+    candidate = tokenRes.text;
+  }
+  candidate = String(candidate || '').trim().replace(/^Bearer\s+/i, '').trim();
+  if (!candidate || candidate.startsWith('<') || /\s/.test(candidate)) {
+    return '';
+  }
+  return candidate;
+}
+
 async function fetchJson(url, options) {
   const resp = await fetch(url, options);
   const text = await resp.text();
@@ -244,16 +262,21 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const headerKey = req.headers['x-garmin-api-key'];
-  const requestKey = (typeof body.apiKey === 'string' && body.apiKey.trim()) ||
-    (typeof headerKey === 'string' && headerKey.trim()) ||
+  const rawHeaderKey = Array.isArray(req.headers['x-garmin-api-key'])
+    ? req.headers['x-garmin-api-key'][0]
+    : req.headers['x-garmin-api-key'];
+  const envKey = typeof process.env.GARMIN_PERSONAL_API_KEY === 'string'
+    ? process.env.GARMIN_PERSONAL_API_KEY.trim()
+    : '';
+  const apiKey = (typeof body.apiKey === 'string' && body.apiKey.trim()) ||
+    (typeof rawHeaderKey === 'string' && rawHeaderKey.trim()) ||
+    envKey ||
     '';
-  const apiKey = requestKey || (process.env.GARMIN_PERSONAL_API_KEY || '').trim();
 
   if (!apiKey) {
     return res.status(400).json({
       ok: false,
-      error: 'No Garmin personal API key provided. Paste your key in the app or set GARMIN_PERSONAL_API_KEY on Vercel.'
+      error: 'No Garmin personal API key provided. Set GARMIN_PERSONAL_API_KEY on the server, paste your key in the app, or send X-Garmin-Api-Key.'
     });
   }
 
@@ -272,7 +295,7 @@ module.exports = async function handler(req, res) {
       method: 'POST',
       headers: {
         'Authorization': 'ApiKey ' + apiKey,
-        'Accept': 'application/json'
+        'Accept': '*/*'
       }
     });
 
@@ -283,7 +306,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const accessToken = (tokenRes.json && (tokenRes.json.access_token || tokenRes.json.token || tokenRes.json.accessToken)) || '';
+    const accessToken = extractBearerToken(tokenRes);
     if (!accessToken) {
       return res.status(502).json({
         ok: false,
