@@ -710,6 +710,70 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .list-search-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .list-search-row .sys-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .library-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .library-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 9px;
+      background: rgba(5, 12, 28, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.24);
+      border-left: 2px solid var(--cyan);
+      border-radius: 2px;
+    }
+
+    .library-row-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .library-row-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      line-height: 1.25;
+    }
+
+    .library-row-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
     }
 
     .preset-card {
@@ -2130,6 +2194,10 @@
             <h2 class="panel-title">[QUICK-ADD FUEL PRESETS]</h2>
             <button type="button" class="sys-btn sm mint" id="addCustomPresetBtn">+ OWN MEAL</button>
           </div>
+          <div class="list-search-row">
+            <input type="search" id="fuelPresetSearchInput" class="sys-input" placeholder="Search presets (chicken, rice, HK, veg, shake)..." aria-label="Filter fuel presets" />
+            <span class="panel-subtitle" id="fuelPresetCountBadge">36</span>
+          </div>
           <div class="preset-grid" id="fuelPresetGrid"></div>
           <div style="margin-top:10px;">
             <button type="button" class="sys-btn full" id="repeatYesterdayBtn">REPEAT YESTERDAY'S MEALS</button>
@@ -2248,6 +2316,19 @@
 
         <!-- Recommended Session Cards -->
         <div style="display:flex; flex-direction:column; gap:10px;" id="recommendedExercisesList"></div>
+
+        <!-- Full Environment Exercise Library -->
+        <div class="hud-panel" id="exerciseLibraryPanel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="exerciseLibraryTitle">[ALL EXERCISES]</h2>
+            <span class="panel-subtitle" id="exerciseLibraryCount">0 TOTAL</span>
+          </div>
+          <div class="list-search-row">
+            <input type="search" id="exerciseLibrarySearchInput" class="sys-input" placeholder="Search exercises or muscles..." aria-label="Filter exercises in this environment" />
+          </div>
+          <div class="chip-row" id="exerciseLibraryPatternRow" style="margin-bottom:8px;"></div>
+          <div class="library-scroll" id="exerciseLibraryList"></div>
+        </div>
       </section>
 
       <!-- ==================== TAB 3: LOG ==================== -->
@@ -3120,14 +3201,44 @@
         return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
       }
 
-      // ---------- FUEL PRESETS (MEAT & FRUIT ONLY) ----------
+      // ---------- FUEL PRESETS (EXPANDED BUILT-IN LIBRARY) ----------
       const FUEL_PRESETS = [
-        { name: 'Steak / Beef 200g', protein: 48, notes: 'High-protein red meat staple', isSurplus: false },
-        { name: 'Chicken Breast 200g', protein: 46, notes: 'Lean poultry protein hit', isSurplus: false },
-        { name: 'Whole Eggs x3', protein: 18, notes: 'Whole eggs + micronutrients', isSurplus: false },
-        { name: 'Salmon / Fish 180g', protein: 38, notes: 'Omega-3 + high protein', isSurplus: false },
-        { name: 'Milk / Dairy Protein', protein: 20, notes: 'Fast liquid protein', isSurplus: false },
-        { name: 'Banana / Fruit Bowl', protein: 2, notes: 'Surplus Boost — fast glycogen', isSurplus: true }
+        { name: "Steak / Beef 200g", protein: 48, notes: "High-protein red meat staple", isSurplus: false },
+        { name: "Chicken Breast 200g", protein: 46, notes: "Lean poultry protein hit", isSurplus: false },
+        { name: "Whole Eggs x3", protein: 18, notes: "Whole eggs + micronutrients", isSurplus: false },
+        { name: "Salmon / Fish 180g", protein: 38, notes: "Omega-3 + high protein", isSurplus: false },
+        { name: "Milk / Dairy Protein", protein: 20, notes: "Fast liquid protein", isSurplus: false },
+        { name: "Banana / Fruit Bowl", protein: 2, notes: "Surplus Boost — fast glycogen", isSurplus: true },
+        { name: "Lean Pork Loin 200g", protein: 44, notes: "Lean pork protein staple", isSurplus: false },
+        { name: "Chicken Thighs 200g", protein: 40, notes: "Higher-calorie poultry cut", isSurplus: true },
+        { name: "Shrimp / Prawns 180g", protein: 36, notes: "Ultra-lean seafood protein", isSurplus: false },
+        { name: "Canned Tuna 150g", protein: 34, notes: "Quick pantry lean protein", isSurplus: false },
+        { name: "Firm Tofu 200g", protein: 20, notes: "Plant-based protein staple", isSurplus: false },
+        { name: "Egg Whites x5", protein: 18, notes: "Pure low-calorie protein add-on", isSurplus: false },
+        { name: "Whey Protein Shake (1 Scoop)", protein: 25, notes: "Fast post-training protein drink", isSurplus: false },
+        { name: "Greek Yogurt 200g", protein: 20, notes: "Thick high-protein dairy snack", isSurplus: false },
+        { name: "Cottage Cheese 200g", protein: 24, notes: "Slow-digesting casein dairy", isSurplus: false },
+        { name: "Unsweetened Soy Milk 500ml", protein: 16, notes: "Light dairy-free protein drink", isSurplus: false },
+        { name: "Chocolate Milk 500ml", protein: 16, notes: "Post-workout carbs + protein drink", isSurplus: true },
+        { name: "HK Milk Tea / Yuenyeung", protein: 4, notes: "Cha chaan teng milk drink boost", isSurplus: true },
+        { name: "Steamed White Rice (Large Bowl)", protein: 6, notes: "Surplus Boost — clean training carbs", isSurplus: true },
+        { name: "Rolled Oats 80g", protein: 10, notes: "Slow-release breakfast grain", isSurplus: true },
+        { name: "Pasta / Udon Bowl (250g cooked)", protein: 9, notes: "Dense training-day carb load", isSurplus: true },
+        { name: "Whole-Grain Toast x2 + Peanut Butter", protein: 14, notes: "Easy calorie-dense grain snack", isSurplus: true },
+        { name: "Choy Sum / Gai Lan (Blanched Plate)", protein: 4, notes: "HK leafy greens + micronutrients", isSurplus: false },
+        { name: "Broccoli & Mixed Veg Bowl", protein: 6, notes: "High-fiber cruciferous vegetables", isSurplus: false },
+        { name: "Edamame Bowl 150g", protein: 17, notes: "High-protein green vegetable snack", isSurplus: false },
+        { name: "Mixed Nuts / Almonds 40g", protein: 8, notes: "Surplus Boost — calorie-dense fats", isSurplus: true },
+        { name: "Protein Bar", protein: 20, notes: "Portable on-the-go protein snack", isSurplus: false },
+        { name: "Beef Jerky / Bakkwa 60g", protein: 22, notes: "High-protein savory snack", isSurplus: false },
+        { name: "Trail Mix & Dried Fruit 60g", protein: 7, notes: "Surplus Boost — quick energy snack", isSurplus: true },
+        { name: "Char Siu Rice (BBQ Pork Rice)", protein: 34, notes: "HK siu mei classic — protein + rice surplus", isSurplus: true },
+        { name: "Siu Yuk & White-Cut Chicken Rice", protein: 40, notes: "HK double-roast rice plate", isSurplus: true },
+        { name: "Hainanese Chicken Rice", protein: 36, notes: "Poached chicken + fragrant rice", isSurplus: true },
+        { name: "Wonton Noodle Soup (Shrimp)", protein: 24, notes: "HK noodle shop staple", isSurplus: false },
+        { name: "Beef Brisket Noodles (Ngau Lam)", protein: 32, notes: "Braised beef brisket + broth noodles", isSurplus: true },
+        { name: "Satay Beef Instant Noodles + Egg", protein: 28, notes: "Cha chaan teng high-energy meal", isSurplus: true },
+        { name: "Dim Sum Plate (Har Gow + Siu Mai x6)", protein: 22, notes: "Steamed shrimp & pork dumplings", isSurplus: false }
       ];
 
       // ---------- TAILORED EXERCISE DATABASE ----------
@@ -3620,6 +3731,1773 @@
             'Keep breathing rhythmic (2-2 or 3-3) without straining.'
           ],
           priority: 2,
+          recoveryFriendly: true
+        },
+        {
+          id: "home_pike_pushup",
+          env: "HOME",
+          name: "Elevated Pike Push-Ups",
+          pattern: "push",
+          muscles: "Anterior/Medial Delts, Upper Chest, Triceps",
+          baseSets: 4,
+          repScheme: "6–10 reps",
+          tempo: "3-1-X",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 8,
+          cues: [
+            "Elevate feet on a bed or chair and stack hips directly over shoulders.",
+            "Lower crown of head forward of hands to form a tripod at the bottom.",
+            "Press through full range to vertical lockout without flaring elbows wide."
+          ],
+          priority: 2
+        },
+        {
+          id: "home_archer_pushup",
+          env: "HOME",
+          name: "Archer Push-Ups",
+          pattern: "push",
+          muscles: "Chest, Anterior Delts, Triceps, Core",
+          baseSets: 3,
+          repScheme: "6–10 / side",
+          tempo: "3-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 8,
+          cues: [
+            "Set hands wide with the assisting arm straight and fingers angled outward.",
+            "Shift torso smoothly over the working hand while keeping hips square.",
+            "Drive back to center without sagging through the lower back."
+          ],
+          priority: 2
+        },
+        {
+          id: "home_diamond_pushup",
+          env: "HOME",
+          name: "Diamond Push-Ups (Pack Optional)",
+          pattern: "push",
+          muscles: "Triceps, Inner Chest, Anterior Delts",
+          baseSets: 3,
+          repScheme: "10–15 reps",
+          tempo: "2-1-X",
+          includeBw: true,
+          defaultWeight: 5,
+          defaultReps: 12,
+          cues: [
+            "Place thumbs and index fingers close beneath mid-sternum.",
+            "Keep elbows tracking back at roughly 45 degrees rather than flaring out.",
+            "Lock out triceps hard at the top of every rep."
+          ],
+          priority: 3
+        },
+        {
+          id: "home_pseudo_planche_pushup",
+          env: "HOME",
+          name: "Pseudo-Planche Push-Ups",
+          pattern: "push",
+          muscles: "Anterior Delts, Pecs, Bicep Tendon, Serratus",
+          baseSets: 3,
+          repScheme: "6–10 reps",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 8,
+          cues: [
+            "Turn fingers out 45° and lean shoulders well past wrists before descending.",
+            "Maintain posterior pelvic tilt and protract scapulae at the top.",
+            "Keep the forward lean consistent all the way up—do not rock back."
+          ],
+          priority: 3
+        },
+        {
+          id: "home_db_floor_press",
+          env: "HOME",
+          name: "DB Floor Press",
+          pattern: "push",
+          muscles: "Mid Chest, Triceps, Front Delts",
+          baseSets: 4,
+          repScheme: "10–15 reps",
+          tempo: "3-1-X",
+          includeBw: false,
+          defaultWeight: 15,
+          defaultReps: 12,
+          cues: [
+            "Set knees bent with feet flat and shoulder blades pinned into the floor.",
+            "Pause softly for 1 second when upper arms touch the floor—no bounce.",
+            "Press smoothly up and slightly inward to full lockout."
+          ],
+          priority: 4
+        },
+        {
+          id: "home_db_arnold_press",
+          env: "HOME",
+          name: "Seated DB Arnold Press",
+          pattern: "push",
+          muscles: "Anterior/Medial Delts, Triceps",
+          baseSets: 3,
+          repScheme: "10–14 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 10,
+          defaultReps: 12,
+          cues: [
+            "Start with palms facing you at chin height and ribcage stacked down.",
+            "Rotate palms forward as you press overhead into a clean vertical line.",
+            "Reverse the rotation slowly under control on the descent."
+          ],
+          priority: 4
+        },
+        {
+          id: "home_db_oh_tricep_ext",
+          env: "HOME",
+          name: "DB Overhead Tricep Extensions",
+          pattern: "push",
+          muscles: "Triceps Long Head",
+          baseSets: 3,
+          repScheme: "12–16 reps",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 12,
+          defaultReps: 14,
+          cues: [
+            "Keep elbows narrow beside ears and brace abs to prevent rib flare.",
+            "Lower dumbbell deep behind head for a full long-head stretch.",
+            "Extend smoothly to lockout without swinging elbows forward."
+          ],
+          priority: 5
+        },
+        {
+          id: "home_bench_dips_pack",
+          env: "HOME",
+          name: "Weighted Chair / Couch Dips",
+          pattern: "push",
+          muscles: "Triceps, Anterior Delts, Lower Chest",
+          baseSets: 3,
+          repScheme: "12–16 reps",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 10,
+          defaultReps: 14,
+          cues: [
+            "Keep hips close to the edge and shoulders depressed away from ears.",
+            "Lower to 90° elbow bend without letting shoulders roll forward.",
+            "Place a weighted pack on lap once 16 strict reps are easy."
+          ],
+          priority: 5
+        },
+        {
+          id: "home_pack_row",
+          env: "HOME",
+          name: "Single-Arm Weighted Pack Rows",
+          pattern: "pull",
+          muscles: "Lats, Rhomboids, Rear Delts, Grip",
+          baseSets: 4,
+          repScheme: "10–14 / side",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 18,
+          defaultReps: 12,
+          cues: [
+            "Brace free hand on a sturdy chair or knee with a flat neutral spine.",
+            "Drive elbow toward hip pocket and pause 1 second at top contraction.",
+            "Control the stretch all the way down without twisting the torso."
+          ],
+          priority: 1
+        },
+        {
+          id: "home_db_bent_row",
+          env: "HOME",
+          name: "Bent-Over Two-Arm DB Rows",
+          pattern: "pull",
+          muscles: "Mid-Back, Lats, Erectors, Biceps",
+          baseSets: 4,
+          repScheme: "12–16 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 15,
+          defaultReps: 14,
+          cues: [
+            "Hinge hips back to a 45° torso angle with braced core.",
+            "Pull both dumbbells toward lower ribs while squeezing shoulder blades.",
+            "Avoid jerking the torso upright on the last few reps."
+          ],
+          priority: 2
+        },
+        {
+          id: "home_towel_door_row",
+          env: "HOME",
+          name: "Inverted Table / Door-Towel Rows",
+          pattern: "pull",
+          muscles: "Mid-Back, Lats, Biceps, Grip",
+          baseSets: 3,
+          repScheme: "10–15 reps",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 12,
+          cues: [
+            "Anchor grip securely and keep body straight from heels to shoulders.",
+            "Pull chest all the way to hands with shoulder blades squeezed back.",
+            "Walk feet further forward to increase difficulty."
+          ],
+          priority: 3
+        },
+        {
+          id: "home_db_hammer_curl",
+          env: "HOME",
+          name: "DB Hammer Curls",
+          pattern: "pull",
+          muscles: "Brachialis, Brachioradialis, Biceps",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "3-0-1",
+          includeBw: false,
+          defaultWeight: 12,
+          defaultReps: 12,
+          cues: [
+            "Maintain neutral thumbs-up grip throughout the entire rep.",
+            "Keep upper arms pinned at your sides with zero shoulder swing.",
+            "Lower over 3 seconds to maximize forearm and brachialis tension."
+          ],
+          priority: 4
+        },
+        {
+          id: "home_db_shrugs",
+          env: "HOME",
+          name: "Heavy Pack / DB Shrugs",
+          pattern: "pull",
+          muscles: "Upper Traps, Levator Scapulae, Grip",
+          baseSets: 3,
+          repScheme: "15–20 reps",
+          tempo: "2-2-2",
+          includeBw: false,
+          defaultWeight: 18,
+          defaultReps: 16,
+          cues: [
+            "Elevate shoulders straight toward ears—do not roll shoulders in circles.",
+            "Hold a crisp 2-second peak squeeze at the top of every rep.",
+            "Lower fully to feel a clean stretch through upper traps."
+          ],
+          priority: 5
+        },
+        {
+          id: "home_prone_ytw",
+          env: "HOME",
+          name: "Prone Floor Y-T-W Raises",
+          pattern: "pull",
+          muscles: "Lower/Mid Traps, Rotator Cuff, Rear Delts",
+          baseSets: 3,
+          repScheme: "8 each letter",
+          tempo: "2-2-2",
+          includeBw: false,
+          defaultWeight: 2,
+          defaultReps: 24,
+          cues: [
+            "Lie face down with forehead resting lightly and thumbs pointed up.",
+            "Lift arms using scapular control without shrugging upper traps.",
+            "Pause 2 seconds at the top of every Y, T, and W position."
+          ],
+          priority: 5,
+          recoveryFriendly: true
+        },
+        {
+          id: "home_db_wrist_curl",
+          env: "HOME",
+          name: "DB Wrist & Reverse Wrist Curls",
+          pattern: "pull",
+          muscles: "Forearm Flexors & Extensors, Grip",
+          baseSets: 3,
+          repScheme: "15–20 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 8,
+          defaultReps: 16,
+          cues: [
+            "Rest forearms flat across thighs or a bench so only wrists move.",
+            "Let dumbbells roll slightly to fingertips before curling smoothly up.",
+            "Pair palms-up curls with reverse curls to keep elbows healthy."
+          ],
+          priority: 6,
+          recoveryFriendly: true
+        },
+        {
+          id: "home_pistol_squat",
+          env: "HOME",
+          name: "Pistol Squats (Full or Box-Assisted)",
+          pattern: "legs",
+          muscles: "Quads, Glutes, Ankle Mobility, Balance",
+          baseSets: 4,
+          repScheme: "5–8 / leg",
+          tempo: "3-1-X",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 6,
+          cues: [
+            "Keep full foot planted and drive knee forward over toes under control.",
+            "Extend the free leg straight ahead to counterbalance at the bottom.",
+            "Use a chair touch or light counterweight DB if depth feels restricted."
+          ],
+          priority: 1
+        },
+        {
+          id: "home_cossack_squat",
+          env: "HOME",
+          name: "Weighted Cossack Squats",
+          pattern: "legs",
+          muscles: "Adductors, Quads, Glutes, Hip Mobility",
+          baseSets: 3,
+          repScheme: "8–10 / side",
+          tempo: "3-1-1",
+          includeBw: true,
+          defaultWeight: 10,
+          defaultReps: 8,
+          cues: [
+            "Take a wide stance and sit hips down toward one heel while keeping chest tall.",
+            "Rotate the straight leg's toes upward to deepen the adductor stretch.",
+            "Drive cleanly out of the bottom before shifting to the opposite side."
+          ],
+          priority: 3,
+          recoveryFriendly: true
+        },
+        {
+          id: "home_goblet_squat_pack",
+          env: "HOME",
+          name: "Heavy Pack Goblet / Front Squats",
+          pattern: "legs",
+          muscles: "Quads, Glutes, Upper Back Bracing",
+          baseSets: 4,
+          repScheme: "12–16 reps",
+          tempo: "3-1-1",
+          includeBw: true,
+          defaultWeight: 18,
+          defaultReps: 14,
+          cues: [
+            "Hug heavy pack high on chest or wear it front-loaded to stay upright.",
+            "Descend for 3 full seconds past parallel with knees tracking over toes.",
+            "Pause 1 second in the hole before driving straight up."
+          ],
+          priority: 2
+        },
+        {
+          id: "home_reverse_lunge",
+          env: "HOME",
+          name: "Deficit Reverse Lunges (Pack + DBs)",
+          pattern: "legs",
+          muscles: "Glutes, Quads, Hip Stability",
+          baseSets: 3,
+          repScheme: "10–12 / leg",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 15,
+          defaultReps: 10,
+          cues: [
+            "Stand on a thick book or low step and step smoothly backward.",
+            "Keep front shin near vertical and kiss back knee lightly to the floor.",
+            "Drive through the front heel to return to full standing extension."
+          ],
+          priority: 3
+        },
+        {
+          id: "home_sl_glute_bridge",
+          env: "HOME",
+          name: "Single-Leg Elevated Glute Bridges",
+          pattern: "legs",
+          muscles: "Glutes, Hamstrings, Posterior Core",
+          baseSets: 3,
+          repScheme: "12–15 / leg",
+          tempo: "2-2-1",
+          includeBw: false,
+          defaultWeight: 10,
+          defaultReps: 12,
+          cues: [
+            "Place working heel on a chair or bed edge and tuck ribs down.",
+            "Drive hips up into full glute lockout without arching lower back.",
+            "Hold a 2-second squeeze at the top of each rep."
+          ],
+          priority: 4
+        },
+        {
+          id: "home_slider_ham_curl",
+          env: "HOME",
+          name: "Towel / Floor-Slider Hamstring Curls",
+          pattern: "legs",
+          muscles: "Hamstrings, Glutes",
+          baseSets: 3,
+          repScheme: "8–12 reps",
+          tempo: "3-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 10,
+          cues: [
+            "Bridge hips off the floor with heels on a towel over smooth tile.",
+            "Slide heels out slowly over 3 seconds while keeping hips elevated.",
+            "Curl heels back under glutes smoothly without dropping the pelvis."
+          ],
+          priority: 4
+        },
+        {
+          id: "home_sl_calf_raise",
+          env: "HOME",
+          name: "Single-Leg Deficit Calf Raises",
+          pattern: "legs",
+          muscles: "Gastrocnemius, Soleus, Ankle Stability",
+          baseSets: 3,
+          repScheme: "15–20 / leg",
+          tempo: "2-2-2",
+          includeBw: true,
+          defaultWeight: 10,
+          defaultReps: 16,
+          cues: [
+            "Drop heel below step level for a full 2-second bottom stretch.",
+            "Drive high onto the big-toe mound without rolling outward.",
+            "Pause 1–2 seconds at peak height for Achilles tendon resilience."
+          ],
+          priority: 5
+        },
+        {
+          id: "home_wall_sit_pack",
+          env: "HOME",
+          name: "Weighted Isometric Wall Sit",
+          pattern: "legs",
+          muscles: "Quads, Knee Tendon Endurance",
+          baseSets: 3,
+          repScheme: "45–60s hold",
+          tempo: "ISO",
+          includeBw: true,
+          defaultWeight: 12,
+          defaultReps: 50,
+          cues: [
+            "Set thighs parallel to the floor with ankles directly under knees.",
+            "Press lower back flat into the wall and keep hands off thighs.",
+            "Breathe steadily through the quad burn for the full target hold."
+          ],
+          priority: 6
+        },
+        {
+          id: "home_ab_rollout",
+          env: "HOME",
+          name: "Towel / Ab-Wheel Floor Rollouts",
+          pattern: "core",
+          muscles: "Rectus Abdominis, Lats, Serratus",
+          baseSets: 3,
+          repScheme: "8–12 reps",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 10,
+          cues: [
+            "Start from knees with pelvis tucked posteriorly (glutes squeezed).",
+            "Extend arms forward only as far as your lower back stays neutral.",
+            "Pull back using lats and abs together—do not break at the hips."
+          ],
+          priority: 2
+        },
+        {
+          id: "home_dragon_flag_neg",
+          env: "HOME",
+          name: "Floor Dragon Flag Negatives",
+          pattern: "core",
+          muscles: "Full Anterior Core, Lats, Hip Flexors",
+          baseSets: 3,
+          repScheme: "4–6 slow negatives",
+          tempo: "4-0-X",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 5,
+          cues: [
+            "Anchor hands firmly behind head on a heavy bed frame or sofa base.",
+            "Keep body rigid in one straight line from shoulders to toes.",
+            "Lower over 4 seconds without letting the lower back arch."
+          ],
+          priority: 3
+        },
+        {
+          id: "home_side_plank_dips",
+          env: "HOME",
+          name: "Weighted Side Plank Hip Dips",
+          pattern: "core",
+          muscles: "Obliques, Glute Medius, QL",
+          baseSets: 3,
+          repScheme: "12–15 / side",
+          tempo: "2-1-1",
+          includeBw: false,
+          defaultWeight: 8,
+          defaultReps: 12,
+          cues: [
+            "Stack elbow directly under shoulder and keep body in one straight plane.",
+            "Lower bottom hip smoothly toward the floor, then drive high past neutral.",
+            "Rest a dumbbell on the top hip once bodyweight reps feel light."
+          ],
+          priority: 3
+        },
+        {
+          id: "home_dead_bug_db",
+          env: "HOME",
+          name: "Weighted Dead Bugs",
+          pattern: "core",
+          muscles: "Transverse Abdominis, Deep Core",
+          baseSets: 3,
+          repScheme: "10–12 / side",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 6,
+          defaultReps: 10,
+          cues: [
+            "Press lower back firmly into the floor throughout the entire set.",
+            "Extend opposite arm and leg slowly while exhaling hard.",
+            "Stop leg descent just before lumbar spine starts to lift."
+          ],
+          priority: 4,
+          recoveryFriendly: true
+        },
+        {
+          id: "home_v_ups",
+          env: "HOME",
+          name: "Strict V-Ups / Pike Compressions",
+          pattern: "core",
+          muscles: "Rectus Abdominis, Hip Flexors",
+          baseSets: 3,
+          repScheme: "12–16 reps",
+          tempo: "2-1-1",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 14,
+          cues: [
+            "Start in a hollow body with arms overhead and legs straight.",
+            "Snap torso and legs upward simultaneously to touch shins or toes.",
+            "Control the return without slamming heels onto the floor."
+          ],
+          priority: 4
+        },
+        {
+          id: "home_copenhagen_plank",
+          env: "HOME",
+          name: "Copenhagen Adductor Planks",
+          pattern: "core",
+          muscles: "Adductors, Obliques, Groin Stability",
+          baseSets: 3,
+          repScheme: "25–35s / side",
+          tempo: "ISO",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 30,
+          cues: [
+            "Rest top knee or ankle on a low chair and lift bottom leg off the floor.",
+            "Keep hips stacked high with zero forward roll.",
+            "Use knee-supported lever first before progressing to full-ankle lever."
+          ],
+          priority: 5,
+          recoveryFriendly: true
+        },
+        {
+          id: "bars_chest_to_bar",
+          env: "BARS",
+          name: "Explosive Chest-to-Bar Pull-Ups",
+          pattern: "pull",
+          muscles: "Lats, Upper Back, Explosive Pull Power",
+          baseSets: 4,
+          repScheme: "4–6 explosive reps",
+          tempo: "X-0-2",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 5,
+          cues: [
+            "Initiate with a crisp scapular pull and accelerate bar to lower sternum.",
+            "Lean slightly back at the top to clear chest cleanly to the bar.",
+            "Stop the set as soon as bar speed drops to keep power output high."
+          ],
+          priority: 2
+        },
+        {
+          id: "bars_wt_chinup",
+          env: "BARS",
+          name: "Weighted Supinated Chin-Ups (BW + Pack)",
+          pattern: "pull",
+          muscles: "Biceps, Lower Lats, Upper Back",
+          baseSets: 4,
+          repScheme: "6–8 reps @ heavy pack",
+          tempo: "2-1-X",
+          includeBw: true,
+          defaultWeight: 15,
+          defaultReps: 7,
+          cues: [
+            "Grip shoulder-width with palms facing you and start from full hang.",
+            "Drive elbows down and back until upper chest nears the bar.",
+            "Control a 2-second lowering phase to protect distal bicep tendons."
+          ],
+          priority: 2
+        },
+        {
+          id: "bars_archer_pullup",
+          env: "BARS",
+          name: "Archer Pull-Ups",
+          pattern: "pull",
+          muscles: "Lats, Biceps, Unilateral Pulling Strength",
+          baseSets: 3,
+          repScheme: "4–6 / side",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 5,
+          cues: [
+            "Take a wide grip and pull chin cleanly over one hand while straightening the other arm.",
+            "Keep torso facing forward without twisting shoulders.",
+            "Alternate sides each rep or finish one side cleanly before switching."
+          ],
+          priority: 3
+        },
+        {
+          id: "bars_typewriter_pullup",
+          env: "BARS",
+          name: "Typewriter Pull-Ups",
+          pattern: "pull",
+          muscles: "Lats, Biceps, Lock-Off Endurance",
+          baseSets: 3,
+          repScheme: "4–6 passes",
+          tempo: "2-1-2",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 5,
+          cues: [
+            "Pull chin above the bar on a wide grip and glide horizontally hand to hand.",
+            "Keep chin level above the bar across the entire slide.",
+            "Lower smoothly under control after completing both directions."
+          ],
+          priority: 4
+        },
+        {
+          id: "bars_aus_row",
+          env: "BARS",
+          name: "Inverted Bodyweight Bar Rows",
+          pattern: "pull",
+          muscles: "Mid-Back, Rhomboids, Rear Delts",
+          baseSets: 3,
+          repScheme: "12–16 reps",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 14,
+          cues: [
+            "Use a low parallel bar with heels planted and body locked straight.",
+            "Pull sternum cleanly to the bar and pause 1 full second.",
+            "Wear weighted pack once 16 strict horizontal reps feel easy."
+          ],
+          priority: 4
+        },
+        {
+          id: "bars_front_lever_tuck",
+          env: "BARS",
+          name: "Tuck / Adv-Tuck Front Lever Holds",
+          pattern: "pull",
+          muscles: "Lats, Straight-Arm Strength, Core",
+          baseSets: 4,
+          repScheme: "10–15s hold",
+          tempo: "ISO",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 12,
+          cues: [
+            "Lock elbows completely straight and depress shoulders hard.",
+            "Keep back flat and parallel to the ground—avoid rounding shoulders.",
+            "Extend knees slightly past hips as tuck holds reach 15+ seconds."
+          ],
+          priority: 3
+        },
+        {
+          id: "bars_dead_hang",
+          env: "BARS",
+          name: "Thick-Bar Dead Hang & Scapular Pull-Ups",
+          pattern: "pull",
+          muscles: "Grip Endurance, Forearms, Lower Traps",
+          baseSets: 3,
+          repScheme: "45–60s hang + 10 scap pulls",
+          tempo: "ISO",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 50,
+          cues: [
+            "Wrap thumb firmly and hang actively with shoulders packed away from ears.",
+            "Perform crisp straight-arm scapular depressions before finishing the hang.",
+            "Builds thick-bar grip stamina for stricter muscle-up transitions."
+          ],
+          priority: 6,
+          recoveryFriendly: true
+        },
+        {
+          id: "bars_straight_bar_dip",
+          env: "BARS",
+          name: "Straight-Bar Dips (Transition Lockout)",
+          pattern: "push",
+          muscles: "Chest, Triceps, Muscle-Up Top Phase",
+          baseSets: 4,
+          repScheme: "8–12 reps",
+          tempo: "2-1-X",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 10,
+          cues: [
+            "Lean chest well over the bar and let legs counterbalance slightly forward.",
+            "Lower sternum cleanly to the bar with elbows tucked back.",
+            "Drive explosively to full locked support to groove muscle-up finish."
+          ],
+          priority: 2
+        },
+        {
+          id: "bars_korean_dip",
+          env: "BARS",
+          name: "Korean Dips",
+          pattern: "push",
+          muscles: "Anterior Delts, Chest, Triceps, Shoulder Mobility",
+          baseSets: 3,
+          repScheme: "6–10 reps",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 8,
+          cues: [
+            "Sit behind a single bar with palms overhand behind hips.",
+            "Control the descent smoothly and keep legs slightly forward for balance.",
+            "Stop shy of any anterior shoulder pinch and press cleanly to lockout."
+          ],
+          priority: 4
+        },
+        {
+          id: "bars_explosive_dip",
+          env: "BARS",
+          name: "Explosive Parallel-Bar Dips",
+          pattern: "push",
+          muscles: "Pecs, Triceps, Pushing Power",
+          baseSets: 3,
+          repScheme: "6–8 explosive reps",
+          tempo: "2-0-X",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 8,
+          cues: [
+            "Lower smoothly to 90° and accelerate upward with maximum intent.",
+            "Keep shoulders packed down so momentum never jams the joint.",
+            "Pause briefly at the top to reset posture between explosive reps."
+          ],
+          priority: 3
+        },
+        {
+          id: "bars_incline_pushup",
+          env: "BARS",
+          name: "Weighted Low-Bar Push-Ups (Pack)",
+          pattern: "push",
+          muscles: "Pecs, Triceps, Serratus",
+          baseSets: 3,
+          repScheme: "12–16 reps",
+          tempo: "3-1-1",
+          includeBw: true,
+          defaultWeight: 10,
+          defaultReps: 14,
+          cues: [
+            "Grip low parallel bar firmly with wrists neutral and body rigid.",
+            "Lower chest past hand level for a deep pec stretch.",
+            "Protract shoulder blades fully at top lockout."
+          ],
+          priority: 5
+        },
+        {
+          id: "bars_pbar_support_shrugs",
+          env: "BARS",
+          name: "Parallel-Bar Support Shrugs",
+          pattern: "push",
+          muscles: "Lower Traps, Serratus, Triceps Stability",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-2-2",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 12,
+          cues: [
+            "Hold locked-elbow support on parallel bars and sink shoulders slowly.",
+            "Push tall through hands to depress scapulae hard for 2 seconds.",
+            "Great warm-up or low-fatigue shoulder stability finisher."
+          ],
+          priority: 6,
+          recoveryFriendly: true
+        },
+        {
+          id: "bars_step_up_pack",
+          env: "BARS",
+          name: "Weighted Park Bench Step-Ups (Pack)",
+          pattern: "legs",
+          muscles: "Quads, Glutes, Single-Leg Drive",
+          baseSets: 3,
+          repScheme: "10–12 / leg",
+          tempo: "2-1-1",
+          includeBw: true,
+          defaultWeight: 15,
+          defaultReps: 10,
+          cues: [
+            "Plant full foot on a knee-height park bench and drive up without pushing off the back toe.",
+            "Control a slow 2-second step-down to load the working quad.",
+            "Keep knee tracking cleanly over mid-foot on every rep."
+          ],
+          priority: 4
+        },
+        {
+          id: "bars_jump_squat",
+          env: "BARS",
+          name: "Park Box Jumps / Explosive Jump Squats",
+          pattern: "legs",
+          muscles: "Quads, Glutes, Fast-Twitch Lower Power",
+          baseSets: 3,
+          repScheme: "5–6 max-height reps",
+          tempo: "X-0-2",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 6,
+          cues: [
+            "Quarter-squat quickly, swing arms, and explode vertically.",
+            "Land softly on mid-foot with knees bent—never stiff-legged.",
+            "Reset 3–5 seconds between reps so every jump is maximal."
+          ],
+          priority: 4
+        },
+        {
+          id: "bars_toes_to_bar",
+          env: "BARS",
+          name: "Strict Toes-to-Bar",
+          pattern: "core",
+          muscles: "Rectus Abdominis, Lats, Hip Flexors",
+          baseSets: 3,
+          repScheme: "8–12 strict reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 10,
+          cues: [
+            "Press down slightly on the bar with straight arms to engage lats.",
+            "Raise straight legs smoothly until toes tap the bar with zero kip.",
+            "Lower slowly so your body does not swing backward."
+          ],
+          priority: 3
+        },
+        {
+          id: "bars_pbar_lsit",
+          env: "BARS",
+          name: "Parallel-Bar L-Sit Holds",
+          pattern: "core",
+          muscles: "Abs, Hip Flexors, Triceps, Scapular Depression",
+          baseSets: 4,
+          repScheme: "15–25s hold",
+          tempo: "ISO",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 20,
+          cues: [
+            "Push shoulders down hard away from ears with elbows fully locked.",
+            "Point toes and squeeze quads to hold legs horizontal.",
+            "Tuck one leg if hamstrings cramp before 15 seconds."
+          ],
+          priority: 4
+        },
+        {
+          id: "bars_bench_dragon_flag",
+          env: "BARS",
+          name: "Low-Bar / Bench Dragon Flags",
+          pattern: "core",
+          muscles: "Full Anterior Core, Lats, Obliques",
+          baseSets: 3,
+          repScheme: "5–8 reps",
+          tempo: "3-1-1",
+          includeBw: true,
+          defaultWeight: 0,
+          defaultReps: 6,
+          cues: [
+            "Grip a low bar or park bench behind head and brace glutes and abs tight.",
+            "Pivot solely at the upper back—keep hips completely straight.",
+            "Stop lowering just above parallel and pull cleanly back up."
+          ],
+          priority: 5
+        },
+        {
+          id: "gym_ohp",
+          env: "GYM",
+          name: "Standing Barbell Overhead Press",
+          pattern: "push",
+          muscles: "Deltoids, Triceps, Upper Chest, Core",
+          baseSets: 4,
+          repScheme: "5–8 reps",
+          tempo: "2-0-X",
+          includeBw: false,
+          defaultWeight: 40,
+          defaultReps: 6,
+          cues: [
+            "Squeeze glutes and brace abs before pressing bar straight past chin.",
+            "Push head slightly through the window once bar clears forehead.",
+            "Lower smoothly to upper-clavicle rack position with elbows slightly forward."
+          ],
+          priority: 2
+        },
+        {
+          id: "gym_incline_db_press",
+          env: "GYM",
+          name: "Incline Dumbbell Press",
+          pattern: "push",
+          muscles: "Upper Pecs, Anterior Delts, Triceps",
+          baseSets: 3,
+          repScheme: "8–12 reps",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 22,
+          defaultReps: 10,
+          cues: [
+            "Set bench at 30° and retract shoulder blades into the pad.",
+            "Lower dumbbells deep beside upper chest with a 1-second pause.",
+            "Press smoothly up without clanking bells together at the top."
+          ],
+          priority: 2
+        },
+        {
+          id: "gym_cable_fly",
+          env: "GYM",
+          name: "Standing Cable Chest Flyes",
+          pattern: "push",
+          muscles: "Pectoralis Major (Full Adduction)",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 12.5,
+          defaultReps: 14,
+          cues: [
+            "Take a staggered stance and keep a slight fixed bend in both elbows.",
+            "Sweep hands together in a wide arc and squeeze pecs for 1 second.",
+            "Control the eccentric stretch back until chest opens fully."
+          ],
+          priority: 4
+        },
+        {
+          id: "gym_close_grip_bench",
+          env: "GYM",
+          name: "Close-Grip Barbell Bench Press",
+          pattern: "push",
+          muscles: "Triceps, Inner Chest, Bench Lockout",
+          baseSets: 3,
+          repScheme: "6–8 reps",
+          tempo: "2-1-X",
+          includeBw: false,
+          defaultWeight: 52.5,
+          defaultReps: 8,
+          cues: [
+            "Grip just inside shoulder width (not touching) to protect wrists.",
+            "Tuck elbows closer to ribs and touch lower sternum cleanly.",
+            "Drive bar up explosively to strengthen barbell bench lockout."
+          ],
+          priority: 3
+        },
+        {
+          id: "gym_cable_lat_raise",
+          env: "GYM",
+          name: "Single-Arm Cable Lateral Raises",
+          pattern: "push",
+          muscles: "Medial Deltoids (Constant Tension)",
+          baseSets: 3,
+          repScheme: "12–16 / side",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 7.5,
+          defaultReps: 15,
+          cues: [
+            "Set pulley at wrist height so tension stays high at the bottom.",
+            "Sweep arm outward in the scapular plane without shrugging trap.",
+            "Pause briefly at shoulder height and lower smoothly."
+          ],
+          priority: 5
+        },
+        {
+          id: "gym_rope_pushdown",
+          env: "GYM",
+          name: "Cable Rope Tricep Pushdowns",
+          pattern: "push",
+          muscles: "Triceps Lateral & Medial Heads",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 22.5,
+          defaultReps: 14,
+          cues: [
+            "Pin elbows firmly beside ribs and hinge slightly forward.",
+            "Spread the rope apart at the bottom for full tricep lockout.",
+            "Control the return up to 90° without letting elbows drift forward."
+          ],
+          priority: 5
+        },
+        {
+          id: "gym_lat_pulldown",
+          env: "GYM",
+          name: "Wide-Grip Lat Pulldown",
+          pattern: "pull",
+          muscles: "Lats, Teres Major, Biceps",
+          baseSets: 4,
+          repScheme: "8–12 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 55,
+          defaultReps: 10,
+          cues: [
+            "Lock thighs under pads and lean back ~10° with chest tall.",
+            "Drive elbows down toward hips until bar reaches upper chest.",
+            "Allow a full overhead lat stretch on the way back up."
+          ],
+          priority: 2
+        },
+        {
+          id: "gym_barbell_row",
+          env: "GYM",
+          name: "Bent-Over / Pendlay Barbell Row",
+          pattern: "pull",
+          muscles: "Lats, Mid-Back, Rear Delts, Erectors",
+          baseSets: 4,
+          repScheme: "6–10 reps",
+          tempo: "2-1-X",
+          includeBw: false,
+          defaultWeight: 55,
+          defaultReps: 8,
+          cues: [
+            "Hinge torso near 45° with braced core and neutral spine.",
+            "Row bar cleanly to lower sternum/upper abdomen—no torso heave.",
+            "Control the descent to keep mid-back loaded."
+          ],
+          priority: 2
+        },
+        {
+          id: "gym_tbar_row",
+          env: "GYM",
+          name: "Chest-Supported T-Bar / Machine Row",
+          pattern: "pull",
+          muscles: "Rhomboids, Mid-Traps, Lats",
+          baseSets: 3,
+          repScheme: "8–12 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 40,
+          defaultReps: 10,
+          cues: [
+            "Keep sternum pressed against pad so lower back stays completely fresh.",
+            "Pull elbows wide or tucked depending on target back region.",
+            "Hold a crisp 1-second scapular squeeze at the top."
+          ],
+          priority: 3
+        },
+        {
+          id: "gym_face_pull",
+          env: "GYM",
+          name: "Rope Cable Face Pulls",
+          pattern: "pull",
+          muscles: "Posterior Delts, External Rotators, Mid-Traps",
+          baseSets: 3,
+          repScheme: "15–20 reps",
+          tempo: "2-2-2",
+          includeBw: false,
+          defaultWeight: 17.5,
+          defaultReps: 16,
+          cues: [
+            "Set cable at upper-chest height and pull rope toward forehead.",
+            "Externally rotate wrists so knuckles finish behind elbows.",
+            "Hold 2 seconds at peak contraction to bullet-proof shoulders."
+          ],
+          priority: 4,
+          recoveryFriendly: true
+        },
+        {
+          id: "gym_ez_curl",
+          env: "GYM",
+          name: "EZ-Bar Standing / Preacher Curls",
+          pattern: "pull",
+          muscles: "Biceps Brachii, Forearms",
+          baseSets: 3,
+          repScheme: "10–12 reps",
+          tempo: "3-0-1",
+          includeBw: false,
+          defaultWeight: 25,
+          defaultReps: 10,
+          cues: [
+            "Keep wrists comfortable on angled grips and elbows stationary.",
+            "Avoid leaning back to initiate the curl.",
+            "Take 3 seconds on the eccentric all the way to near-lockout."
+          ],
+          priority: 5
+        },
+        {
+          id: "gym_sa_pulldown",
+          env: "GYM",
+          name: "Straight-Arm Cable Lat Pulldown",
+          pattern: "pull",
+          muscles: "Lats, Serratus, Swim Catch Power",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 22.5,
+          defaultReps: 14,
+          cues: [
+            "Hinge slightly forward with soft-locked elbows and tall chest.",
+            "Sweep bar down to thighs using lats—directly transfers to swim catch & muscle-up.",
+            "Let arms rise high overhead for a deep lat stretch each rep."
+          ],
+          priority: 3
+        },
+        {
+          id: "gym_deadlift",
+          env: "GYM",
+          name: "Barbell / Trap-Bar Deadlift",
+          pattern: "legs",
+          muscles: "Posterior Chain, Glutes, Hamstrings, Traps, Grip",
+          baseSets: 3,
+          repScheme: "4–6 reps",
+          tempo: "2-0-X",
+          includeBw: false,
+          defaultWeight: 100,
+          defaultReps: 5,
+          cues: [
+            "Pull slack out of the bar with lats locked down before breaking floor.",
+            "Push the floor away with legs while keeping bar glued to shins.",
+            "Lock out hips cleanly by squeezing glutes—never hyperextend back."
+          ],
+          priority: 1
+        },
+        {
+          id: "gym_bb_rdl",
+          env: "GYM",
+          name: "Barbell Romanian Deadlift (RDL)",
+          pattern: "legs",
+          muscles: "Hamstrings, Glutes, Spinal Erectors",
+          baseSets: 3,
+          repScheme: "8–10 reps",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 70,
+          defaultReps: 8,
+          cues: [
+            "Keep bar skimming thighs/shins while pushing hips straight back.",
+            "Stop descent as soon as hips stop moving back (mid-shin level).",
+            "Drive hips forward decisively while keeping ribs stacked."
+          ],
+          priority: 2
+        },
+        {
+          id: "gym_leg_press",
+          env: "GYM",
+          name: "45° Leg Press",
+          pattern: "legs",
+          muscles: "Quads, Glutes",
+          baseSets: 3,
+          repScheme: "10–12 reps",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 120,
+          defaultReps: 10,
+          cues: [
+            "Keep lower back and tailbone glued into the pad throughout.",
+            "Lower sled deep under 3-second control without knees caving.",
+            "Press smoothly without slamming knees into hard hyperextension."
+          ],
+          priority: 3
+        },
+        {
+          id: "gym_leg_curl",
+          env: "GYM",
+          name: "Seated / Lying Leg Curl Machine",
+          pattern: "legs",
+          muscles: "Hamstrings (Knee Flexion)",
+          baseSets: 3,
+          repScheme: "10–14 reps",
+          tempo: "3-1-1",
+          includeBw: false,
+          defaultWeight: 40,
+          defaultReps: 12,
+          cues: [
+            "Align knee joint with machine pivot and lock thighs down firmly.",
+            "Curl smoothly to full contraction with a 1-second squeeze.",
+            "Control 3-second return to protect hamstrings for 800m sprints."
+          ],
+          priority: 4
+        },
+        {
+          id: "gym_leg_ext",
+          env: "GYM",
+          name: "Leg Extension Machine",
+          pattern: "legs",
+          muscles: "Quadriceps (Rectus Femoris)",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 45,
+          defaultReps: 14,
+          cues: [
+            "Grip side handles to anchor hips into the seat.",
+            "Extend to full knee lockout and pause 1 second at the top.",
+            "Lower slowly without letting the weight stack bang."
+          ],
+          priority: 5
+        },
+        {
+          id: "gym_hip_thrust",
+          env: "GYM",
+          name: "Barbell Hip Thrust",
+          pattern: "legs",
+          muscles: "Glutes, Sprint Hip Extension Power",
+          baseSets: 3,
+          repScheme: "8–12 reps",
+          tempo: "2-2-1",
+          includeBw: false,
+          defaultWeight: 80,
+          defaultReps: 10,
+          cues: [
+            "Set upper back on bench edge with shins vertical at top lockout.",
+            "Keep chin tucked and ribs down to isolate glutes over lower back.",
+            "Hold a 2-second peak lockout squeeze every rep."
+          ],
+          priority: 3
+        },
+        {
+          id: "gym_calf_machine",
+          env: "GYM",
+          name: "Standing / Seated Calf Raise Machine",
+          pattern: "legs",
+          muscles: "Gastrocnemius, Soleus, Ankle Stiffness",
+          baseSets: 3,
+          repScheme: "12–16 reps",
+          tempo: "2-2-2",
+          includeBw: false,
+          defaultWeight: 50,
+          defaultReps: 15,
+          cues: [
+            "Pause 2 full seconds in the deep bottom stretch—no bouncing.",
+            "Drive tall onto balls of feet and squeeze calves hard.",
+            "Builds elastic spring for running and pool wall push-offs."
+          ],
+          priority: 5
+        },
+        {
+          id: "gym_cable_crunch",
+          env: "GYM",
+          name: "Kneeling Rope Cable Crunches",
+          pattern: "core",
+          muscles: "Rectus Abdominis (Weighted Flexion)",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 30,
+          defaultReps: 14,
+          cues: [
+            "Anchor rope beside temples and keep hips fixed above knees.",
+            "Curl ribs down toward pelvis—flex the spine rather than bowing at hips.",
+            "Exhale sharply at the bottom crunch and control the extension."
+          ],
+          priority: 3
+        },
+        {
+          id: "gym_pallof_press",
+          env: "GYM",
+          name: "Cable Pallof Press",
+          pattern: "core",
+          muscles: "Obliques, Anti-Rotation Core",
+          baseSets: 3,
+          repScheme: "10–12 / side",
+          tempo: "2-2-2",
+          includeBw: false,
+          defaultWeight: 12.5,
+          defaultReps: 10,
+          cues: [
+            "Stand perpendicular to cable with knees soft and glutes braced.",
+            "Press handle straight out from sternum and resist any torso twist.",
+            "Hold 2 full seconds at full arm extension."
+          ],
+          priority: 4,
+          recoveryFriendly: true
+        },
+        {
+          id: "gym_back_ext",
+          env: "GYM",
+          name: "Weighted 45° Back Extensions",
+          pattern: "core",
+          muscles: "Spinal Erectors, Glutes, Hamstrings",
+          baseSets: 3,
+          repScheme: "12–15 reps",
+          tempo: "2-1-2",
+          includeBw: false,
+          defaultWeight: 10,
+          defaultReps: 12,
+          cues: [
+            "Set pad just below hip crease so hinge occurs cleanly at the hips.",
+            "Rise smoothly to a straight neutral line—do not hyperextend past flat.",
+            "Hug a weight plate to chest once 15 bodyweight reps are smooth."
+          ],
+          priority: 5,
+          recoveryFriendly: true
+        },
+        {
+          id: "pool_25_allout",
+          env: "POOL",
+          name: "25m All-Out Freestyle Sprints",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 25,
+          defaultUnit: "m",
+          muscles: "Max Stroke Rate, Explosive Push-Off, Alactic Power",
+          baseSets: 8,
+          repScheme: "8 × 25m @ MAX (Rest 60s)",
+          tempo: "12.5–13.5s / 25m",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Hold a razor-sharp streamline off the wall with 3–4 fast dolphin kicks.",
+            "Zero breaths or max 1 breath for the entire 25m sprint.",
+            "Take full 60s rest so every single length stays at peak velocity."
+          ],
+          priority: 1
+        },
+        {
+          id: "pool_100_free_pace",
+          env: "POOL",
+          name: "100m Freestyle Speed-Endurance Repeats",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 100,
+          defaultUnit: "m",
+          muscles: "Anaerobic Capacity, Turn Execution, Catch Holding",
+          baseSets: 4,
+          repScheme: "4 × 100m @ 1:05–1:12 (Rest 90s)",
+          tempo: "32–35s / 50m",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Keep first 50m smooth and long; build kick intensity on the back 50m.",
+            "Hit tight flip turns without slowing into the wall.",
+            "Maintain high-elbow catch even as lactate builds on reps 3 and 4."
+          ],
+          priority: 2
+        },
+        {
+          id: "pool_200_free_threshold",
+          env: "POOL",
+          name: "200m Freestyle Threshold Cruise",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 200,
+          defaultUnit: "m",
+          muscles: "Aerobic Swim Threshold, Bilateral Rhythm",
+          baseSets: 3,
+          repScheme: "3 × 200m @ steady threshold (Rest 45s)",
+          tempo: "1:45–2:00 / 100m",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Hold even 50m splits across all 200 meters.",
+            "Rotate hips smoothly with every stroke instead of muscling with shoulders.",
+            "Use 2-beat or steady 4-beat kick to conserve legs."
+          ],
+          priority: 3
+        },
+        {
+          id: "pool_100_breast_splits",
+          env: "POOL",
+          name: "100m Breaststroke Negative-Split Repeats",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 100,
+          defaultUnit: "m",
+          muscles: "Breaststroke Pacing, Pullout Timing",
+          baseSets: 4,
+          repScheme: "4 × 100m @ 1:58–2:04 (Rest 45s)",
+          tempo: "60s / 50m",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Swim second 50m 1–2 seconds faster than the first 50m.",
+            "Execute a clean underwater pullout off every turn before surfacing.",
+            "Directly builds pacing discipline for sub-8:18 400m breaststroke."
+          ],
+          priority: 2
+        },
+        {
+          id: "pool_200_breast_sim",
+          env: "POOL",
+          name: "200m Breaststroke Race-Pace Simulation",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 200,
+          defaultUnit: "m",
+          muscles: "Breaststroke Endurance, Kick Power",
+          baseSets: 2,
+          repScheme: "2 × 200m @ 4:05–4:09 (Rest 2:00)",
+          tempo: "61.5s / 50m",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Lock into exact 400m goal rhythm (~61–62s per 50m).",
+            "Keep head dropping smoothly between arms before the whip kick finishes.",
+            "Count strokes per length and avoid shortening glide on the final 50m."
+          ],
+          priority: 2
+        },
+        {
+          id: "pool_200_im",
+          env: "POOL",
+          name: "200m Individual Medley (IM)",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 200,
+          defaultUnit: "m",
+          muscles: "Full-Body Conditioning, All 4 Strokes",
+          baseSets: 2,
+          repScheme: "2 × 200m IM (50 Fly/Back/Breast/Free)",
+          tempo: "CONTROLLED",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Keep 50m fly rhythmic and relaxed so you do not redline early.",
+            "Reset breathing on backstroke and drive strong pullouts on breaststroke.",
+            "Close the final 50m freestyle strong with clean turns."
+          ],
+          priority: 3
+        },
+        {
+          id: "pool_50_fly",
+          env: "POOL",
+          name: "50m Butterfly Power Repeats",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 50,
+          defaultUnit: "m",
+          muscles: "Lats, Core Undulation, Posterior Chain",
+          baseSets: 4,
+          repScheme: "4 × 50m @ crisp form (Rest 90s)",
+          tempo: "POWER / FORM",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Press chest down into the water to initiate a fluid two-beat dolphin kick.",
+            "Keep chin low on breath—do not lift whole torso vertically.",
+            "Stop early if arms start slapping low over the water."
+          ],
+          priority: 4
+        },
+        {
+          id: "pool_100_back",
+          env: "POOL",
+          name: "100m Backstroke Active Recovery",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 100,
+          defaultUnit: "m",
+          muscles: "Posterior Shoulders, Thoracic Mobility, Hip Rotation",
+          baseSets: 3,
+          repScheme: "3 × 100m easy-moderate (Rest 30s)",
+          tempo: "EASY / LONG",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Keep head still looking straight up with hips high at the surface.",
+            "Enter pinky-first and roll shoulders smoothly to balance freestyle volume.",
+            "Ideal low-stress flush after heavy bench or pull-up days."
+          ],
+          priority: 5,
+          recoveryFriendly: true
+        },
+        {
+          id: "pool_pull_buoy_400",
+          env: "POOL",
+          name: "400m Freestyle Pull Buoy (EVF Catch)",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 400,
+          defaultUnit: "m",
+          muscles: "Lats, Triceps, High-Elbow Catch Mechanics",
+          baseSets: 1,
+          repScheme: "1 × 400m or 4 × 100m w/ pull buoy",
+          tempo: "CATCH FOCUS",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Squeeze pull buoy lightly between thighs and focus 100% on forearm angle.",
+            "Anchor hand early with elbow high before accelerating past hips.",
+            "Breathe bilaterally every 3 strokes to keep stroke symmetrical."
+          ],
+          priority: 3
+        },
+        {
+          id: "pool_kickboard_200",
+          env: "POOL",
+          name: "200m Flutter & Whip Kick Sets",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 200,
+          defaultUnit: "m",
+          muscles: "Quads, Hip Flexors, Adductors, Ankle Flexibility",
+          baseSets: 2,
+          repScheme: "4 × 50m (alt Free / Breast kick, Rest 30s)",
+          tempo: "KICK DRIVE",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Drive flutter kick from hips with loose ankles—not rigid knees.",
+            "On breaststroke kick, turn feet out and snap heels together cleanly.",
+            "Keep core braced so hips stay high near the surface."
+          ],
+          priority: 4
+        },
+        {
+          id: "pool_1000_aerobic",
+          env: "POOL",
+          name: "1000m Continuous Aerobic Swim",
+          pattern: "swim",
+          isCardio: true,
+          defaultDist: 1000,
+          defaultUnit: "m",
+          muscles: "Aerobic Base, Stroke Economy, Recovery",
+          baseSets: 1,
+          repScheme: "1 × 1000m steady continuous",
+          tempo: "ZONE 2 / EASY",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Hold conversational breathing rhythm and long, relaxed strokes.",
+            "Mix 150m freestyle / 50m breaststroke if you want stroke variety.",
+            "Focus on low stroke count per length rather than chasing top speed."
+          ],
+          priority: 5,
+          recoveryFriendly: true
+        },
+        {
+          id: "run_400_repeats",
+          env: "RUN",
+          name: "400m Track Speed Repeats",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 400,
+          defaultUnit: "m",
+          muscles: "800m Race Pace, Stride Turnover, Lactate Tolerance",
+          baseSets: 6,
+          repScheme: "6 × 400m @ 68–72s (Rest 2:00)",
+          tempo: "2:50–3:00 /km",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Dial in exact 2:20 800m rhythm (70s per 400m lap).",
+            "Stay tall through the backstretch and drive arms cleanly on the curve.",
+            "Jog or walk full 2 minutes so form stays sharp through rep 6."
+          ],
+          priority: 1
+        },
+        {
+          id: "run_200_strides",
+          env: "RUN",
+          name: "200m Fast Strides / Speed Mechanics",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 200,
+          defaultUnit: "m",
+          muscles: "Neuromuscular Speed, Running Economy, Elasticity",
+          baseSets: 6,
+          repScheme: "6 × 200m @ 31–34s (Rest 2:00)",
+          tempo: "FAST / RELAXED",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Run at ~90–95% effort with relaxed jaw and shoulders—never tense.",
+            "Land lightly underneath center of mass with quick ground contact.",
+            "Full walk-back recovery keeps these crisp and injury-free."
+          ],
+          priority: 2
+        },
+        {
+          id: "run_1000_vo2",
+          env: "RUN",
+          name: "1000m VO2 Max Intervals",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 1000,
+          defaultUnit: "m",
+          muscles: "VO2 Max, Aerobic Power, Mental Grit",
+          baseSets: 4,
+          repScheme: "4 × 1000m @ 3:25–3:40 (Rest 2:30)",
+          tempo: "16.5–17.5 km/h",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Avoid going out 5 seconds too fast on the opening 200m.",
+            "Hold steady cadence (180+ spm) through the middle 600m.",
+            "Finish the last 200m strong without letting posture collapse."
+          ],
+          priority: 2
+        },
+        {
+          id: "run_1500_tt",
+          env: "RUN",
+          name: "1500m / Mile Time Trial",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 1500,
+          defaultUnit: "m",
+          muscles: "Middle-Distance Benchmark, Aerobic + Anaerobic",
+          baseSets: 1,
+          repScheme: "1 × 1500m all-out benchmark",
+          tempo: "EVEN SPLITS",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Warm up thoroughly with 10 min easy jog + 4 × 80m strides first.",
+            "Commit to even 400m splits on laps 1–3, then kick hard final 300m.",
+            "Log exact finish time to track middle-distance engine gains."
+          ],
+          priority: 3
+        },
+        {
+          id: "run_4k_threshold",
+          env: "RUN",
+          name: "4 km Lactate Threshold Tempo",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 4,
+          defaultUnit: "km",
+          muscles: "Lactate Threshold, Sustained Speed (15+ km/h)",
+          baseSets: 1,
+          repScheme: "4 km continuous @ 14.5–15.5 km/h",
+          tempo: "4:08–3:52 /km",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Effort should feel 'comfortably hard'—short phrases only, not gasping.",
+            "Lock into smooth rhythmic breathing and avoid surging early.",
+            "Bridges 13–15 km/h aerobic runs toward faster race paces."
+          ],
+          priority: 2
+        },
+        {
+          id: "run_10k_endurance",
+          env: "RUN",
+          name: "10 km Steady Endurance Run",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 10,
+          defaultUnit: "km",
+          muscles: "Aerobic Engine, Capillary Density, Durability",
+          baseSets: 1,
+          repScheme: "10 km @ 12.5–14.0 km/h",
+          tempo: "4:48–4:17 /km",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Start relaxed for the first 2 km so heart rate settles cleanly.",
+            "Keep stride compact and quiet on HK waterfront or promenade loops.",
+            "Fuel with extra carbs + electrolytes afterward to protect surplus."
+          ],
+          priority: 3
+        },
+        {
+          id: "run_hill_sprints",
+          env: "RUN",
+          name: "100m Steep Hill Sprints",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 100,
+          defaultUnit: "m",
+          muscles: "Glute/Calf Power, Knee Drive, Sprint Mechanics",
+          baseSets: 6,
+          repScheme: "6 × 100m uphill @ 95% (Walk down rest)",
+          tempo: "MAX POWER",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Lean slightly into the incline from the ankles—not the waist.",
+            "Drive knees high and punch elbows back aggressively.",
+            "Walk all the way down for full recovery before the next rep."
+          ],
+          priority: 3
+        },
+        {
+          id: "run_fartlek_6k",
+          env: "RUN",
+          name: "6 km Fartlek Surge Run",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 6,
+          defaultUnit: "km",
+          muscles: "Pace Changing, Aerobic Recovery Under Load",
+          baseSets: 1,
+          repScheme: "6 km (alt 2 min @ 15.5 km/h / 2 min @ 12.5 km/h)",
+          tempo: "SURGE / FLOAT",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Shift gears smoothly without sprinting all-out on the surges.",
+            "Keep the float segments honest—active jogging, not walking.",
+            "Great outdoor road session when no track is available."
+          ],
+          priority: 4
+        },
+        {
+          id: "run_progression_5k",
+          env: "RUN",
+          name: "5 km Negative-Split Progression Run",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 5,
+          defaultUnit: "km",
+          muscles: "Pacing Control, Finishing Kick",
+          baseSets: 1,
+          repScheme: "5 km (start 13 km/h → finish 15.5+ km/h)",
+          tempo: "BUILD EACH KM",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Cut 5–10 seconds off every kilometer split from km 1 to km 5.",
+            "Stay disciplined early so you have gears left for the final 1 km.",
+            "Builds discipline for fast finishes without burning out early."
+          ],
+          priority: 3
+        },
+        {
+          id: "run_recovery_3k",
+          env: "RUN",
+          name: "3 km Easy Zone-2 Recovery Jog",
+          pattern: "run",
+          isCardio: true,
+          defaultDist: 3,
+          defaultUnit: "km",
+          muscles: "Active Recovery, Blood Flow, Light Conditioning",
+          baseSets: 1,
+          repScheme: "3 km @ easy conversational pace",
+          tempo: "5:15–5:45 /km",
+          includeBw: false,
+          defaultWeight: 0,
+          defaultReps: 1,
+          cues: [
+            "Keep effort genuinely easy—you should be able to speak full sentences.",
+            "Flushes leg soreness after heavy squats, deadlifts, or 800m intervals.",
+            "Stop feeling fresher than when you started."
+          ],
+          priority: 5,
           recoveryFriendly: true
         }
       ];
@@ -4621,18 +6499,41 @@ function renderQuestsTab() {
           surplusNoteEl.value = dayData.surplusNote || '';
         }
 
-        // Fuel Presets (Built-in + Custom Own Meals)
+        // Fuel Presets (Built-in + Custom Own Meals, filtered for phone usability)
         const presetGrid = document.getElementById('fuelPresetGrid');
-        const builtinHtml = FUEL_PRESETS.map(function (p, idx) {
+        const fuelQueryEl = document.getElementById('fuelPresetSearchInput');
+        const fuelQuery = fuelQueryEl ? fuelQueryEl.value.trim().toLowerCase() : '';
+
+        const matchedBuiltins = [];
+        FUEL_PRESETS.forEach(function (p, idx) {
+          if (!fuelQuery || (p.name + ' ' + (p.notes || '')).toLowerCase().includes(fuelQuery)) {
+            matchedBuiltins.push({ p: p, idx: idx });
+          }
+        });
+
+        const matchedCustom = (state.customFuelPresets || []).filter(function (p) {
+          return !fuelQuery || (p.name + ' ' + (p.notes || '')).toLowerCase().includes(fuelQuery);
+        });
+
+        const countBadge = document.getElementById('fuelPresetCountBadge');
+        if (countBadge) {
+          const totalPresets = FUEL_PRESETS.length + (state.customFuelPresets || []).length;
+          const shownPresets = matchedBuiltins.length + matchedCustom.length;
+          countBadge.textContent = fuelQuery ? (shownPresets + '/' + totalPresets) : (totalPresets + ' ITEMS');
+        }
+
+        const builtinHtml = matchedBuiltins.map(function (item) {
+          const p = item.p;
           return '<div class="preset-card">' +
-            '<button type="button" class="preset-btn" data-builtin-idx="' + idx + '">' +
+            '<button type="button" class="preset-btn" data-builtin-idx="' + item.idx + '">' +
               '<span class="preset-name">' + escapeHtml(p.name) + '</span>' +
+              (p.notes ? '<span class="preset-note-line">' + escapeHtml(p.notes) + '</span>' : '') +
               '<span class="preset-meta ' + (p.isSurplus ? 'surplus' : '') + '">+' + p.protein + 'g P' + (p.isSurplus ? ' • SURPLUS' : '') + '</span>' +
             '</button>' +
           '</div>';
         }).join('');
 
-        const customHtml = (state.customFuelPresets || []).map(function (p) {
+        const customHtml = matchedCustom.map(function (p) {
           const cal = parseOptionalCalories(p.calories);
           const metaStr = '+' + p.protein + 'g P' + (cal !== null ? ' • ' + cal + ' kcal' : '') + (p.isSurplus ? ' • SURPLUS' : '');
           return '<div class="preset-card custom-preset">' +
@@ -4651,7 +6552,7 @@ function renderQuestsTab() {
           '</div>';
         }).join('');
 
-        presetGrid.innerHTML = builtinHtml + customHtml;
+        presetGrid.innerHTML = (builtinHtml + customHtml) || '<div class="empty-state" style="grid-column: span 2;">No presets match "' + escapeHtml(fuelQuery) + '".</div>';
 
         // Selected Day's Logged Meals (with in-place EDIT + delete)
         const listEl = document.getElementById('todayMealsList');
@@ -5545,6 +7446,67 @@ function renderLogTab() {
             '</ul>' +
             '<button type="button" class="sys-btn primary full" data-load-ex="' + ex.id + '">[LOAD INTO LOG]</button>' +
           '</article>';
+        }).join('');
+
+        renderExerciseLibrary(env, envLabelMap[env] || env);
+      }
+
+      let activeLibraryPattern = 'ALL';
+      function renderExerciseLibrary(env, envLabel) {
+        const titleEl = document.getElementById('exerciseLibraryTitle');
+        const countEl = document.getElementById('exerciseLibraryCount');
+        const patternRow = document.getElementById('exerciseLibraryPatternRow');
+        const listEl = document.getElementById('exerciseLibraryList');
+        const searchEl = document.getElementById('exerciseLibrarySearchInput');
+        if (!titleEl || !listEl) return;
+
+        const envPool = EXERCISE_POOL.filter(function (ex) { return ex.env === env; });
+        const patterns = [];
+        envPool.forEach(function (ex) {
+          if (ex.pattern && !patterns.includes(ex.pattern)) patterns.push(ex.pattern);
+        });
+        if (activeLibraryPattern !== 'ALL' && !patterns.includes(activeLibraryPattern)) {
+          activeLibraryPattern = 'ALL';
+        }
+
+        if (patterns.length > 1) {
+          patternRow.classList.remove('hidden');
+          patternRow.innerHTML = ['ALL'].concat(patterns).map(function (pat) {
+            return '<button type="button" class="filter-chip xs ' + (activeLibraryPattern === pat ? 'active' : '') + '" data-lib-pattern="' + pat + '">' + pat.toUpperCase() + '</button>';
+          }).join('');
+        } else {
+          patternRow.classList.add('hidden');
+          patternRow.innerHTML = '';
+        }
+
+        const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        const filtered = envPool.filter(function (ex) {
+          if (activeLibraryPattern !== 'ALL' && ex.pattern !== activeLibraryPattern) return false;
+          if (!q) return true;
+          return (ex.name + ' ' + ex.muscles + ' ' + ex.pattern).toLowerCase().includes(q);
+        });
+
+        titleEl.textContent = '[ALL ' + envLabel + ' EXERCISES]';
+        countEl.textContent = (q || activeLibraryPattern !== 'ALL')
+          ? (filtered.length + '/' + envPool.length + ' SHOWN')
+          : (envPool.length + ' TOTAL');
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">No exercises match "' + escapeHtml(q) + '".</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (ex) {
+          return '<div class="library-row">' +
+            '<div class="library-row-main">' +
+              '<div class="library-row-title">' +
+                '<span>' + escapeHtml(ex.name) + '</span>' +
+                '<span class="badge">' + escapeHtml(ex.pattern.toUpperCase()) + '</span>' +
+              '</div>' +
+              '<div class="library-row-sub">' + escapeHtml(ex.baseSets + ' × ' + ex.repScheme + ' • ' + ex.muscles) + '</div>' +
+            '</div>' +
+            '<button type="button" class="sys-btn sm primary" data-load-ex="' + ex.id + '">LOAD</button>' +
+          '</div>';
         }).join('');
       }
 
@@ -6735,6 +8697,30 @@ function renderLogTab() {
           renderTrainTab();
         });
         document.getElementById('recommendedExercisesList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-load-ex]');
+          if (btn) loadExerciseIntoLog(btn.dataset.loadEx);
+        });
+
+        document.getElementById('fuelPresetSearchInput').addEventListener('input', function () {
+          renderQuestsTab();
+        });
+
+        document.getElementById('exerciseLibrarySearchInput').addEventListener('input', function () {
+          const env = state.ui.env || 'BARS';
+          const envLabelMap = { HOME: 'HOME', BARS: 'BARS + PACK', GYM: 'GYM', POOL: 'LAP POOL', RUN: 'ROAD / TRACK' };
+          renderExerciseLibrary(env, envLabelMap[env] || env);
+        });
+
+        document.getElementById('exerciseLibraryPatternRow').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-lib-pattern]');
+          if (!btn) return;
+          activeLibraryPattern = btn.dataset.libPattern;
+          const env = state.ui.env || 'BARS';
+          const envLabelMap = { HOME: 'HOME', BARS: 'BARS + PACK', GYM: 'GYM', POOL: 'LAP POOL', RUN: 'ROAD / TRACK' };
+          renderExerciseLibrary(env, envLabelMap[env] || env);
+        });
+
+        document.getElementById('exerciseLibraryList').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-load-ex]');
           if (btn) loadExerciseIntoLog(btn.dataset.loadEx);
         });
