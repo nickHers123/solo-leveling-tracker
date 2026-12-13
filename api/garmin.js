@@ -1,0 +1,364 @@
+// Vercel Serverless Function: api/garmin.js
+// Same-origin proxy for Garmin Personal API (pull-only).
+// Accepts key only from request (header X-Garmin-Api-Key or POST body apiKey)
+// or server env var GARMIN_PERSONAL_API_KEY. Never logs, stores, or returns the key.
+
+const GARMIN_BASE = 'https://personal.connectapi.garmin.com';
+const TOKEN_URL = GARMIN_BASE + '/personalapitoken-service/personal-api/personal-api-key/token';
+
+function formatYmd(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function parseYmd(str) {
+  if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(String(str))) return null;
+  const parts = String(str).split('-').map(Number);
+  return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+}
+
+function clampDateRange(startStr, endStr) {
+  const now = new Date();
+  let end = parseYmd(endStr) || now;
+  let start = parseYmd(startStr);
+  if (!start) {
+    start = new Date(end.getTime());
+    start.setDate(start.getDate() - 13); // default 14 days
+  }
+  if (start > end) {
+    const tmp = start;
+    start = end;
+    end = tmp;
+  }
+  // Garmin dailySleepSummariesByDate max range is 31 days
+  const diffDays = Math.round((end.getTime() - start.getTime()) / 86400000);
+  if (diffDays > 30) {
+    start = new Date(end.getTime());
+    start.setDate(start.getDate() - 30);
+  }
+  return { startDate: formatYmd(start), endDate: formatYmd(end) };
+}
+
+function tsToHHMM(ms, tzOffsetMin) {
+  if (!isFinite(ms) || ms <= 0) return '';
+  const adjusted = typeof tzOffsetMin === 'number' && isFinite(tzOffsetMin)
+    ? new Date(ms + tzOffsetMin * 60000)
+    : new Date(ms);
+  const h = typeof tzOffsetMin === 'number' && isFinite(tzOffsetMin)
+    ? adjusted.getUTCHours()
+    : adjusted.getHours();
+  const m = typeof tzOffsetMin === 'number' && isFinite(tzOffsetMin)
+    ? adjusted.getUTCMinutes()
+    : adjusted.getMinutes();
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+function tsToLocalYmd(ms, tzOffsetMin) {
+  if (!isFinite(ms) || ms <= 0) return '';
+  if (typeof tzOffsetMin === 'number' && isFinite(tzOffsetMin)) {
+    const d = new Date(ms + tzOffsetMin * 60000);
+    return d.getUTCFullYear() + '-' +
+      String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getUTCDate()).padStart(2, '0');
+  }
+  return formatYmd(new Date(ms));
+}
+
+function scoreToQuality(score) {
+  const n = Number(score);
+  if (!isFinite(n) || n <= 0) return 4;
+  if (n <= 5) return Math.max(1, Math.min(5, Math.round(n)));
+  if (n >= 85) return 5;
+  if (n >= 70) return 4;
+  if (n >= 55) return 3;
+  if (n >= 40) return 2;
+  return 1;
+}
+
+function mapSleepRecord(raw, tzOffsetMin) {
+  if (!raw || typeof raw !== 'object') return null;
+  const dto = raw.dailySleepDTO || raw;
+  const startMs = Number(dto.sleepStartTimestampLocal || dto.sleepStartTimestampGMT || 0);
+  const endMs = Number(dto.sleepEndTimestampLocal || dto.sleepEndTimestampGMT || 0);
+  const isLocalTs = !!dto.sleepStartTimestampLocal;
+
+  let date = dto.calendarDate || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) && endMs > 0) {
+    date = isLocalTs
+      ? new Date(endMs).toISOString().slice(0, 10)
+      : tsToLocalYmd(endMs, tzOffsetMin);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+
+  const sleepSec = Number(dto.sleepTimeSeconds) ||
+    ((Number(dto.deepSleepSeconds) || 0) + (Number(dto.lightSleepSeconds) || 0) + (Number(dto.remSleepSeconds) || 0)) ||
+    (startMs > 0 && endMs > startMs ? Math.round((endMs - startMs) / 1000) : 0);
+
+  if (!isFinite(sleepSec) || sleepSec < 600) return null;
+  const durationMin = Math.round(sleepSec / 60);
+
+  let bedtime = '23:00';
+  let wakeTime = '07:00';
+  if (startMs > 0 && endMs > 0) {
+    if (isLocalTs) {
+      const s = new Date(startMs);
+      const e = new Date(endMs);
+      bedtime = String(s.getUTCHours()).padStart(2, '0') + ':' + String(s.getUTCMinutes()).padStart(2, '0');
+      wakeTime = String(e.getUTCHours()).padStart(2, '0') + ':' + String(e.getUTCMinutes()).padStart(2, '0');
+    } else {
+      bedtime = tsToHHMM(startMs, tzOffsetMin) || bedtime;
+      wakeTime = tsToHHMM(endMs, tzOffsetMin) || wakeTime;
+    }
+  }
+
+  const rawScore = (dto.sleepScores && dto.sleepScores.overall && dto.sleepScores.overall.value) ||
+    dto.overallSleepScore ||
+    dto.sleepScore ||
+    null;
+  const quality = scoreToQuality(rawScore);
+
+  const noteParts = ['[Garmin]'];
+  if (rawScore != null && isFinite(Number(rawScore))) {
+    noteParts.push('Score ' + Math.round(Number(rawScore)) + '/100');
+  }
+  if (dto.deepSleepSeconds) noteParts.push('Deep ' + Math.round(dto.deepSleepSeconds / 60) + 'm');
+  if (dto.remSleepSeconds) noteParts.push('REM ' + Math.round(dto.remSleepSeconds / 60) + 'm');
+
+  return {
+    date: date,
+    bedtime: bedtime,
+    wakeTime: wakeTime,
+    durationMin: durationMin,
+    quality: quality,
+    notes: noteParts.join(' · '),
+    garminKey: 'garmin_sleep_' + date
+  };
+}
+
+function classifyActivityPattern(act) {
+  const typeKey = String(
+    (act.activityType && (act.activityType.typeKey || act.activityType.parentTypeKey)) ||
+    act.activityTypeKey ||
+    act.typeKey ||
+    ''
+  ).toLowerCase();
+  const name = String(act.activityName || '').toLowerCase();
+  const hay = typeKey + ' ' + name;
+
+  if (hay.includes('swim') || hay.includes('pool') || hay.includes('open_water')) return 'swim';
+  if (hay.includes('run') || hay.includes('treadmill') || hay.includes('track') || hay.includes('jog')) return 'run';
+  return null;
+}
+
+function mapActivityRecord(act, tzOffsetMin) {
+  if (!act || typeof act !== 'object') return null;
+  const pattern = classifyActivityPattern(act);
+  if (!pattern) return null; // Only map run and swim; never invent strength sets
+
+  const durationSec = Number(act.duration || act.movingDuration || act.elapsedDuration || 0);
+  const distMeters = Number(act.distance || 0);
+  if (!isFinite(durationSec) || durationSec <= 0 || !isFinite(distMeters) || distMeters <= 0) {
+    return null;
+  }
+
+  let date = '';
+  let ts = Date.now();
+  if (act.startTimeLocal && /^\d{4}-\d{2}-\d{2}/.test(String(act.startTimeLocal))) {
+    date = String(act.startTimeLocal).slice(0, 10);
+    const parsed = Date.parse(String(act.startTimeLocal).replace(' ', 'T'));
+    if (isFinite(parsed)) ts = parsed;
+  } else if (act.beginTimestamp) {
+    ts = Number(act.beginTimestamp);
+    date = tsToLocalYmd(ts, tzOffsetMin);
+  } else if (act.startTimeGMT && /^\d{4}-\d{2}-\d{2}/.test(String(act.startTimeGMT))) {
+    const parsed = Date.parse(String(act.startTimeGMT).replace(' ', 'T') + 'Z');
+    if (isFinite(parsed)) {
+      ts = parsed;
+      date = tsToLocalYmd(parsed, tzOffsetMin);
+    } else {
+      date = String(act.startTimeGMT).slice(0, 10);
+    }
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+
+  let distance;
+  let unit;
+  if (pattern === 'swim' || distMeters < 1000) {
+    distance = Math.round(distMeters);
+    unit = 'm';
+  } else {
+    distance = Number((distMeters / 1000).toFixed(2));
+    unit = 'km';
+  }
+
+  const title = String(act.activityName || (pattern === 'swim' ? 'Garmin Swim' : 'Garmin Run')).trim();
+  const noteParts = ['[Garmin]'];
+  if (act.averageHR) noteParts.push('Avg HR ' + Math.round(Number(act.averageHR)));
+  if (act.calories) noteParts.push(Math.round(Number(act.calories)) + ' kcal');
+
+  const garminId = act.activityId != null
+    ? 'garmin_act_' + String(act.activityId)
+    : 'garmin_act_' + date + '_' + pattern + '_' + Math.round(distMeters) + '_' + Math.round(durationSec);
+
+  return {
+    garminId: garminId,
+    date: date,
+    ts: ts,
+    mode: 'cardio',
+    exercise: title,
+    pattern: pattern,
+    distance: distance,
+    unit: unit,
+    timeSec: Number(durationSec.toFixed(2)),
+    notes: noteParts.join(' · ')
+  };
+}
+
+async function fetchJson(url, options) {
+  const resp = await fetch(url, options);
+  const text = await resp.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch (e) {
+    json = null;
+  }
+  return { ok: resp.ok, status: resp.status, json: json, text: text };
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    return res.status(405).json({ ok: false, error: 'Method not allowed. Use POST.' });
+  }
+
+  let body = {};
+  if (req.method === 'POST') {
+    if (typeof req.body === 'string') {
+      try { body = JSON.parse(req.body); } catch (e) { body = {}; }
+    } else if (req.body && typeof req.body === 'object') {
+      body = req.body;
+    }
+  }
+
+  const headerKey = req.headers['x-garmin-api-key'];
+  const requestKey = (typeof body.apiKey === 'string' && body.apiKey.trim()) ||
+    (typeof headerKey === 'string' && headerKey.trim()) ||
+    '';
+  const apiKey = requestKey || (process.env.GARMIN_PERSONAL_API_KEY || '').trim();
+
+  if (!apiKey) {
+    return res.status(400).json({
+      ok: false,
+      error: 'No Garmin personal API key provided. Paste your key in the app or set GARMIN_PERSONAL_API_KEY on Vercel.'
+    });
+  }
+
+  const tzOffsetMin = typeof body.tzOffsetMin === 'number' && isFinite(body.tzOffsetMin)
+    ? body.tzOffsetMin
+    : (req.query && req.query.tzOffsetMin != null ? Number(req.query.tzOffsetMin) : undefined);
+
+  const range = clampDateRange(
+    body.startDate || (req.query && req.query.startDate),
+    body.endDate || (req.query && req.query.endDate)
+  );
+
+  try {
+    // 1. Exchange Personal API Key for short-lived bearer token
+    const tokenRes = await fetchJson(TOKEN_URL, {
+      method: 'POST',
+      headers: {
+        'Authorization': 'ApiKey ' + apiKey,
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!tokenRes.ok) {
+      return res.status(tokenRes.status === 401 || tokenRes.status === 403 ? 401 : 502).json({
+        ok: false,
+        error: 'Garmin token exchange failed (HTTP ' + tokenRes.status + '). Check that your Personal API Key is valid.'
+      });
+    }
+
+    const accessToken = (tokenRes.json && (tokenRes.json.access_token || tokenRes.json.token || tokenRes.json.accessToken)) || '';
+    if (!accessToken) {
+      return res.status(502).json({
+        ok: false,
+        error: 'Garmin token exchange returned no bearer token.'
+      });
+    }
+
+    const authHeaders = {
+      'Authorization': 'Bearer ' + accessToken,
+      'Accept': 'application/json'
+    };
+
+    // 2. Fetch sleep summaries (max 31 days) + activities in parallel
+    const sleepUrl = GARMIN_BASE +
+      '/sleep-service/sleep/dailySleepSummariesByDate?startDate=' +
+      encodeURIComponent(range.startDate) +
+      '&endDate=' +
+      encodeURIComponent(range.endDate);
+
+    const activitiesUrl = GARMIN_BASE +
+      '/activitylist-service/activities/search/activities?start=0&limit=20&startDate=' +
+      encodeURIComponent(range.startDate) +
+      '&endDate=' +
+      encodeURIComponent(range.endDate);
+
+    const [sleepRes, actRes] = await Promise.all([
+      fetchJson(sleepUrl, { method: 'GET', headers: authHeaders }),
+      fetchJson(activitiesUrl, { method: 'GET', headers: authHeaders })
+    ]);
+
+    const warnings = [];
+    const mappedSleep = [];
+
+    if (sleepRes.ok && sleepRes.json) {
+      const rawList = Array.isArray(sleepRes.json)
+        ? sleepRes.json
+        : (Array.isArray(sleepRes.json.sleepSummaries) ? sleepRes.json.sleepSummaries : [sleepRes.json]);
+      rawList.forEach(function (item) {
+        const mapped = mapSleepRecord(item, tzOffsetMin);
+        if (mapped) mappedSleep.push(mapped);
+      });
+    } else {
+      // Fallback: try single dailySleep for endDate
+      const fallbackUrl = GARMIN_BASE + '/sleep-service/sleep/dailySleep?date=' + encodeURIComponent(range.endDate);
+      const fbRes = await fetchJson(fallbackUrl, { method: 'GET', headers: authHeaders });
+      if (fbRes.ok && fbRes.json) {
+        const mapped = mapSleepRecord(fbRes.json, tzOffsetMin);
+        if (mapped) mappedSleep.push(mapped);
+      } else {
+        warnings.push('Sleep endpoint returned HTTP ' + sleepRes.status);
+      }
+    }
+
+    const mappedActivities = [];
+    if (actRes.ok && Array.isArray(actRes.json)) {
+      actRes.json.forEach(function (act) {
+        const mapped = mapActivityRecord(act, tzOffsetMin);
+        if (mapped) mappedActivities.push(mapped);
+      });
+    } else if (!actRes.ok) {
+      warnings.push('Activities endpoint returned HTTP ' + actRes.status);
+    }
+
+    return res.status(200).json({
+      ok: true,
+      pulledAt: new Date().toISOString(),
+      range: range,
+      sleep: mappedSleep,
+      activities: mappedActivities,
+      warnings: warnings
+    });
+  } catch (err) {
+    return res.status(502).json({
+      ok: false,
+      error: 'Garmin proxy request failed: ' + (err && err.message ? err.message : 'Network error')
+    });
+  }
+};

@@ -1,4 +1,4 @@
-var SHELL_CACHE = 'system-hud-shell-v1';
+var SHELL_CACHE = 'system-hud-shell-v2';
 var SHELL_URLS = [
   './',
   './index.html',
@@ -33,6 +33,11 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  var url = new URL(event.request.url);
+  // Never intercept or cache API proxy calls or Supabase traffic
+  if (url.pathname.indexOf('/api/') === 0 || url.hostname.indexOf('supabase.co') !== -1) {
+    return;
+  }
   event.respondWith(
     fetch(event.request).catch(function () {
       return caches.match(event.request).then(function (cached) {
