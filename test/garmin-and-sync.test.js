@@ -118,7 +118,7 @@ test('garmin proxy rejects a missing key without reading Garmin', async function
   let statusCode = 0;
   let payload = null;
   await handler(
-    { method: 'POST', body: { startDate: '2026-12-01', endDate: '2026-12-02' } },
+    { method: 'POST', headers: {}, body: { startDate: '2026-12-01', endDate: '2026-12-02' } },
     {
       setHeader: function () {},
       status: function (code) { statusCode = code; return this; },
@@ -127,6 +127,6 @@ test('garmin proxy rejects a missing key without reading Garmin', async function
   );
   if (prev) process.env.GARMIN_PERSONAL_API_KEY = prev;
   assert.equal(statusCode, 400);
-  assert.match(payload.error, /Missing Garmin personal API key/);
+  assert.match(payload.error, /No Garmin personal API key/);
   assert.equal(JSON.stringify(payload).includes('ApiKey'), false);
 });

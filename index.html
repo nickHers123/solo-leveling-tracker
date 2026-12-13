@@ -1796,60 +1796,210 @@
       align-items: end;
     }
 
-    .hud-meta-row { flex-wrap: wrap; }
-
     .sync-chip {
       appearance: none;
-      border: 1px solid var(--text-dim);
-      background: transparent;
+      border: 1px solid rgba(130, 164, 199, 0.45);
+      background: rgba(6, 14, 32, 0.85);
       color: var(--text-muted);
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 1px 6px;
+      padding: 2px 6px;
+      border-radius: 2px;
       cursor: pointer;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
 
-    .sync-chip.ok { color: var(--mint); border-color: rgba(0, 255, 163, 0.7); }
-    .sync-chip.busy { color: var(--amber); border-color: rgba(255, 184, 0, 0.75); }
-    .sync-chip.bad { color: var(--crimson); border-color: rgba(255, 59, 92, 0.75); }
+    .sync-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+    .sync-chip.syncing { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 216, 255, 0.14); }
+    .sync-chip.synced { border-color: var(--mint); color: var(--mint); background: rgba(0, 255, 163, 0.14); }
+    .sync-chip.error { border-color: var(--crimson); color: var(--crimson); background: rgba(255, 59, 92, 0.14); }
+    .sync-chip.conflict { border-color: var(--amber); color: var(--amber); background: rgba(255, 184, 0, 0.16); }
 
-    .bw-split {
+    .sync-conflict-box {
+      padding: 10px;
+      background: rgba(255, 184, 0, 0.1);
+      border: 1px solid var(--amber);
+      border-radius: 2px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sync-conflict-title {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+    }
+
+    .sync-conflict-desc {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .supabase-key-details {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .supabase-key-details summary {
+      cursor: pointer;
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    .bw-combo-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 8px;
       align-items: start;
-      margin-top: 10px;
     }
 
-    .bw-split > * { min-width: 0; }
-    .bw-split .bw-history-head { margin-top: 0; align-items: flex-start; }
-    .bw-split .bw-history-title { font-size: 9px; line-height: 1.25; white-space: normal; }
-    .bw-split .chart-svg { height: 96px; }
-    .bw-split .chart-card { margin: 0; overflow: hidden; padding: 6px; }
-    .bw-split .chart-head { flex-direction: column; gap: 2px; }
-    .bw-split .chart-stat { text-align: left; font-size: 10px; }
-    .bw-split .log-item { padding: 6px 4px; }
-    .bw-split .log-item-title .mono { white-space: nowrap; flex: 1 0 auto; }
+    @media (max-width: 359px) {
+      .bw-combo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bw-combo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .bw-combo-list .log-item {
+      padding: 6px 7px;
+      gap: 5px;
+    }
+
+    .bw-combo-list .log-item-title {
+      font-size: 12px;
+      gap: 4px;
+    }
+
+    .bw-combo-list .icon-btn {
+      min-width: 26px;
+      min-height: 26px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .bw-inline-chart .chart-card {
+      padding: 8px;
+      gap: 4px;
+    }
+
+    .bw-inline-chart .chart-svg {
+      height: 108px;
+    }
+
+    .saved-account-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
 
     .saved-account-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
+      padding: 7px 9px;
+      background: rgba(5, 12, 28, 0.88);
+      border: 1px solid rgba(0, 216, 255, 0.3);
+      border-radius: 2px;
     }
 
-    .saved-account-row .sys-btn {
-      flex: 1;
+    .saved-account-pick {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
       text-align: left;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .saved-account-email {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .account-detail {
-      font-size: 12px;
+    .saved-account-meta {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .sync-status-card {
+      padding: 9px 10px;
+      background: rgba(4, 11, 26, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.28);
+      border-left: 3px solid var(--cyan);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .sync-status-card.synced { border-left-color: var(--mint); }
+    .sync-status-card.error { border-left-color: var(--crimson); }
+
+    .garmin-status-box {
+      padding: 8px 10px;
+      background: rgba(4, 11, 26, 0.85);
+      border: 1px solid rgba(0, 216, 255, 0.25);
+      border-left: 3px solid var(--cyan);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 11px;
       color: var(--text-muted);
       line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .garmin-status-box.ok { border-left-color: var(--mint); color: var(--text-main); }
+    .garmin-status-box.err { border-left-color: var(--crimson); color: var(--crimson); }
+
+    .garmin-key-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .garmin-key-row .sys-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ics-primary-box {
+      padding: 10px;
+      background: rgba(0, 255, 163, 0.06);
+      border: 1px solid rgba(0, 255, 163, 0.35);
+      border-radius: 2px;
+      margin-bottom: 10px;
     }
 
     .hidden { display: none !important; }
@@ -1863,12 +2013,12 @@
         <div class="hud-title-row">
           <span class="sys-dot"></span>
           <span class="hud-sys-label">SYSTEM // HUD</span>
+          <button type="button" class="sync-chip" id="hudSyncBtn" title="Account &amp; Cloud Sync">SIGNED OUT</button>
         </div>
         <div class="hud-meta-row">
           <span id="hudDate">----</span>
           <span>|</span>
           <span class="streak-chip" id="hudStreak">STREAK: 0D</span>
-          <button type="button" class="sync-chip" id="syncStatusBtn">SIGNED OUT</button>
         </div>
       </div>
       <div class="hud-quick-actions">
@@ -2278,7 +2428,30 @@
           <div class="divider-line" style="margin-top:12px;"></div>
           <label class="field-label" for="sessionNoteInput" id="sessionNoteLabel">SESSION QUICK NOTES</label>
           <textarea id="sessionNoteInput" class="sys-textarea" placeholder="Grip feel, shoulder stability, pool water feel, pacing notes..."></textarea>
-          <button type="button" class="sys-btn full" id="openGarminFromLogBtn" style="margin-top:8px;">IMPORT GARMIN (FILE OR PULL)</button>
+        </div>
+
+        <!-- Garmin Activity Import & Auto-Sync (Log Tab) -->
+        <div class="hud-panel" id="logGarminPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[GARMIN IMPORT &amp; SYNC]</h2>
+            <span class="badge" id="logGarminKeyBadge">FILE ONLY</span>
+          </div>
+          <div class="garmin-status-box" id="logGarminStatusBox">
+            Import Garmin Connect activity-list CSV (runs &amp; swims) or paste your Garmin Personal API Key for automatic pull on open &amp; resume.
+          </div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <button type="button" class="sys-btn mint" id="logGarminFileBtn">IMPORT CSV / JSON</button>
+            <button type="button" class="sys-btn primary" id="logGarminPullBtn">PULL FROM GARMIN</button>
+          </div>
+          <div class="garmin-key-row">
+            <input type="password" id="logGarminKeyInput" class="sys-input" placeholder="Garmin Personal API Key (local only)" autocomplete="off" />
+            <button type="button" class="sys-btn sm" id="logGarminSaveKeyBtn">SAVE</button>
+            <button type="button" class="sys-btn sm crimson" id="logGarminClearKeyBtn">CLEAR</button>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+            Maps run &amp; swim splits (duration + distance) into your session log without duplicating. Key stays in this browser only.
+          </div>
+          <input type="file" id="garminFileInput" accept=".csv,.json,text/csv,application/json" class="hidden" />
         </div>
       </section>
 
@@ -2316,19 +2489,18 @@
             <h2 class="panel-title">[DAILY SCHEDULE &amp; ALERTS]</h2>
             <span class="badge" id="notifPermBadge">CHECKING</span>
           </div>
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:9px;">
-            Alerts in this app only fire while the page is open. They do not fire when the phone is locked and the app is closed. For locked-phone reminders, add the <strong class="text-mint">.ICS</strong> file to your calendar. It rings 5 minutes before each armed time and again at the event.
+          <div class="ics-primary-box">
+            <div class="mono text-mint" style="font-size:11px; font-weight:700; margin-bottom:4px;">LOCKED-PHONE REMINDERS (RECOMMENDED)</div>
+            <div style="font-size:12px; color:var(--text-main); margin-bottom:8px;">
+              Browser alerts only fire while this page is open. Export your schedule to your phone Calendar (<strong class="text-mint">.ICS</strong>) for reliable lock-screen alarms &mdash; each event sets a 5-min warning and an on-time alert.
+            </div>
+            <button type="button" class="sys-btn primary full" id="sleepSyncIcsBtn">EXPORT LOCK-SCREEN REMINDERS (.ICS)</button>
           </div>
           <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;" id="scheduleRowsList"></div>
-          <button type="button" class="sys-btn mint full" id="sleepSyncIcsBtn">LOCKED-PHONE REMINDERS (.ICS)</button>
-          <div class="form-grid-2" style="margin-top:8px;">
-            <button type="button" class="sys-btn" id="sleepEnableNotifBtn">ALERTS WHILE OPEN</button>
-            <button type="button" class="sys-btn" id="sleepTestNotifBtn">TEST WHILE OPEN</button>
+          <div class="form-grid-2">
+            <button type="button" class="sys-btn" id="sleepEnableNotifBtn">OPEN-PAGE ALERTS</button>
+            <button type="button" class="sys-btn" id="sleepTestNotifBtn">TEST ALERT</button>
           </div>
-        </div>
-
-        <div class="hud-panel">
-          <button type="button" class="sys-btn full" id="openGarminFromSleepBtn">IMPORT GARMIN SLEEP (FILE OR PULL)</button>
         </div>
 
         <!-- Sleep Tracker & Recovery Stats -->
@@ -2399,6 +2571,29 @@
           <div class="log-list" id="sleepLogsList"></div>
         </div>
 
+        <!-- Garmin Sleep Import & Auto-Sync (Sleep Tab) -->
+        <div class="hud-panel" id="sleepGarminPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[GARMIN SLEEP IMPORT &amp; SYNC]</h2>
+            <span class="badge" id="sleepGarminKeyBadge">FILE ONLY</span>
+          </div>
+          <div class="garmin-status-box" id="sleepGarminStatusBox">
+            Import Garmin sleepData.json or sleep CSV, or save your Garmin Personal API Key for automatic pull when the app opens or resumes.
+          </div>
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <button type="button" class="sys-btn mint" id="sleepGarminFileBtn">IMPORT JSON / CSV</button>
+            <button type="button" class="sys-btn primary" id="sleepGarminPullBtn">PULL FROM GARMIN</button>
+          </div>
+          <div class="garmin-key-row">
+            <input type="password" id="sleepGarminKeyInput" class="sys-input" placeholder="Garmin Personal API Key (local only)" autocomplete="off" />
+            <button type="button" class="sys-btn sm" id="sleepGarminSaveKeyBtn">SAVE</button>
+            <button type="button" class="sys-btn sm crimson" id="sleepGarminClearKeyBtn">CLEAR</button>
+          </div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+            Same-date Garmin sleep replaces cleanly without duplicates. API key stays in this browser only (never exported or synced to cloud).
+          </div>
+        </div>
+
         <!-- Dynamic Sleep & Circadian Advice -->
         <div class="hud-panel">
           <div class="panel-header">
@@ -2411,6 +2606,29 @@
 
       <!-- ==================== TAB 4: STATUS ==================== -->
       <section id="tab-status" class="tab-view" aria-label="Hunter Status and Benchmarks">
+        <!-- Account & Cloud Sync (Supabase) -->
+        <div class="hud-panel" id="statusAccountPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[ACCOUNT &amp; CLOUD SYNC]</h2>
+            <span class="badge" id="statusSyncBadge">SIGNED OUT</span>
+          </div>
+          <div class="sync-status-card" id="statusSyncDetail">
+            Working offline locally (solo_system_tracker_v1). Sign in with email &amp; password to sync across phone and computer.
+          </div>
+          <div class="sync-conflict-box hidden" id="statusSyncConflictBox">
+            <div class="sync-conflict-title">[SYNC CHOICE REQUIRED]</div>
+            <div class="sync-conflict-desc" id="statusSyncConflictDesc">Both this device and the cloud have tracker data, and this device has no sync timestamp yet. Choose which copy to keep.</div>
+            <div class="form-grid-2">
+              <button type="button" class="sys-btn amber" id="statusConflictKeepLocalBtn">KEEP THIS DEVICE</button>
+              <button type="button" class="sys-btn primary" id="statusConflictLoadCloudBtn">LOAD CLOUD COPY</button>
+            </div>
+          </div>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <button type="button" class="sys-btn primary" id="openAccountModalBtn">ACCOUNT / SIGN IN</button>
+            <button type="button" class="sys-btn mint" id="statusSyncNowBtn" disabled>SYNC NOW</button>
+          </div>
+        </div>
+
         <!-- Hunter Rank & Streaks -->
         <div class="hud-panel">
           <div class="panel-header">
@@ -2440,15 +2658,13 @@
             <button type="button" class="sys-btn mint" id="saveBodyweightBtn">UPDATE BW</button>
           </div>
 
-          <div class="bw-split" id="bodyweightSplit">
-            <div id="bodyweightStatusChart" aria-label="Bodyweight chart"></div>
-            <div class="bw-split-list">
-              <div class="bw-history-head">
-                <span class="bw-history-title">[BW LOG]</span>
-                <span class="panel-subtitle" id="bwHistoryCount">0 ENTRIES</span>
-              </div>
-              <div class="log-list" id="bodyweightHistoryList"></div>
-            </div>
+          <div class="bw-history-head">
+            <span class="bw-history-title">[BODYWEIGHT HISTORY &amp; TREND]</span>
+            <span class="panel-subtitle" id="bwHistoryCount">0 ENTRIES</span>
+          </div>
+          <div class="bw-combo-grid">
+            <div class="bw-combo-list" id="bodyweightHistoryList"></div>
+            <div class="bw-inline-chart" id="statusBwChartWrap"></div>
           </div>
 
           <div class="divider-line" style="margin:12px 0 10px;"></div>
@@ -2519,11 +2735,11 @@
             <h2 class="panel-title">[ALERTS &amp; CALENDAR SYNC]</h2>
           </div>
           <div style="display:flex; flex-direction:column; gap:8px;">
-            <button type="button" class="sys-btn mint full" id="downloadIcsBtn">LOCKED-PHONE REMINDERS (.ICS)</button>
-            <button type="button" class="sys-btn full" id="testNotificationBtn">TEST ALERT WHILE APP IS OPEN</button>
+            <button type="button" class="sys-btn primary full" id="downloadIcsBtn">EXPORT LOCK-SCREEN REMINDERS (.ICS)</button>
+            <button type="button" class="sys-btn full" id="testNotificationBtn">OPEN-PAGE BROWSER ALERT TEST</button>
           </div>
           <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">
-            The .ICS file is the reminder path for a locked phone. Each event alarms 5 minutes before and again at the event time. Browser alerts only run while this page is open. They do not fire when the phone is locked and the app is closed.
+            For locked-phone reminders when the app is closed, use <strong class="text-mint">.ICS</strong> &mdash; each armed schedule item includes a 5-min warning and an on-time alert. Browser alerts only fire while this page stays open.
           </div>
         </div>
 
@@ -2533,7 +2749,6 @@
             <h2 class="panel-title">[SYSTEM DATA &amp; BACKUP]</h2>
             <span class="panel-subtitle">LOCALSTORAGE V1</span>
           </div>
-          <div class="account-detail" style="margin-bottom:8px;">Signed-in tracker state syncs to your account. A Garmin personal API key stays in this browser only and is not included in the export or the cloud copy.</div>
           <div class="form-grid-2" style="margin-bottom:8px;">
             <button type="button" class="sys-btn" id="exportJsonBtn">EXPORT JSON</button>
             <button type="button" class="sys-btn" id="exportCsvBtn">EXPORT CSV</button>
@@ -2725,85 +2940,96 @@
     </div>
   </div>
 
-
-  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
-    <div class="modal-box">
+  <!-- ACCOUNT & CLOUD SYNC MODAL -->
+  <div class="modal-backdrop" id="accountSyncModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-height:90vh; overflow-y:auto;">
       <div class="panel-header">
-        <h3 class="panel-title" id="accountModalTitle">[ACCOUNT SYNC]</h3>
-        <button type="button" class="sys-btn sm" id="closeAccountBtn">CLOSE</button>
+        <h3 class="panel-title">[SUPABASE ACCOUNT SYNC]</h3>
+        <span class="badge" id="modalSyncBadge">SIGNED OUT</span>
       </div>
-      <p class="account-detail" id="accountSyncDetail">Signed out. This device keeps the tracker locally.</p>
-      <div id="accountSignedOut">
-        <form id="accountAuthForm" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+
+      <div class="sync-status-card" id="modalSyncInfo" style="margin-bottom:10px;">
+        Signed out. Local data stays in solo_system_tracker_v1.
+      </div>
+
+      <div class="sync-conflict-box hidden" id="modalSyncConflictBox">
+        <div class="sync-conflict-title">[SYNC CHOICE REQUIRED]</div>
+        <div class="sync-conflict-desc" id="modalSyncConflictDesc">Both this device and the cloud have tracker data, and this device has no sync timestamp yet. Nothing was overwritten.</div>
+        <div class="form-grid-2">
+          <button type="button" class="sys-btn amber" id="modalConflictKeepLocalBtn">KEEP THIS DEVICE</button>
+          <button type="button" class="sys-btn primary" id="modalConflictLoadCloudBtn">LOAD CLOUD COPY</button>
+        </div>
+      </div>
+
+      <!-- Signed-out view -->
+      <div id="accountSignedOutView">
+        <div id="savedAccountsSection" class="hidden">
+          <span class="field-label">SAVED ACCOUNTS ON THIS DEVICE (TAP TO FILL EMAIL)</span>
+          <div class="saved-account-list" id="savedAccountsList"></div>
+        </div>
+
+        <form id="supabaseAuthForm" style="display:flex; flex-direction:column; gap:8px;">
           <div>
-            <label class="field-label" for="accountEmailInput">EMAIL</label>
-            <input type="email" id="accountEmailInput" class="sys-input" autocomplete="username" required />
+            <label class="field-label" for="authEmailInput">EMAIL</label>
+            <input type="email" id="authEmailInput" class="sys-input" placeholder="hunter@example.com" autocomplete="email" required />
           </div>
           <div>
-            <label class="field-label" for="accountPasswordInput">PASSWORD</label>
-            <input type="password" id="accountPasswordInput" class="sys-input" autocomplete="current-password" required />
+            <label class="field-label" for="authPasswordInput">PASSWORD (MIN 6 CHARS)</label>
+            <input type="password" id="authPasswordInput" class="sys-input" placeholder="Enter password" autocomplete="current-password" minlength="6" required />
           </div>
-          <p class="account-detail">Saved accounts on this screen remember the email only. Passwords are not stored in that list.</p>
-          <div class="form-grid-2">
-            <button type="submit" class="sys-btn primary" id="accountSignInBtn">SIGN IN</button>
-            <button type="button" class="sys-btn" id="accountSignUpBtn">CREATE ACCOUNT</button>
+          <div class="form-grid-2" style="margin-top:2px;">
+            <button type="submit" class="sys-btn primary" id="authSignInBtn">SIGN IN</button>
+            <button type="button" class="sys-btn mint" id="authSignUpBtn">CREATE ACCOUNT</button>
           </div>
         </form>
-        <div class="divider-line" style="margin:12px 0 8px;"></div>
-        <div class="field-label">ACCOUNTS USED ON THIS DEVICE</div>
-        <div id="savedAccountsList" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
-      <div id="accountSignedIn" class="hidden" style="margin-top:8px;">
-        <div class="mono text-cyan" id="accountEmailLabel" style="font-size:12px; margin-bottom:8px;"></div>
+
+      <!-- Signed-in view -->
+      <div id="accountSignedInView" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="readout-box">
+          <span class="text-muted">ACCOUNT:</span>
+          <span class="text-cyan" id="signedInEmailLabel" style="font-weight:700;">--</span>
+        </div>
         <div class="form-grid-2">
-          <button type="button" class="sys-btn primary" id="accountSyncNowBtn">SYNC NOW</button>
-          <button type="button" class="sys-btn crimson" id="accountSignOutBtn">SIGN OUT</button>
+          <button type="button" class="sys-btn primary" id="modalSyncNowBtn">SYNC NOW</button>
+          <button type="button" class="sys-btn crimson" id="authSignOutBtn">SIGN OUT</button>
         </div>
       </div>
-      <div id="accountChoiceRow" class="hidden" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-        <button type="button" class="sys-btn mint" id="keepDeviceBtn">KEEP THIS DEVICE</button>
-        <button type="button" class="sys-btn amber" id="loadCloudBtn">LOAD CLOUD COPY</button>
+
+      <div class="divider-line" style="margin:12px 0 8px;"></div>
+      <details class="supabase-key-details" id="supabaseKeyConfigSection">
+        <summary>Advanced: optional public key override (built-in key active)</summary>
+        <div style="margin-top:6px;">
+          <label class="field-label" for="supabaseAnonKeyInput">OPTIONAL PUBLIC KEY OVERRIDE</label>
+          <div class="garmin-key-row">
+            <input type="password" id="supabaseAnonKeyInput" class="sys-input" placeholder="Leave blank to use built-in public key" autocomplete="off" />
+            <button type="button" class="sys-btn sm" id="saveSupabaseKeyBtn">SAVE</button>
+          </div>
+          <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">
+            Project: qqxrmxwobsjoahdwopsw.supabase.co &bull; Table: solo_tracker_state &bull; Never use a service role key.
+          </div>
+        </div>
+      </details>
+
+      <div style="margin-top:12px;">
+        <button type="button" class="sys-btn full" id="closeAccountModalBtn">CLOSE</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="garminModal" role="dialog" aria-modal="true" aria-labelledby="garminModalTitle">
-    <div class="modal-box">
-      <div class="panel-header">
-        <h3 class="panel-title" id="garminModalTitle">[GARMIN IMPORT]</h3>
-        <button type="button" class="sys-btn sm" id="closeGarminBtn">CLOSE</button>
-      </div>
-      <p class="account-detail">File import works with no key. Use a Garmin Connect activity-list CSV, sleepData.json, or a sleep CSV with date, bedtime, and wake time. Run and swim rows with duration and distance become splits. Strength rows are skipped. The same Garmin activity or sleep date is not added twice.</p>
-      <input type="file" id="garminFileInput" accept=".csv,.json,text/csv,application/json" class="sys-input" style="margin:8px 0;" />
-      <div class="divider-line" style="margin:8px 0;"></div>
-      <p class="account-detail">Live pull uses a Garmin personal API key. The browser cannot call Garmin directly, so the pull goes through this site. The key is saved only in this browser and is not written into the tracker export or the cloud copy. Garmin email and password are not used.</p>
-      <label class="field-label" for="garminKeyInput">PERSONAL API KEY</label>
-      <input type="password" id="garminKeyInput" class="sys-input" autocomplete="off" spellcheck="false" />
-      <div class="form-grid-2" style="margin-top:8px;">
-        <div>
-          <label class="field-label" for="garminStartInput">START</label>
-          <input type="date" id="garminStartInput" class="sys-input" />
-        </div>
-        <div>
-          <label class="field-label" for="garminEndInput">END</label>
-          <input type="date" id="garminEndInput" class="sys-input" />
-        </div>
-      </div>
-      <div class="form-grid-2" style="margin-top:8px;">
-        <button type="button" class="sys-btn" id="garminSaveKeyBtn">SAVE KEY HERE</button>
-        <button type="button" class="sys-btn crimson" id="garminClearKeyBtn">CLEAR KEY</button>
-      </div>
-      <button type="button" class="sys-btn primary full" id="garminPullBtn" style="margin-top:8px;">PULL SLEEP &amp; RUN/SWIM</button>
-    </div>
-  </div>
-
-  <script src="./sync-decision.js"></script>
-  <script src="./garmin-map.js"></script>
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'solo_system_tracker_v1';
+      const SUPABASE_URL = 'https://qqxrmxwobsjoahdwopsw.supabase.co';
+      // Built-in public publishable key only (never a service role key).
+      const SUPABASE_ANON_KEY = 'sb_publishable_L93EgJXBu8K2Y2YQYG_MKw_fAAcj-6k';
+      const SUPABASE_ANON_KEY_STORAGE = 'solo_system_supabase_anon_key';
+      const SUPABASE_SESSION_KEY = 'solo_system_supabase_session_v1';
+      const SAVED_ACCOUNTS_KEY = 'solo_system_saved_accounts_v1';
+      const GARMIN_API_KEY_STORAGE = 'solo_system_garmin_api_key_v1';
+      const GARMIN_META_STORAGE = 'solo_system_garmin_meta_v1';
 
       // ---------- LOCAL DATE UTILITIES ----------
       function getLocalDateStr(dateObj) {
@@ -3704,7 +3930,7 @@ function ensureCurrentWeeklyPlan(forceResync) {
           state.weeklyPlan.progressionNote = evalRes.note;
           state.weeklyPlan.progressed = evalRes.progressed;
           state.weeklyPlan.days = buildWeekDays(curMonday, evalRes.targets, null);
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           return;
         }
 
@@ -4525,6 +4751,7 @@ function renderLogTab() {
 
         return {
           version: 1,
+          updatedAt: null,
           settings: {
             bodyweightKg: 70,
             proteinFloorG: 100,
@@ -4721,8 +4948,6 @@ function renderLogTab() {
       let selectedDate = getLocalDateStr();
 
       function normalizeStateDefaults() {
-        delete state.garminApiKey;
-        delete state.garminPersonalApiKey;
         if (!state.settings) state.settings = { bodyweightKg: 70, proteinFloorG: 100, proteinPeakG: 135 };
         if (!isFinite(Number(state.settings.bodyweightKg))) state.settings.bodyweightKg = 70;
         const floor = isFinite(Number(state.settings.proteinFloorG)) && Number(state.settings.proteinFloorG) >= 20
@@ -4747,6 +4972,13 @@ function renderLogTab() {
         if (!Array.isArray(state.sleepLogs)) {
           state.sleepLogs = buildSampleData().sleepLogs;
         }
+        if (state.updatedAt !== null && state.updatedAt !== undefined) {
+          if (typeof state.updatedAt !== 'string' || !isFinite(Date.parse(state.updatedAt)) || Date.parse(state.updatedAt) <= 0) {
+            state.updatedAt = null;
+          }
+        } else {
+          state.updatedAt = null;
+        }
         ensureCurrentWeeklyPlan(false);
       }
 
@@ -4758,7 +4990,7 @@ function renderLogTab() {
             if (parsed && parsed.nutrition && Array.isArray(parsed.workouts) && Array.isArray(parsed.benchmarks)) {
               state = parsed;
               normalizeStateDefaults();
-              saveState({ preserveUpdatedAt: true, skipCloud: true });
+              saveState({ preserveUpdatedAt: true, skipCloudPush: true });
               return;
             }
           }
@@ -4766,20 +4998,29 @@ function renderLogTab() {
           // Storage unavailable or corrupted -> fall back to sample data
         }
         state = buildSampleData();
-        saveState({ preserveUpdatedAt: true, skipCloud: true });
+        saveState({ preserveUpdatedAt: true, skipCloudPush: true });
+      }
+
+      function getCleanStatePayload(srcState) {
+        const copy = JSON.parse(JSON.stringify(srcState || state));
+        delete copy.garminApiKey;
+        delete copy.supabaseAnonKey;
+        return copy;
       }
 
       function saveState(opts) {
         const options = opts || {};
-        if (!options.preserveUpdatedAt) {
+        if (!options.preserveUpdatedAt && state) {
           state.updatedAt = new Date().toISOString();
         }
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(getCleanStatePayload(state)));
         } catch (e) {
           // Ignore quota/sandbox errors gracefully
         }
-        if (!options.skipCloud && !options.preserveUpdatedAt) scheduleCloudPush();
+        if (!options.skipCloudPush && typeof scheduleCloudPush === 'function') {
+          scheduleCloudPush();
+        }
       }
 
       function captureUndo() {
@@ -5545,35 +5786,6 @@ function renderLogTab() {
         }).join('');
       }
 
-
-      function renderBodyweightStatusChart(bwLogs) {
-        const el = document.getElementById('bodyweightStatusChart');
-        if (!el) return;
-        const points = (bwLogs || []).slice().sort(function (a, b) {
-          return a.date.localeCompare(b.date);
-        }).map(function (e) {
-          return { date: e.date, value: Number(e.kg) };
-        }).filter(function (p) { return isFinite(p.value); });
-        const last = points.length ? points[points.length - 1].value : null;
-        el.innerHTML = '<div class="chart-card">' +
-          '<div class="chart-head">' +
-            '<div>' +
-              '<div class="chart-title">BODYWEIGHT</div>' +
-              '<div class="chart-dir">KG</div>' +
-            '</div>' +
-            '<div class="chart-stat">' + (last != null ? ('LAST: ' + last.toFixed(1) + ' kg') + '' : 'NO DATA') + '</div>' +
-          '</div>' +
-          buildSvgLineChart(points, {
-            title: 'Bodyweight',
-            weeks: points.length || 1,
-            color: '#B784FF',
-            floorZero: false,
-            formatVal: function (v) { return Number(v).toFixed(1) + 'kg'; },
-            emptyText: 'No dated bodyweight entries yet.'
-          }) +
-        '</div>';
-      }
-
       function renderStatusTab() {
         const pt = getProteinTargets();
         const streak = computeProteinStreak();
@@ -5595,28 +5807,54 @@ function renderLogTab() {
           bwInput.value = state.settings.bodyweightKg || 70;
         }
 
-        // Bodyweight dated history list
+        // Bodyweight dated history list + inline chart beside it
         const bwLogs = (state.bodyweightLog || []).slice().sort(function (a, b) {
           return b.date.localeCompare(a.date);
         });
         document.getElementById('bwHistoryCount').textContent = bwLogs.length + (bwLogs.length === 1 ? ' ENTRY' : ' ENTRIES');
         const bwListEl = document.getElementById('bodyweightHistoryList');
         if (!bwLogs.length) {
-          bwListEl.innerHTML = '<div class="empty-state">No dated bodyweight entries yet. Tap UPDATE BW to record today.</div>';
+          bwListEl.innerHTML = '<div class="empty-state">No entries yet. Tap UPDATE BW.</div>';
         } else {
-          bwListEl.innerHTML = bwLogs.slice(0, 8).map(function (entry) {
+          bwListEl.innerHTML = bwLogs.slice(0, 6).map(function (entry) {
             return '<div class="log-item">' +
               '<div class="log-item-main">' +
                 '<div class="log-item-title">' +
-                  '<span class="mono">' + escapeHtml(entry.date) + '</span>' +
-                  '<span class="badge mint">' + Number(entry.kg).toFixed(1) + ' KG</span>' +
+                  '<span class="mono">' + escapeHtml(formatShortDate(entry.date)) + '</span>' +
+                  '<span class="badge mint">' + Number(entry.kg).toFixed(1) + 'kg</span>' +
                 '</div>' +
               '</div>' +
               '<button type="button" class="icon-btn del" data-del-bw="' + entry.id + '" aria-label="Delete bodyweight entry">×</button>' +
             '</div>';
           }).join('');
         }
-        renderBodyweightStatusChart(bwLogs);
+
+        const bwChartWrap = document.getElementById('statusBwChartWrap');
+        if (bwChartWrap) {
+          const bwChrono = bwLogs
+            .filter(function (e) { return e.date && isFinite(Number(e.kg)) && Number(e.kg) > 0; })
+            .slice()
+            .sort(function (a, b) { return a.date.localeCompare(b.date); })
+            .slice(-16)
+            .map(function (e) { return { date: e.date, value: Number(e.kg) }; });
+          bwChartWrap.innerHTML = '<div class="chart-card">' +
+            '<div class="chart-head">' +
+              '<div>' +
+                '<div class="chart-title">BW TREND</div>' +
+                '<div class="chart-dir">KG OVER TIME</div>' +
+              '</div>' +
+              '<div class="chart-stat">' + (bwChrono.length ? (Number(bwChrono[bwChrono.length - 1].value).toFixed(1) + ' kg') : '--') + '</div>' +
+            '</div>' +
+            buildSvgLineChart(bwChrono, {
+              title: 'Bodyweight Trend (kg)',
+              weeks: Number(state.ui.chartWeeks) || 8,
+              color: '#B784FF',
+              floorZero: false,
+              formatVal: function (v) { return Number(v).toFixed(1); },
+              emptyText: 'Log BW to see trend.'
+            }) +
+          '</div>';
+        }
 
         // Protein target inputs
         const floorInput = document.getElementById('proteinFloorInput');
@@ -5706,7 +5944,7 @@ function renderLogTab() {
 
       function getNotificationStatusText() {
         if (!('Notification' in window)) return 'USE .ICS';
-        if (Notification.permission === 'granted') return 'WHILE OPEN';
+        if (Notification.permission === 'granted') return 'LIVE: ON';
         if (Notification.permission === 'denied') return 'BLOCKED';
         return 'TAP ENABLE';
       }
@@ -5723,7 +5961,7 @@ function renderLogTab() {
 
       function requestAndTestNotification() {
         if (!('Notification' in window)) {
-          showToast('Browser alerts are unavailable here. Download the .ICS file for locked-phone reminders.', false);
+          showToast('Browser notifications unavailable here — use [SYNC SCHEDULE TO .ICS] for phone alerts.', false);
           renderSleepTab();
           return;
         }
@@ -5736,11 +5974,11 @@ function renderLogTab() {
           if (perm === 'granted') {
             dispatchSystemNotification('[SYSTEM ALERT]', 'Live notifications enabled. Stay locked in, Hunter.');
           } else {
-            showToast('Browser alerts are blocked. Download the .ICS file for locked-phone reminders.', false);
+            showToast('Browser blocked alerts — download the .ICS file to get guaranteed mobile calendar notifications.', false);
           }
           renderSleepTab();
         }).catch(function () {
-          showToast('Notification prompt is unavailable. Download the .ICS file for locked-phone reminders.', false);
+          showToast('Notification prompt unavailable in preview — download .ICS for reliable phone alerts.', false);
           renderSleepTab();
         });
       }
@@ -5960,7 +6198,7 @@ function renderLogTab() {
 
       function switchTab(tabName) {
         state.ui.activeTab = tabName;
-        saveState();
+        saveState({ preserveUpdatedAt: true, skipCloudPush: true });
         document.querySelectorAll('.tab-view').forEach(function (sec) {
           sec.classList.toggle('active', sec.id === 'tab-' + tabName);
         });
@@ -6069,406 +6307,6 @@ function renderLogTab() {
         updateTimerUI();
       }
 
-      const SUPABASE_URL = 'https://qqxrmxwobsjoahdwopsw.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_L93EgJXBu8K2Y2YQYG_MKw_fAAcj-6k';
-      const SAVED_ACCOUNTS_KEY = 'solo_system_saved_accounts_v1';
-      const GARMIN_KEY_STORAGE = 'solo_garmin_personal_api_key_v1';
-      const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.98.0/dist/umd/supabase.js';
-
-      let supabaseClient = null;
-      let supabaseLoadPromise = null;
-      let syncUser = null;
-      let activeSyncUserId = null;
-      let adoptLock = null;
-      let syncStatus = 'signed-out';
-      let syncDetail = 'Signed out. This device keeps the tracker locally.';
-      let syncChoice = null;
-      let syncTimer = null;
-      let pushGen = 0;
-
-      function setSyncStatus(status, detail) {
-        syncStatus = status;
-        if (detail) syncDetail = detail;
-        const btn = document.getElementById('syncStatusBtn');
-        if (btn) {
-          const label = status === 'signed-out' ? 'SIGNED OUT' : status === 'syncing' ? 'SYNCING' : status === 'synced' ? 'SYNCED' : 'SYNC ERROR';
-          btn.textContent = label;
-          btn.classList.toggle('ok', status === 'synced');
-          btn.classList.toggle('busy', status === 'syncing');
-          btn.classList.toggle('bad', status === 'error');
-          btn.title = syncDetail;
-        }
-        const detailEl = document.getElementById('accountSyncDetail');
-        if (detailEl) detailEl.textContent = syncDetail;
-        const choiceEl = document.getElementById('accountChoiceRow');
-        if (choiceEl) choiceEl.classList.toggle('hidden', !syncChoice);
-        const outEl = document.getElementById('accountSignedOut');
-        const inEl = document.getElementById('accountSignedIn');
-        if (outEl && inEl) {
-          outEl.classList.toggle('hidden', !!syncUser);
-          inEl.classList.toggle('hidden', !syncUser);
-        }
-        const emailEl = document.getElementById('accountEmailLabel');
-        if (emailEl) emailEl.textContent = syncUser && syncUser.email ? syncUser.email : '';
-      }
-
-      function readSavedAccounts() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || '[]');
-          if (!Array.isArray(raw)) return [];
-          return raw.filter(function (a) {
-            return a && typeof a.email === 'string' && a.email.indexOf('@') !== -1;
-          }).map(function (a) {
-            return { email: String(a.email).trim().toLowerCase(), lastUsed: a.lastUsed || '' };
-          }).slice(0, 8);
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function rememberAccount(email) {
-        const norm = String(email || '').trim().toLowerCase();
-        if (!norm || norm.indexOf('@') === -1) return;
-        const list = readSavedAccounts().filter(function (a) { return a.email !== norm; });
-        list.unshift({ email: norm, lastUsed: new Date().toISOString() });
-        try {
-          localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 8)));
-        } catch (e) {}
-        renderSavedAccounts();
-      }
-
-      function renderSavedAccounts() {
-        const listEl = document.getElementById('savedAccountsList');
-        if (!listEl) return;
-        const accounts = readSavedAccounts();
-        if (!accounts.length) {
-          listEl.innerHTML = '<div class="empty-state">No saved accounts on this device yet.</div>';
-          return;
-        }
-        listEl.innerHTML = accounts.map(function (a) {
-          return '<div class="saved-account-row">' +
-            '<button type="button" class="sys-btn sm" data-saved-email="' + escapeHtml(a.email) + '">' + escapeHtml(a.email) + '</button>' +
-            '<button type="button" class="icon-btn del" data-forget-email="' + escapeHtml(a.email) + '" aria-label="Remove saved account">×</button>' +
-          '</div>';
-        }).join('');
-      }
-
-      function loadSupabaseSdk() {
-        if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
-        if (supabaseLoadPromise) return supabaseLoadPromise;
-        supabaseLoadPromise = new Promise(function (resolve, reject) {
-          const script = document.createElement('script');
-          script.src = SUPABASE_SDK_URL;
-          script.async = true;
-          script.onload = function () {
-            if (window.supabase && window.supabase.createClient) resolve(window.supabase);
-            else reject(new Error('Supabase loaded without createClient. Local tracker still works.'));
-          };
-          script.onerror = function () {
-            supabaseLoadPromise = null;
-            reject(new Error('Could not load Supabase. Local tracker still works offline.'));
-          };
-          document.head.appendChild(script);
-        });
-        return supabaseLoadPromise;
-      }
-
-      function ensureSupabase() {
-        return loadSupabaseSdk().then(function () {
-          if (!supabaseClient) {
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-              auth: {
-                persistSession: true,
-                autoRefreshToken: true,
-                detectSessionInUrl: false
-              }
-            });
-            supabaseClient.auth.onAuthStateChange(function (event, session) {
-              if (event === 'SIGNED_OUT') {
-                syncUser = null;
-                activeSyncUserId = null;
-                syncChoice = null;
-                setSyncStatus('signed-out', 'Signed out. This device keeps the tracker locally.');
-                return;
-              }
-              if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session) {
-                adoptSession(session);
-              }
-            });
-          }
-          return supabaseClient;
-        });
-      }
-
-      function trackerPayload() {
-        const copy = JSON.parse(JSON.stringify(state));
-        delete copy.garminApiKey;
-        delete copy.garminPersonalApiKey;
-        return copy;
-      }
-
-      function applyCloudState(cloudState, updatedAt) {
-        const next = JSON.parse(JSON.stringify(cloudState));
-        delete next.garminApiKey;
-        delete next.garminPersonalApiKey;
-        if (updatedAt) next.updatedAt = updatedAt;
-        state = next;
-        normalizeStateDefaults();
-        saveState({ preserveUpdatedAt: true, skipCloud: true });
-        renderAll();
-      }
-
-      function pushLocalState() {
-        if (!syncUser || !supabaseClient) return Promise.resolve(false);
-        if (!state.updatedAt) {
-          state.updatedAt = new Date().toISOString();
-          saveState({ preserveUpdatedAt: true, skipCloud: true });
-        }
-        const payload = trackerPayload();
-        setSyncStatus('syncing', 'Uploading tracker…');
-        return supabaseClient.from('solo_tracker_state').upsert({
-          user_id: syncUser.id,
-          state: payload,
-          updated_at: payload.updatedAt
-        }, { onConflict: 'user_id' }).then(function (res) {
-          if (res.error) throw res.error;
-          return true;
-        });
-      }
-
-      function reconcile() {
-        if (!syncUser || !supabaseClient || !window.SyncDecision) {
-          setSyncStatus('error', 'Account sync is unavailable. Local tracker still works.');
-          return Promise.resolve();
-        }
-        syncChoice = null;
-        setSyncStatus('syncing', 'Comparing this device with the cloud…');
-        return supabaseClient.from('solo_tracker_state').select('state, updated_at').eq('user_id', syncUser.id).maybeSingle().then(function (res) {
-          if (res.error) throw res.error;
-          const decision = window.SyncDecision.decideSync(state, res.data);
-          if (decision.action === 'choose') {
-            syncChoice = { cloudState: res.data.state, cloudUpdatedAt: res.data.updated_at };
-            setSyncStatus('error', decision.message);
-            document.getElementById('accountModal').classList.add('open');
-            return;
-          }
-          if (decision.action === 'download') {
-            captureUndo();
-            applyCloudState(res.data.state, res.data.updated_at);
-            setSyncStatus('synced', decision.message);
-            showToast(decision.message, true);
-            return;
-          }
-          if (decision.action === 'upload') {
-            return pushLocalState().then(function () {
-              setSyncStatus('synced', decision.message);
-              showToast(decision.message, false);
-            });
-          }
-          setSyncStatus('synced', decision.message);
-        }).catch(function (err) {
-          setSyncStatus('error', (err && err.message) || 'Sync failed. Local tracker was not changed.');
-        });
-      }
-
-      function adoptSession(session) {
-        const user = session && session.user;
-        if (!user) return Promise.resolve();
-        if (syncChoice && activeSyncUserId === user.id) {
-          syncUser = user;
-          setSyncStatus(syncStatus, syncDetail);
-          return Promise.resolve();
-        }
-        if (adoptLock && activeSyncUserId === user.id) return adoptLock;
-        if (activeSyncUserId === user.id && (syncStatus === 'synced' || syncStatus === 'syncing')) {
-          syncUser = user;
-          setSyncStatus(syncStatus, syncDetail);
-          return Promise.resolve();
-        }
-        syncUser = user;
-        activeSyncUserId = user.id;
-        rememberAccount(user.email || '');
-        adoptLock = reconcile().finally(function () { adoptLock = null; });
-        return adoptLock;
-      }
-
-      function scheduleCloudPush() {
-        if (!syncUser || syncChoice) return;
-        if (syncTimer) clearTimeout(syncTimer);
-        const gen = ++pushGen;
-        syncTimer = setTimeout(function () {
-          pushLocalState().then(function () {
-            if (gen !== pushGen) return;
-            setSyncStatus('synced', 'Synced. This device was uploaded.');
-          }).catch(function (err) {
-            if (gen !== pushGen) return;
-            setSyncStatus('error', (err && err.message) || 'Upload failed. Local copy is still saved on this device.');
-          });
-        }, 800);
-      }
-
-      function initAccountSync() {
-        setSyncStatus('signed-out', 'Signed out. This device keeps the tracker locally.');
-        renderSavedAccounts();
-        let hasSession = false;
-        try {
-          hasSession = !!localStorage.getItem('sb-qqxrmxwobsjoahdwopsw-auth-token');
-        } catch (e) {}
-        if (!hasSession) return;
-        setSyncStatus('syncing', 'Restoring account…');
-        ensureSupabase().then(function (client) {
-          return client.auth.getSession();
-        }).then(function (res) {
-          const session = res && res.data && res.data.session;
-          if (session) return adoptSession(session);
-          setSyncStatus('signed-out', 'Signed out. This device keeps the tracker locally.');
-        }).catch(function (err) {
-          setSyncStatus('error', (err && err.message) || 'Could not load account sync. Local tracker still works.');
-        });
-      }
-
-      function activityMeters(distance, unit) {
-        const n = Number(distance);
-        if (!isFinite(n)) return NaN;
-        return unit === 'km' ? n * 1000 : n;
-      }
-
-      function sameGarminActivity(existing, incoming) {
-        if (existing.garminActivityId && incoming.garminActivityId && String(existing.garminActivityId) === String(incoming.garminActivityId)) return true;
-        const notes = String(existing.notes || '');
-        if (incoming.garminActivityId && notes.indexOf('Garmin activity ' + incoming.garminActivityId) !== -1) return true;
-        if (existing.date !== incoming.date || existing.pattern !== incoming.pattern || existing.mode !== 'cardio') return false;
-        const dt = Math.abs(Number(existing.timeSec) - Number(incoming.timeSec));
-        const em = activityMeters(existing.distance, existing.unit);
-        const im = activityMeters(incoming.distance, incoming.unit);
-        if (!isFinite(dt) || !isFinite(em) || !isFinite(im) || im <= 0) return false;
-        return dt <= 2 && Math.abs(em - im) / im <= 0.02;
-      }
-
-      function applyGarminImport(parsed) {
-        const sleepRecs = parsed.sleep || [];
-        const activities = parsed.activities || [];
-        let sleepChanged = 0;
-        let added = 0;
-        let skipped = 0;
-        const nextSleep = (state.sleepLogs || []).slice();
-        sleepRecs.forEach(function (rec) {
-          const idx = nextSleep.findIndex(function (l) { return l.date === rec.date; });
-          const row = {
-            id: idx !== -1 ? nextSleep[idx].id : uid('s'),
-            date: rec.date,
-            bedtime: rec.bedtime,
-            wakeTime: rec.wakeTime,
-            durationMin: rec.durationMin,
-            quality: rec.quality,
-            notes: rec.notes || 'Garmin'
-          };
-          if (row.notes.indexOf('Garmin') === -1) row.notes = 'Garmin · ' + row.notes;
-          if (idx !== -1) {
-            const prev = nextSleep[idx];
-            const sameNight = prev.bedtime === row.bedtime && prev.wakeTime === row.wakeTime &&
-              Number(prev.durationMin) === Number(row.durationMin) && Number(prev.quality) === Number(row.quality) &&
-              String(prev.notes || '').indexOf('Garmin') !== -1;
-            if (sameNight) return;
-            nextSleep[idx] = row;
-          } else {
-            nextSleep.unshift(row);
-          }
-          sleepChanged++;
-        });
-        const nextWorkouts = state.workouts.slice();
-        activities.forEach(function (act) {
-          if (nextWorkouts.some(function (w) { return sameGarminActivity(w, act); })) {
-            skipped++;
-            return;
-          }
-          nextWorkouts.push({
-            id: uid('w'),
-            date: act.date,
-            ts: getTimestampForDate(act.date),
-            mode: 'cardio',
-            exercise: act.exercise,
-            pattern: act.pattern,
-            distance: act.distance,
-            unit: act.unit,
-            timeSec: act.timeSec,
-            notes: act.notes && act.notes.indexOf('Garmin') !== -1 ? act.notes : ('Garmin · ' + (act.notes || '')),
-            garminActivityId: act.garminActivityId,
-            isPr: false
-          });
-          added++;
-        });
-        if (!sleepChanged && !added) {
-          showToast(skipped ? 'Garmin import already applied. Nothing new.' : 'No Garmin sleep or run/swim rows to add.', false);
-          return;
-        }
-        captureUndo();
-        state.sleepLogs = nextSleep;
-        state.workouts = nextWorkouts;
-        saveState();
-        renderAll();
-        const bits = [];
-        if (sleepChanged) bits.push(sleepChanged + ' sleep night' + (sleepChanged === 1 ? '' : 's'));
-        if (added) bits.push(added + ' run/swim split' + (added === 1 ? '' : 's'));
-        if (skipped) bits.push(skipped + ' duplicate' + (skipped === 1 ? '' : 's') + ' skipped');
-        showToast('Garmin import: ' + bits.join(', ') + '.', true);
-      }
-
-      function readGarminKey() {
-        try { return localStorage.getItem(GARMIN_KEY_STORAGE) || ''; } catch (e) { return ''; }
-      }
-
-      function openGarminModal() {
-        const keyEl = document.getElementById('garminKeyInput');
-        if (keyEl && document.activeElement !== keyEl) keyEl.value = readGarminKey();
-        const end = getLocalDateStr();
-        const start = shiftDateStr(end, -6);
-        const startEl = document.getElementById('garminStartInput');
-        const endEl = document.getElementById('garminEndInput');
-        if (startEl && !startEl.value) startEl.value = start;
-        if (endEl && !endEl.value) endEl.value = end;
-        document.getElementById('garminModal').classList.add('open');
-      }
-
-      function pullGarmin() {
-        const key = document.getElementById('garminKeyInput').value.trim();
-        if (!key) {
-          showToast('Paste a Garmin personal API key, or use file import.', false);
-          return;
-        }
-        const startDate = document.getElementById('garminStartInput').value;
-        const endDate = document.getElementById('garminEndInput').value;
-        if (!startDate || !endDate || endDate < startDate) {
-          showToast('Choose a start and end date. End must be on or after start.', false);
-          return;
-        }
-        try { localStorage.setItem(GARMIN_KEY_STORAGE, key); } catch (e) {}
-        const btn = document.getElementById('garminPullBtn');
-        btn.disabled = true;
-        showToast('Pulling Garmin sleep and activities…', false);
-        fetch('./api/garmin', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ apiKey: key, startDate: startDate, endDate: endDate })
-        }).then(function (res) {
-          return res.json().then(function (body) {
-            return { ok: res.ok, body: body };
-          });
-        }).then(function (result) {
-          if (!result.ok) throw new Error((result.body && result.body.error) || 'Garmin pull failed.');
-          applyGarminImport({
-            sleep: result.body.sleep || [],
-            activities: result.body.activities || []
-          });
-          if (result.body.warning) showToast(result.body.warning, false);
-        }).catch(function (err) {
-          const msg = (err && err.message) || 'Garmin pull failed.';
-          showToast(msg + ' File import still works.', false);
-        }).then(function () {
-          btn.disabled = false;
-        });
-      }
-
       // ---------- EXPORT / ICS / NOTIFICATIONS ----------
       function triggerFileDownload(filename, content, mimeType) {
         const blob = new Blob([content], { type: mimeType });
@@ -6519,7 +6357,7 @@ function renderLogTab() {
             'BEGIN:VALARM',
             'TRIGGER:-PT5M',
             'ACTION:DISPLAY',
-            'DESCRIPTION:' + icsEscape(s.label),
+            'DESCRIPTION:' + icsEscape(s.label + ' (in 5 min)'),
             'END:VALARM',
             'BEGIN:VALARM',
             'TRIGGER:PT0S',
@@ -6820,7 +6658,7 @@ function renderLogTab() {
           const loadBtn = e.target.closest('[data-plan-env]');
           if (loadBtn) {
             state.ui.env = loadBtn.dataset.planEnv;
-            saveState();
+            saveState({ preserveUpdatedAt: true, skipCloudPush: true });
             renderTrainTab();
             showToast('Loaded ' + state.ui.env + ' in Train Now.', false);
           }
@@ -6865,7 +6703,7 @@ function renderLogTab() {
           const btn = e.target.closest('[data-weeks]');
           if (!btn) return;
           state.ui.chartWeeks = Number(btn.dataset.weeks) || 8;
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderProgressCharts();
         });
 
@@ -6874,26 +6712,26 @@ function renderLogTab() {
           const btn = e.target.closest('.filter-chip');
           if (!btn) return;
           state.ui.env = btn.dataset.env;
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderTrainTab();
         });
         document.getElementById('timeFilterRow').addEventListener('click', function (e) {
           const btn = e.target.closest('.filter-chip');
           if (!btn) return;
           state.ui.time = Number(btn.dataset.time);
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderTrainTab();
         });
         document.getElementById('energyFilterRow').addEventListener('click', function (e) {
           const btn = e.target.closest('.filter-chip');
           if (!btn) return;
           state.ui.energy = btn.dataset.energy;
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderTrainTab();
         });
         document.getElementById('overrideFatigueChk').addEventListener('change', function (e) {
           state.ui.overrideFatigue = e.target.checked;
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderTrainTab();
         });
         document.getElementById('recommendedExercisesList').addEventListener('click', function (e) {
@@ -7137,7 +6975,7 @@ function renderLogTab() {
         // Tab 4: Exercise History Picker
         document.getElementById('exerciseHistorySelect').addEventListener('change', function (e) {
           state.ui.selectedHistoryExercise = e.target.value;
-          saveState();
+          saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderExerciseHistory();
         });
 
@@ -7302,7 +7140,7 @@ function renderLogTab() {
 
         // Backup: Export JSON / CSV / Import JSON / Reset Sample
         document.getElementById('exportJsonBtn').addEventListener('click', function () {
-          triggerFileDownload('system_hud_backup_' + getLocalDateStr() + '.json', JSON.stringify(trackerPayload(), null, 2), 'application/json');
+          triggerFileDownload('system_hud_backup_' + getLocalDateStr() + '.json', JSON.stringify(getCleanStatePayload(state), null, 2), 'application/json');
           showToast('JSON backup exported.', false);
         });
 
@@ -7351,161 +7189,1232 @@ function renderLogTab() {
           renderAll();
           showToast('Sample baseline data restored.', true);
         });
-     
-        document.getElementById('syncStatusBtn').addEventListener('click', function () {
-          renderSavedAccounts();
-          setSyncStatus(syncStatus, syncDetail);
-          document.getElementById('accountModal').classList.add('open');
-        });
-        document.getElementById('closeAccountBtn').addEventListener('click', function () {
-          document.getElementById('accountModal').classList.remove('open');
-        });
-        document.getElementById('savedAccountsList').addEventListener('click', function (e) {
-          const useBtn = e.target.closest('[data-saved-email]');
-          if (useBtn) {
-            document.getElementById('accountEmailInput').value = useBtn.dataset.savedEmail;
-            document.getElementById('accountPasswordInput').focus();
-            return;
-          }
-          const forgetBtn = e.target.closest('[data-forget-email]');
-          if (!forgetBtn) return;
-          const email = forgetBtn.dataset.forgetEmail;
-          const list = readSavedAccounts().filter(function (a) { return a.email !== email; });
-          try { localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list)); } catch (err) {}
-          renderSavedAccounts();
-        });
-        document.getElementById('accountAuthForm').addEventListener('submit', function (e) {
-          e.preventDefault();
-          const email = document.getElementById('accountEmailInput').value.trim();
-          const password = document.getElementById('accountPasswordInput').value;
-          document.getElementById('accountPasswordInput').value = '';
-          setSyncStatus('syncing', 'Signing in…');
-          ensureSupabase().then(function (client) {
-            return client.auth.signInWithPassword({ email: email, password: password });
-          }).then(function (res) {
-            if (res.error) throw res.error;
-            rememberAccount(email);
-            return adoptSession(res.data.session);
-          }).catch(function (err) {
-            setSyncStatus(syncUser ? 'error' : 'error', (err && err.message) || 'Sign-in failed. Local tracker was not changed.');
-          });
-        });
-        document.getElementById('accountSignUpBtn').addEventListener('click', function () {
-          const email = document.getElementById('accountEmailInput').value.trim();
-          const password = document.getElementById('accountPasswordInput').value;
-          if (!email || !password) {
-            showToast('Enter an email and password to create an account.', false);
-            return;
-          }
-          document.getElementById('accountPasswordInput').value = '';
-          setSyncStatus('syncing', 'Creating account…');
-          ensureSupabase().then(function (client) {
-            return client.auth.signUp({ email: email, password: password });
-          }).then(function (res) {
-            if (res.error) throw res.error;
-            rememberAccount(email);
-            if (res.data && res.data.session) return adoptSession(res.data.session);
-            setSyncStatus('signed-out', 'Account created. Confirm the email, then sign in. Local tracker was not changed.');
-            showToast('Confirm the email, then sign in. Nothing on this device was replaced.', false);
-          }).catch(function (err) {
-            setSyncStatus('error', (err && err.message) || 'Could not create the account. Local tracker was not changed.');
-          });
-        });
-        document.getElementById('accountSignOutBtn').addEventListener('click', function () {
-          if (!supabaseClient) {
-            syncUser = null;
-            setSyncStatus('signed-out', 'Signed out. This device keeps the tracker locally.');
-            return;
-          }
-          supabaseClient.auth.signOut().then(function () {
-            syncUser = null;
-            activeSyncUserId = null;
-            syncChoice = null;
-            setSyncStatus('signed-out', 'Signed out. This device keeps the tracker locally.');
-          }).catch(function (err) {
-            setSyncStatus('error', (err && err.message) || 'Sign-out failed.');
-          });
-        });
-        document.getElementById('accountSyncNowBtn').addEventListener('click', function () {
-          reconcile();
-        });
-        document.getElementById('keepDeviceBtn').addEventListener('click', function () {
-          if (!syncChoice) return;
-          syncChoice = null;
-          state.updatedAt = new Date().toISOString();
-          saveState({ preserveUpdatedAt: true, skipCloud: true });
-          pushLocalState().then(function () {
-            setSyncStatus('synced', 'Kept this device and uploaded it. The cloud copy was replaced.');
-            showToast('Kept this device and uploaded it.', false);
-          }).catch(function (err) {
-            setSyncStatus('error', (err && err.message) || 'Upload failed. Local copy is unchanged.');
-          });
-        });
-        document.getElementById('loadCloudBtn').addEventListener('click', function () {
-          if (!syncChoice) return;
-          const choice = syncChoice;
-          syncChoice = null;
-          captureUndo();
-          applyCloudState(choice.cloudState, choice.cloudUpdatedAt);
-          setSyncStatus('synced', 'Loaded the cloud copy. This device was replaced.');
-          showToast('Loaded the cloud copy.', true);
-        });
-        document.getElementById('openGarminFromLogBtn').addEventListener('click', openGarminModal);
-        document.getElementById('openGarminFromSleepBtn').addEventListener('click', openGarminModal);
-        document.getElementById('closeGarminBtn').addEventListener('click', function () {
-          document.getElementById('garminModal').classList.remove('open');
-        });
-        document.getElementById('garminFileInput').addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          e.target.value = '';
-          if (!file) return;
-          if (!window.GarminMap || !window.GarminMap.parseGarminFile) {
-            showToast('Garmin import failed to load. The rest of the tracker still works.', false);
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = function () {
-            const parsed = window.GarminMap.parseGarminFile(String(reader.result || ''));
-            if (parsed.error && !(parsed.sleep && parsed.sleep.length) && !(parsed.activities && parsed.activities.length)) {
-              showToast(parsed.error, false);
-              return;
-            }
-            applyGarminImport(parsed);
-          };
-          reader.onerror = function () {
-            showToast('Could not read that file.', false);
-          };
-          reader.readAsText(file);
-        });
-        document.getElementById('garminSaveKeyBtn').addEventListener('click', function () {
-          const key = document.getElementById('garminKeyInput').value.trim();
-          if (!key) {
-            showToast('Paste a personal API key first. File import does not need one.', false);
-            return;
-          }
-          try {
-            localStorage.setItem(GARMIN_KEY_STORAGE, key);
-            showToast('Garmin key saved in this browser only.', false);
-          } catch (err) {
-            showToast('Could not store the Garmin key in this browser.', false);
-          }
-        });
-        document.getElementById('garminClearKeyBtn').addEventListener('click', function () {
-          try { localStorage.removeItem(GARMIN_KEY_STORAGE); } catch (err) {}
-          document.getElementById('garminKeyInput').value = '';
-          showToast('Garmin key removed from this browser.', false);
-        });
-        document.getElementById('garminPullBtn').addEventListener('click', pullGarmin);
-
       }
 
+
+      // ---------- SUPABASE ACCOUNT SYNC (solo_tracker_state ONLY) ----------
+      const syncUi = {
+        status: 'signed_out', // 'signed_out' | 'syncing' | 'synced' | 'conflict' | 'error'
+        detail: 'Working offline locally (solo_system_tracker_v1). Sign in to sync across devices.',
+        lastSyncAt: null,
+        winnerText: ''
+      };
+      let cloudPushTimer = null;
+      let activeSyncInFlight = false;
+      let pendingSyncConflict = null;
+
+      function parseUpdatedAtMs(val) {
+        if (!val || typeof val !== 'string') return null;
+        const ms = Date.parse(val);
+        return isFinite(ms) && ms > 0 ? ms : null;
+      }
+
+      function summarizeTrackerCounts(s) {
+        if (!s || typeof s !== 'object') return '0 workouts, 0 sleep';
+        const wCount = Array.isArray(s.workouts) ? s.workouts.length : 0;
+        const slCount = Array.isArray(s.sleepLogs) ? s.sleepLogs.length : 0;
+        const nDays = s.nutrition && typeof s.nutrition === 'object' ? Object.keys(s.nutrition).length : 0;
+        return wCount + ' sets, ' + nDays + ' fuel days, ' + slCount + ' sleep';
+      }
+
+      function getSupabaseAnonKey() {
+        try {
+          const override = (localStorage.getItem(SUPABASE_ANON_KEY_STORAGE) || '').trim();
+          if (override) return override;
+        } catch (e) {}
+        return (SUPABASE_ANON_KEY || '').trim();
+      }
+
+      function saveSupabaseAnonKey(key) {
+        try {
+          if (key && key.trim()) localStorage.setItem(SUPABASE_ANON_KEY_STORAGE, key.trim());
+          else localStorage.removeItem(SUPABASE_ANON_KEY_STORAGE);
+        } catch (e) {}
+      }
+
+      function loadAuthSession() {
+        try {
+          const raw = localStorage.getItem(SUPABASE_SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.access_token && parsed.user && parsed.user.id) return parsed;
+        } catch (e) {}
+        return null;
+      }
+
+      function saveAuthSession(session) {
+        try {
+          if (session) localStorage.setItem(SUPABASE_SESSION_KEY, JSON.stringify(session));
+          else localStorage.removeItem(SUPABASE_SESSION_KEY);
+        } catch (e) {}
+      }
+
+      function loadSavedAccounts() {
+        try {
+          const raw = localStorage.getItem(SAVED_ACCOUNTS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function rememberSavedAccount(email) {
+        const clean = String(email || '').trim().toLowerCase();
+        if (!clean) return;
+        const list = loadSavedAccounts().filter(function (a) { return a && a.email !== clean; });
+        list.unshift({ email: clean, lastUsedAt: new Date().toISOString() });
+        if (list.length > 8) list.length = 8;
+        try {
+          localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function removeSavedAccount(email) {
+        const clean = String(email || '').trim().toLowerCase();
+        const list = loadSavedAccounts().filter(function (a) { return a && a.email !== clean; });
+        try {
+          localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list));
+        } catch (e) {}
+        renderSyncUI();
+      }
+
+      function setSyncStatus(status, detail, winnerText) {
+        syncUi.status = status;
+        if (detail != null) syncUi.detail = detail;
+        if (winnerText !== undefined) syncUi.winnerText = winnerText;
+        if (status === 'synced') syncUi.lastSyncAt = new Date().toISOString();
+        renderSyncUI();
+      }
+
+      function renderSyncUI() {
+        const session = loadAuthSession();
+        const statusMap = {
+          signed_out: { chip: 'SIGNED OUT', badge: 'SIGNED OUT', cls: '' },
+          syncing: { chip: 'SYNCING', badge: 'SYNCING...', cls: 'syncing' },
+          synced: { chip: 'SYNCED', badge: 'SYNCED', cls: 'synced' },
+          conflict: { chip: 'CHOOSE COPY', badge: 'CHOOSE COPY', cls: 'conflict' },
+          error: { chip: 'SYNC ERR', badge: 'ERROR', cls: 'error' }
+        };
+        const meta = statusMap[syncUi.status] || statusMap.signed_out;
+
+        const hudBtn = document.getElementById('hudSyncBtn');
+        if (hudBtn) {
+          hudBtn.textContent = meta.chip;
+          hudBtn.className = 'sync-chip ' + meta.cls;
+        }
+
+        const badgeCls = syncUi.status === 'synced' ? 'mint' : (syncUi.status === 'error' ? 'crimson' : (syncUi.status === 'syncing' ? '' : 'amber'));
+        const statusBadge = document.getElementById('statusSyncBadge');
+        const modalBadge = document.getElementById('modalSyncBadge');
+        if (statusBadge) {
+          statusBadge.textContent = meta.badge;
+          statusBadge.className = 'badge ' + badgeCls;
+        }
+        if (modalBadge) {
+          modalBadge.textContent = meta.badge;
+          modalBadge.className = 'badge ' + badgeCls;
+        }
+
+        const detailText = syncUi.detail + (syncUi.winnerText ? (' • ' + syncUi.winnerText) : '');
+        const statusCard = document.getElementById('statusSyncDetail');
+        const modalCard = document.getElementById('modalSyncInfo');
+        if (statusCard) {
+          statusCard.textContent = detailText;
+          statusCard.className = 'sync-status-card ' + (syncUi.status === 'synced' ? 'synced' : (syncUi.status === 'error' ? 'error' : ''));
+        }
+        if (modalCard) {
+          modalCard.textContent = detailText;
+          modalCard.className = 'sync-status-card ' + (syncUi.status === 'synced' ? 'synced' : (syncUi.status === 'error' ? 'error' : ''));
+        }
+
+        const syncNowStatusBtn = document.getElementById('statusSyncNowBtn');
+        const openAccBtn = document.getElementById('openAccountModalBtn');
+        if (syncNowStatusBtn) syncNowStatusBtn.disabled = !session || syncUi.status === 'syncing';
+        if (openAccBtn) openAccBtn.textContent = session ? 'ACCOUNT (' + (session.user.email || '').split('@')[0].slice(0, 10).toUpperCase() + ')' : 'ACCOUNT / SIGN IN';
+
+        const signedOutView = document.getElementById('accountSignedOutView');
+        const signedInView = document.getElementById('accountSignedInView');
+        if (signedOutView && signedInView) {
+          signedOutView.classList.toggle('hidden', !!session);
+          signedInView.classList.toggle('hidden', !session);
+        }
+        if (session) {
+          const emailLbl = document.getElementById('signedInEmailLabel');
+          if (emailLbl) emailLbl.textContent = session.user.email || session.user.id;
+        } else {
+          // Render saved accounts local picker (never stores passwords)
+          const saved = loadSavedAccounts();
+          const sec = document.getElementById('savedAccountsSection');
+          const listEl = document.getElementById('savedAccountsList');
+          if (sec && listEl) {
+            sec.classList.toggle('hidden', !saved.length);
+            listEl.innerHTML = saved.map(function (a) {
+              const lastStr = a.lastUsedAt ? a.lastUsedAt.slice(0, 10) : '';
+              return '<div class="saved-account-row">' +
+                '<button type="button" class="saved-account-pick" data-pick-account="' + escapeHtml(a.email) + '">' +
+                  '<span class="saved-account-email">' + escapeHtml(a.email) + '</span>' +
+                  '<span class="saved-account-meta">Last used ' + escapeHtml(lastStr) + ' • Password not stored</span>' +
+                '</button>' +
+                '<button type="button" class="icon-btn del" data-remove-account="' + escapeHtml(a.email) + '" aria-label="Remove saved account">×</button>' +
+              '</div>';
+            }).join('');
+          }
+        }
+
+        // Conflict choice boxes (shown only when local has no updatedAt and cloud also has data)
+        const hasConflict = !!pendingSyncConflict;
+        ['statusSyncConflictBox', 'modalSyncConflictBox'].forEach(function (id) {
+          const box = document.getElementById(id);
+          if (box) box.classList.toggle('hidden', !hasConflict);
+        });
+        if (hasConflict) {
+          const cloudTimeStr = pendingSyncConflict.cloudTs
+            ? formatLocalDateTime(new Date(pendingSyncConflict.cloudTs).toISOString())
+            : 'unknown time';
+          const conflictMsg = 'Both this device (' + summarizeTrackerCounts(state) + ', no sync time) and cloud (' +
+            summarizeTrackerCounts(pendingSyncConflict.cloudState) + ', updated ' + cloudTimeStr +
+            ') have data. Nothing was overwritten — pick which copy to keep:';
+          ['statusSyncConflictDesc', 'modalSyncConflictDesc'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = conflictMsg;
+          });
+        }
+
+        // Optional override input shows only custom override (empty when using built-in key)
+        const keyInp = document.getElementById('supabaseAnonKeyInput');
+        if (keyInp && document.activeElement !== keyInp) {
+          try {
+            keyInp.value = (localStorage.getItem(SUPABASE_ANON_KEY_STORAGE) || '').trim();
+          } catch (e) {
+            keyInp.value = '';
+          }
+        }
+      }
+
+      async function supabaseFetch(path, options) {
+        const anonKey = getSupabaseAnonKey();
+        if (!anonKey) {
+          throw new Error('Paste your Supabase public anon/publishable key in the Account modal first.');
+        }
+        const headers = Object.assign({
+          'apikey': anonKey,
+          'Content-Type': 'application/json'
+        }, (options && options.headers) || {});
+        const resp = await fetch(SUPABASE_URL + path, Object.assign({}, options, { headers: headers }));
+        const text = await resp.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!resp.ok) {
+          const msg = (data && (data.msg || data.error_description || data.message || data.error)) || ('HTTP ' + resp.status);
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      async function ensureFreshSession() {
+        let session = loadAuthSession();
+        if (!session) return null;
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (session.expires_at && session.expires_at > nowSec + 60) {
+          return session;
+        }
+        if (!session.refresh_token) return session;
+        try {
+          const refreshed = await supabaseFetch('/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST',
+            body: JSON.stringify({ refresh_token: session.refresh_token })
+          });
+          if (refreshed && refreshed.access_token && refreshed.user) {
+            const next = {
+              access_token: refreshed.access_token,
+              refresh_token: refreshed.refresh_token || session.refresh_token,
+              expires_at: refreshed.expires_at || (nowSec + (refreshed.expires_in || 3600)),
+              user: { id: refreshed.user.id, email: refreshed.user.email }
+            };
+            saveAuthSession(next);
+            return next;
+          }
+        } catch (e) {
+          throw new Error('Session expired — please sign in again.');
+        }
+        return session;
+      }
+
+      async function pushLocalStateToCloud(session, winnerLabel) {
+        const payload = getCleanStatePayload(state);
+        const updatedAt = payload.updatedAt || new Date().toISOString();
+        payload.updatedAt = updatedAt;
+        await supabaseFetch('/rest/v1/solo_tracker_state?on_conflict=user_id', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + session.access_token,
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify({
+            user_id: session.user.id,
+            state: payload,
+            updated_at: updatedAt
+          })
+        });
+        setSyncStatus('synced', 'Signed in as ' + session.user.email, winnerLabel || ('Synced at ' + formatTimeHHMM(Date.now())));
+      }
+
+      async function syncWithSupabase(reason) {
+        if (activeSyncInFlight) return;
+        const existing = loadAuthSession();
+        if (!existing) {
+          setSyncStatus('signed_out', 'Working offline locally (solo_system_tracker_v1).', '');
+          return;
+        }
+        activeSyncInFlight = true;
+        setSyncStatus('syncing', 'Syncing ' + existing.user.email + '...', '');
+        try {
+          const session = await ensureFreshSession();
+          const rows = await supabaseFetch(
+            '/rest/v1/solo_tracker_state?user_id=eq.' + encodeURIComponent(session.user.id) + '&select=user_id,state,updated_at',
+            {
+              method: 'GET',
+              headers: { 'Authorization': 'Bearer ' + session.access_token }
+            }
+          );
+
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          const cloudState = row && row.state && typeof row.state === 'object' ? row.state : null;
+          const cloudHasData = !!(cloudState && cloudState.nutrition && Array.isArray(cloudState.workouts) && Array.isArray(cloudState.benchmarks));
+
+          const localHasData = !!(state && state.nutrition && Array.isArray(state.workouts) && Array.isArray(state.benchmarks));
+          const cloudTs = parseUpdatedAtMs(row && (row.updated_at || (cloudState && cloudState.updatedAt)));
+          const localTs = parseUpdatedAtMs(state && state.updatedAt);
+
+          if (!cloudHasData) {
+            // Cloud row is empty -> upload local state without wiping local data
+            pendingSyncConflict = null;
+            if (!localTs) {
+              state.updatedAt = new Date().toISOString();
+              saveState({ preserveUpdatedAt: true, skipCloudPush: true });
+            }
+            await pushLocalStateToCloud(session, 'Local uploaded to empty cloud');
+            if (reason === 'login' || reason === 'manual') {
+              showToast('Synced: Cloud was empty, uploaded local data.', false);
+            }
+            return;
+          }
+
+          if (localHasData && localTs === null) {
+            // Both this device and cloud have data, and this device has no sync timestamp yet.
+            // Do NOT overwrite either side — ask the user to choose.
+            pendingSyncConflict = {
+              session: session,
+              cloudState: cloudState,
+              cloudTs: cloudTs
+            };
+            setSyncStatus(
+              'conflict',
+              'Signed in as ' + session.user.email + ' — choose Keep this device or Load cloud copy.',
+              'No local sync time'
+            );
+            if (reason === 'login' || reason === 'manual' || reason === 'startup') {
+              document.getElementById('accountSyncModal').classList.add('open');
+            }
+            return;
+          }
+
+          pendingSyncConflict = null;
+          const effCloudTs = cloudTs || 0;
+          const effLocalTs = localTs || 0;
+
+          if (effCloudTs > effLocalTs) {
+            state = cloudState;
+            state.updatedAt = new Date(effCloudTs).toISOString();
+            normalizeStateDefaults();
+            saveState({ preserveUpdatedAt: true, skipCloudPush: true });
+            renderAll();
+            setSyncStatus('synced', 'Signed in as ' + session.user.email, 'Cloud won (newer · ' + formatTimeHHMM(effCloudTs) + ')');
+            if (reason === 'login' || reason === 'manual') {
+              showToast('Synced: Cloud data won (newer).', false);
+            }
+          } else if (effLocalTs > effCloudTs) {
+            await pushLocalStateToCloud(session, 'Local won (newer · ' + formatTimeHHMM(effLocalTs) + ')');
+            if (reason === 'login' || reason === 'manual') {
+              showToast('Synced: Local data won (newer) and uploaded.', false);
+            }
+          } else {
+            setSyncStatus('synced', 'Signed in as ' + session.user.email, 'Up to date (' + formatTimeHHMM(Date.now()) + ')');
+            if (reason === 'manual') {
+              showToast('Already up to date with cloud.', false);
+            }
+          }
+        } catch (err) {
+          setSyncStatus('error', 'Sync error: ' + (err && err.message ? err.message : 'Unable to reach Supabase'), '');
+          if (reason === 'login' || reason === 'manual') {
+            showToast('Sync error: ' + (err && err.message ? err.message : 'Check network'), false);
+          }
+        } finally {
+          activeSyncInFlight = false;
+        }
+      }
+
+      async function resolveSyncConflict(choice) {
+        if (!pendingSyncConflict || activeSyncInFlight) return;
+        const conflict = pendingSyncConflict;
+        activeSyncInFlight = true;
+        setSyncStatus('syncing', choice === 'local' ? 'Uploading this device to cloud...' : 'Loading cloud copy...', '');
+        try {
+          const session = await ensureFreshSession();
+          if (!session) throw new Error('Not signed in.');
+          if (choice === 'local') {
+            state.updatedAt = new Date().toISOString();
+            saveState({ preserveUpdatedAt: true, skipCloudPush: true });
+            pendingSyncConflict = null;
+            await pushLocalStateToCloud(session, 'Kept this device (uploaded to cloud)');
+            showToast('Synced: Kept this device and uploaded to cloud.', false);
+          } else {
+            captureUndo();
+            state = conflict.cloudState;
+            state.updatedAt = conflict.cloudTs ? new Date(conflict.cloudTs).toISOString() : new Date().toISOString();
+            normalizeStateDefaults();
+            pendingSyncConflict = null;
+            saveState({ preserveUpdatedAt: true, skipCloudPush: true });
+            renderAll();
+            setSyncStatus('synced', 'Signed in as ' + session.user.email, 'Loaded cloud copy');
+            showToast('Synced: Loaded cloud copy.', true);
+          }
+        } catch (err) {
+          pendingSyncConflict = conflict;
+          setSyncStatus('error', 'Sync error: ' + (err && err.message ? err.message : 'Unable to resolve'), '');
+          showToast('Sync failed: ' + (err && err.message ? err.message : 'Error'), false);
+        } finally {
+          activeSyncInFlight = false;
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!loadAuthSession() || pendingSyncConflict) return;
+        if (cloudPushTimer) clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(async function () {
+          cloudPushTimer = null;
+          if (activeSyncInFlight) return;
+          const existing = loadAuthSession();
+          if (!existing) return;
+          activeSyncInFlight = true;
+          setSyncStatus('syncing', 'Saving changes to cloud...', '');
+          try {
+            const session = await ensureFreshSession();
+            await pushLocalStateToCloud(session, 'Local saved (' + formatTimeHHMM(Date.now()) + ')');
+          } catch (err) {
+            setSyncStatus('error', 'Auto-sync error: ' + (err && err.message ? err.message : 'Offline'), '');
+          } finally {
+            activeSyncInFlight = false;
+          }
+        }, 1400);
+      }
+
+      async function handleSupabaseSignIn(email, password) {
+        setSyncStatus('syncing', 'Signing in...', '');
+        try {
+          const data = await supabaseFetch('/auth/v1/token?grant_type=password', {
+            method: 'POST',
+            body: JSON.stringify({ email: email.trim(), password: password })
+          });
+          if (!data || !data.access_token || !data.user) {
+            throw new Error('Invalid sign-in response.');
+          }
+          const nowSec = Math.floor(Date.now() / 1000);
+          saveAuthSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_at: data.expires_at || (nowSec + (data.expires_in || 3600)),
+            user: { id: data.user.id, email: data.user.email }
+          });
+          rememberSavedAccount(data.user.email || email);
+          document.getElementById('authPasswordInput').value = '';
+          renderSyncUI();
+          await syncWithSupabase('login');
+        } catch (err) {
+          setSyncStatus('error', 'Sign-in failed: ' + (err && err.message ? err.message : 'Check credentials'), '');
+          showToast('Sign-in failed: ' + (err && err.message ? err.message : 'Check credentials'), false);
+        }
+      }
+
+      async function handleSupabaseSignUp(email, password) {
+        setSyncStatus('syncing', 'Creating account...', '');
+        try {
+          const data = await supabaseFetch('/auth/v1/signup', {
+            method: 'POST',
+            body: JSON.stringify({ email: email.trim(), password: password })
+          });
+          rememberSavedAccount(email);
+          if (data && data.access_token && data.user) {
+            const nowSec = Math.floor(Date.now() / 1000);
+            saveAuthSession({
+              access_token: data.access_token,
+              refresh_token: data.refresh_token,
+              expires_at: data.expires_at || (nowSec + (data.expires_in || 3600)),
+              user: { id: data.user.id, email: data.user.email }
+            });
+            document.getElementById('authPasswordInput').value = '';
+            renderSyncUI();
+            await syncWithSupabase('login');
+          } else {
+            setSyncStatus('signed_out', 'Account created! Check your email to confirm, then sign in.', '');
+            showToast('Account created — confirm email if required, then sign in.', false);
+          }
+        } catch (err) {
+          setSyncStatus('error', 'Sign-up failed: ' + (err && err.message ? err.message : 'Error'), '');
+          showToast('Sign-up failed: ' + (err && err.message ? err.message : 'Error'), false);
+        }
+      }
+
+      async function handleSupabaseSignOut() {
+        const session = loadAuthSession();
+        saveAuthSession(null);
+        pendingSyncConflict = null;
+        if (cloudPushTimer) {
+          clearTimeout(cloudPushTimer);
+          cloudPushTimer = null;
+        }
+        setSyncStatus('signed_out', 'Signed out. Local data remains in solo_system_tracker_v1.', '');
+        showToast('Signed out. Local offline mode active.', false);
+        if (session && session.access_token && getSupabaseAnonKey()) {
+          supabaseFetch('/auth/v1/logout', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + session.access_token }
+          }).catch(function () {});
+        }
+      }
+
+      // ---------- GARMIN IMPORT (CSV / JSON) & AUTOMATIC PERSONAL API PULL ----------
+      let garminPullInFlight = false;
+      let lastGarminAutoAttemptMs = 0;
+
+      function getGarminApiKey() {
+        try {
+          return (localStorage.getItem(GARMIN_API_KEY_STORAGE) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveGarminApiKey(key) {
+        try {
+          if (key && key.trim()) localStorage.setItem(GARMIN_API_KEY_STORAGE, key.trim());
+          else localStorage.removeItem(GARMIN_API_KEY_STORAGE);
+        } catch (e) {}
+        renderGarminUI();
+      }
+
+      function loadGarminMeta() {
+        try {
+          const raw = localStorage.getItem(GARMIN_META_STORAGE);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveGarminMeta(patch) {
+        const cur = Object.assign({}, loadGarminMeta(), patch || {});
+        try {
+          localStorage.setItem(GARMIN_META_STORAGE, JSON.stringify(cur));
+        } catch (e) {}
+        renderGarminUI();
+      }
+
+      function renderGarminUI() {
+        const key = getGarminApiKey();
+        const hasKey = !!key;
+        const meta = loadGarminMeta();
+
+        const badgeText = garminPullInFlight ? 'PULLING...' : (hasKey ? 'AUTO-SYNC ON' : 'FILE ONLY');
+        const badgeCls = garminPullInFlight ? 'badge amber' : (hasKey ? 'badge mint' : 'badge');
+
+        ['sleepGarminKeyBadge', 'logGarminKeyBadge'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = badgeText;
+            el.className = badgeCls;
+          }
+        });
+
+        ['sleepGarminKeyInput', 'logGarminKeyInput'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) {
+            el.value = key;
+          }
+        });
+
+        let statusText = hasKey
+          ? 'Garmin Personal API key saved locally (auto-pulls on open & foreground resume).'
+          : 'No API key set — file import (CSV / sleepData.json) works offline.';
+        let boxCls = 'garmin-status-box';
+
+        if (garminPullInFlight) {
+          statusText = 'Pulling recent Garmin sleep & run/swim activities...';
+        } else if (meta.lastError) {
+          statusText = 'Garmin error: ' + meta.lastError + (meta.lastPullAt ? (' (Last ok: ' + formatLocalDateTime(meta.lastPullAt) + ')') : '');
+          boxCls = 'garmin-status-box err';
+        } else if (meta.lastPullAt) {
+          const modeLbl = meta.lastMode === 'auto' ? 'Auto pull' : (meta.lastMode === 'file' ? 'File import' : 'Manual pull');
+          statusText = modeLbl + ': ' + formatLocalDateTime(meta.lastPullAt) + (meta.lastSummary ? (' • ' + meta.lastSummary) : '');
+          boxCls = 'garmin-status-box ok';
+        }
+
+        ['sleepGarminStatusBox', 'logGarminStatusBox'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = statusText;
+            el.className = boxCls;
+          }
+        });
+      }
+
+      function formatLocalDateTime(isoStr) {
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr || '');
+        return getLocalDateStr(d) + ' ' + formatTimeHHMM(d.getTime());
+      }
+
+      function parseCsvLines(text) {
+        const rows = [];
+        let row = [];
+        let cur = '';
+        let inQuotes = false;
+        const s = String(text || '').replace(/^\uFEFF/, '');
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (inQuotes) {
+            if (ch === '"' && s[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cur.trim());
+              cur = '';
+            } else if (ch === '\n' || ch === '\r') {
+              if (ch === '\r' && s[i + 1] === '\n') i++;
+              row.push(cur.trim());
+              if (row.some(function (c) { return c !== ''; })) rows.push(row);
+              row = [];
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        if (cur.length || row.length) {
+          row.push(cur.trim());
+          if (row.some(function (c) { return c !== ''; })) rows.push(row);
+        }
+        return rows;
+      }
+
+      function garminScoreToQuality(score) {
+        const n = Number(score);
+        if (!isFinite(n) || n <= 0) return 4;
+        if (n <= 5) return Math.max(1, Math.min(5, Math.round(n)));
+        if (n >= 85) return 5;
+        if (n >= 70) return 4;
+        if (n >= 55) return 3;
+        if (n >= 40) return 2;
+        return 1;
+      }
+
+      function normalizeDateToLocalYmd(raw) {
+        if (!raw) return '';
+        const s = String(raw).trim();
+        const direct = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (direct) return direct[1] + '-' + direct[2] + '-' + direct[3];
+        const slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (slash) {
+          return slash[3] + '-' + String(slash[1]).padStart(2, '0') + '-' + String(slash[2]).padStart(2, '0');
+        }
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) return getLocalDateStr(parsed);
+        return '';
+      }
+
+      function normalizeTimeToHHMM(raw) {
+        if (!raw) return '';
+        const s = String(raw).trim();
+        const m12 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
+        if (m12) {
+          let h = parseInt(m12[1], 10);
+          const min = parseInt(m12[2], 10);
+          const ap = m12[3].toUpperCase();
+          if (ap === 'PM' && h < 12) h += 12;
+          if (ap === 'AM' && h === 12) h = 0;
+          return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+        }
+        const m24 = s.match(/(\d{1,2}):(\d{2})/);
+        if (m24) {
+          return String(parseInt(m24[1], 10)).padStart(2, '0') + ':' + String(parseInt(m24[2], 10)).padStart(2, '0');
+        }
+        return '';
+      }
+
+      function parseGarminSleepJson(data) {
+        const list = Array.isArray(data)
+          ? data
+          : (Array.isArray(data && data.sleepSummaries) ? data.sleepSummaries : (data && typeof data === 'object' ? [data] : []));
+        const out = [];
+        list.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          const dto = item.dailySleepDTO || item;
+          const rawStart = dto.sleepStartTimestampLocal || dto.sleepStartTimestampGMT || dto.sleepStartTimestamp || 0;
+          const rawEnd = dto.sleepEndTimestampLocal || dto.sleepEndTimestampGMT || dto.sleepEndTimestamp || 0;
+          const isLocal = !!dto.sleepStartTimestampLocal;
+          const startMs = typeof rawStart === 'number' ? rawStart : Date.parse(String(rawStart || ''));
+          const endMs = typeof rawEnd === 'number' ? rawEnd : Date.parse(String(rawEnd || ''));
+
+          let date = normalizeDateToLocalYmd(dto.calendarDate || dto.date);
+          if (!date && isFinite(endMs) && endMs > 0) {
+            date = isLocal ? new Date(endMs).toISOString().slice(0, 10) : getLocalDateStr(new Date(endMs));
+          }
+          if (!date) return;
+
+          let bedtime = normalizeTimeToHHMM(dto.bedtime);
+          let wakeTime = normalizeTimeToHHMM(dto.wakeTime);
+          if ((!bedtime || !wakeTime) && isFinite(startMs) && startMs > 0 && isFinite(endMs) && endMs > 0) {
+            if (isLocal) {
+              const sd = new Date(startMs);
+              const ed = new Date(endMs);
+              bedtime = String(sd.getUTCHours()).padStart(2, '0') + ':' + String(sd.getUTCMinutes()).padStart(2, '0');
+              wakeTime = String(ed.getUTCHours()).padStart(2, '0') + ':' + String(ed.getUTCMinutes()).padStart(2, '0');
+            } else {
+              bedtime = formatTimeHHMM(startMs);
+              wakeTime = formatTimeHHMM(endMs);
+            }
+          }
+          bedtime = bedtime || '23:00';
+          wakeTime = wakeTime || '07:00';
+
+          const sleepSec = Number(dto.sleepTimeSeconds) ||
+            ((Number(dto.deepSleepSeconds) || 0) + (Number(dto.lightSleepSeconds) || 0) + (Number(dto.remSleepSeconds) || 0)) ||
+            (isFinite(startMs) && isFinite(endMs) && endMs > startMs ? Math.round((endMs - startMs) / 1000) : 0);
+          const durationMin = dto.durationMin != null && isFinite(Number(dto.durationMin))
+            ? Math.round(Number(dto.durationMin))
+            : (sleepSec >= 600 ? Math.round(sleepSec / 60) : computeSleepDurationMin(bedtime, wakeTime));
+
+          if (!isFinite(durationMin) || durationMin < 10) return;
+
+          const rawScore = (dto.sleepScores && dto.sleepScores.overall && dto.sleepScores.overall.value) ||
+            dto.overallSleepScore ||
+            dto.sleepScore ||
+            dto.quality ||
+            null;
+          const quality = garminScoreToQuality(rawScore);
+
+          const noteParts = ['[Garmin]'];
+          if (rawScore != null && isFinite(Number(rawScore)) && Number(rawScore) > 5) {
+            noteParts.push('Score ' + Math.round(Number(rawScore)) + '/100');
+          }
+          if (dto.deepSleepSeconds) noteParts.push('Deep ' + Math.round(dto.deepSleepSeconds / 60) + 'm');
+          if (dto.remSleepSeconds) noteParts.push('REM ' + Math.round(dto.remSleepSeconds / 60) + 'm');
+          if (dto.notes && !String(dto.notes).includes('[Garmin]')) noteParts.push(String(dto.notes).trim());
+
+          out.push({
+            date: date,
+            bedtime: bedtime,
+            wakeTime: wakeTime,
+            durationMin: durationMin,
+            quality: quality,
+            notes: noteParts.join(' · '),
+            garminKey: 'garmin_sleep_' + date
+          });
+        });
+        return out;
+      }
+
+      function parseGarminCsv(text) {
+        const rows = parseCsvLines(text);
+        if (rows.length < 2) return { sleep: [], activities: [], skipped: 0 };
+        const headers = rows[0].map(function (h) { return h.toLowerCase().trim(); });
+
+        function findCol(patterns) {
+          for (let i = 0; i < headers.length; i++) {
+            for (let j = 0; j < patterns.length; j++) {
+              if (headers[i] === patterns[j] || headers[i].includes(patterns[j])) return i;
+            }
+          }
+          return -1;
+        }
+
+        // Check if this is a Garmin Connect Activity List CSV
+        const typeCol = findCol(['activity type', 'type']);
+        const distCol = findCol(['distance']);
+        const timeCol = findCol(['moving time', 'elapsed time', 'time', 'duration']);
+        const dateCol = findCol(['date', 'calendar date', 'calendardate', 'start time']);
+        const titleCol = findCol(['title', 'activity name', 'name']);
+
+        if (typeCol !== -1 && distCol !== -1 && timeCol !== -1 && dateCol !== -1) {
+          const activities = [];
+          let skipped = 0;
+          const hrCol = findCol(['avg hr', 'average hr']);
+          const calCol = findCol(['calories']);
+
+          for (let r = 1; r < rows.length; r++) {
+            const cols = rows[r];
+            const typeStr = (cols[typeCol] || '').toLowerCase();
+            const titleStr = titleCol !== -1 ? (cols[titleCol] || '') : '';
+            const hay = typeStr + ' ' + titleStr.toLowerCase();
+            let pattern = null;
+            if (hay.includes('swim') || hay.includes('pool')) pattern = 'swim';
+            else if (hay.includes('run') || hay.includes('treadmill') || hay.includes('track')) pattern = 'run';
+
+            if (!pattern) {
+              skipped++;
+              continue; // Never invent strength sets from non-strength or other activities
+            }
+
+            const dateStr = normalizeDateToLocalYmd(cols[dateCol]);
+            const rawDistStr = (cols[distCol] || '').replace(/,/g, '');
+            const rawDist = parseFloat(rawDistStr);
+            const timeSec = parseTimeToSeconds(cols[timeCol]);
+
+            if (!dateStr || !isFinite(rawDist) || rawDist <= 0 || !isFinite(timeSec) || timeSec <= 0) {
+              skipped++;
+              continue;
+            }
+
+            let distance = rawDist;
+            let unit = pattern === 'swim' ? 'm' : 'km';
+            if (rawDistStr.toLowerCase().includes('mi')) {
+              distance = Number((rawDist * 1.60934).toFixed(2));
+              unit = 'km';
+            } else if (pattern === 'swim' && rawDist < 20) {
+              // Small decimal like 1.5 km in swim export -> meters
+              distance = Math.round(rawDist * 1000);
+              unit = 'm';
+            } else if (pattern === 'run' && rawDist >= 100) {
+              // Meters in run export
+              distance = rawDist >= 1000 ? Number((rawDist / 1000).toFixed(2)) : Math.round(rawDist);
+              unit = rawDist >= 1000 ? 'km' : 'm';
+            }
+
+            const distM = unit === 'km' ? Math.round(distance * 1000) : Math.round(distance);
+            const exercise = (titleStr || (pattern === 'swim' ? 'Garmin Swim' : 'Garmin Run')).trim();
+            const noteParts = ['[Garmin]'];
+            if (hrCol !== -1 && cols[hrCol] && cols[hrCol] !== '--') noteParts.push('Avg HR ' + cols[hrCol]);
+            if (calCol !== -1 && cols[calCol] && cols[calCol] !== '--') noteParts.push(cols[calCol] + ' kcal');
+
+            const parsedTs = Date.parse(String(cols[dateCol]).replace(' ', 'T'));
+            activities.push({
+              garminId: 'garmin_csv_' + dateStr + '_' + pattern + '_' + distM + '_' + Math.round(timeSec),
+              date: dateStr,
+              ts: isFinite(parsedTs) ? parsedTs : getTimestampForDate(dateStr),
+              mode: 'cardio',
+              exercise: exercise,
+              pattern: pattern,
+              distance: distance,
+              unit: unit,
+              timeSec: Number(timeSec.toFixed(2)),
+              notes: noteParts.join(' · ')
+            });
+          }
+          return { sleep: [], activities: activities, skipped: skipped };
+        }
+
+        // Otherwise check if it is a simple Sleep CSV
+        const bedCol = findCol(['bedtime', 'sleep start', 'start']);
+        const wakeCol = findCol(['wake', 'sleep end', 'end']);
+        const durCol = findCol(['duration', 'total sleep', 'sleep']);
+        const qualCol = findCol(['quality', 'score']);
+        const notesCol = findCol(['notes', 'note']);
+
+        if (dateCol !== -1 && (bedCol !== -1 || wakeCol !== -1 || durCol !== -1)) {
+          const sleep = [];
+          let skipped = 0;
+          for (let r = 1; r < rows.length; r++) {
+            const cols = rows[r];
+            const dateStr = normalizeDateToLocalYmd(cols[dateCol]);
+            if (!dateStr) { skipped++; continue; }
+            const bedtime = bedCol !== -1 ? (normalizeTimeToHHMM(cols[bedCol]) || '23:00') : '23:00';
+            const wakeTime = wakeCol !== -1 ? (normalizeTimeToHHMM(cols[wakeCol]) || '07:00') : '07:00';
+            let durationMin = 0;
+            if (durCol !== -1 && cols[durCol]) {
+              const rawDur = cols[durCol];
+              const hmMatch = rawDur.match(/(\d+)\s*h\s*(\d+)?/i);
+              if (hmMatch) {
+                durationMin = parseInt(hmMatch[1], 10) * 60 + (parseInt(hmMatch[2], 10) || 0);
+              } else if (rawDur.includes(':')) {
+                const p = rawDur.split(':').map(Number);
+                durationMin = (p[0] || 0) * 60 + (p[1] || 0);
+              } else {
+                const num = parseFloat(rawDur);
+                if (isFinite(num)) durationMin = num <= 24 ? Math.round(num * 60) : Math.round(num);
+              }
+            }
+            if (!durationMin || durationMin < 10) {
+              durationMin = computeSleepDurationMin(bedtime, wakeTime);
+            }
+            const quality = qualCol !== -1 ? garminScoreToQuality(cols[qualCol]) : 4;
+            const rawNote = notesCol !== -1 ? (cols[notesCol] || '').trim() : '';
+            const notes = rawNote ? (rawNote.includes('[Garmin]') ? rawNote : '[Garmin] ' + rawNote) : '[Garmin]';
+            sleep.push({
+              date: dateStr,
+              bedtime: bedtime,
+              wakeTime: wakeTime,
+              durationMin: durationMin,
+              quality: quality,
+              notes: notes,
+              garminKey: 'garmin_sleep_' + dateStr
+            });
+          }
+          return { sleep: sleep, activities: [], skipped: skipped };
+        }
+
+        return { sleep: [], activities: [], skipped: rows.length - 1 };
+      }
+
+      function mergeGarminData(payload, modeLabel) {
+        const sleepIn = Array.isArray(payload && payload.sleep) ? payload.sleep : [];
+        const actsIn = Array.isArray(payload && payload.activities) ? payload.activities : [];
+
+        let sleepAdded = 0;
+        let sleepUpdated = 0;
+        let sleepSkipped = 0;
+        let actAdded = 0;
+        let actSkipped = 0;
+
+        if (!Array.isArray(state.sleepLogs)) state.sleepLogs = [];
+        if (!Array.isArray(state.workouts)) state.workouts = [];
+
+        const needsChange = sleepIn.length > 0 || actsIn.length > 0;
+        if (needsChange) captureUndo();
+
+        // Merge sleep logs: same-date re-log replaces; skip exact duplicates
+        sleepIn.forEach(function (s) {
+          if (!s || !s.date || !isFinite(s.durationMin) || s.durationMin < 10) return;
+          const noteStr = s.notes && String(s.notes).includes('[Garmin]')
+            ? String(s.notes)
+            : ('[Garmin]' + (s.notes ? ' ' + s.notes : ''));
+          const idx = state.sleepLogs.findIndex(function (l) { return l.date === s.date; });
+          if (idx !== -1) {
+            const cur = state.sleepLogs[idx];
+            if (cur.bedtime === s.bedtime && cur.wakeTime === s.wakeTime && cur.durationMin === s.durationMin && cur.quality === s.quality && (cur.notes || '').includes('[Garmin]')) {
+              sleepSkipped++;
+              return;
+            }
+            state.sleepLogs[idx] = {
+              id: cur.id || uid('s'),
+              date: s.date,
+              bedtime: s.bedtime,
+              wakeTime: s.wakeTime,
+              durationMin: Math.round(s.durationMin),
+              quality: Math.max(1, Math.min(5, Math.round(s.quality || 4))),
+              notes: noteStr,
+              garminKey: s.garminKey || ('garmin_sleep_' + s.date)
+            };
+            sleepUpdated++;
+          } else {
+            state.sleepLogs.unshift({
+              id: uid('s'),
+              date: s.date,
+              bedtime: s.bedtime,
+              wakeTime: s.wakeTime,
+              durationMin: Math.round(s.durationMin),
+              quality: Math.max(1, Math.min(5, Math.round(s.quality || 4))),
+              notes: noteStr,
+              garminKey: s.garminKey || ('garmin_sleep_' + s.date)
+            });
+            sleepAdded++;
+          }
+        });
+
+        // Merge run/swim activities: skip duplicates by garminId or matching date+pattern+dist+time
+        actsIn.forEach(function (a) {
+          if (!a || (a.pattern !== 'run' && a.pattern !== 'swim')) return;
+          if (!a.date || !isFinite(a.distance) || a.distance <= 0 || !isFinite(a.timeSec) || a.timeSec <= 0) return;
+          const distM = a.unit === 'km' ? a.distance * 1000 : a.distance;
+
+          const dup = state.workouts.some(function (w) {
+            if (a.garminId && w.garminId && w.garminId === a.garminId) return true;
+            if (w.mode !== 'cardio' || w.date !== a.date || w.pattern !== a.pattern) return false;
+            const wDistM = w.unit === 'km' ? w.distance * 1000 : w.distance;
+            return Math.abs(wDistM - distM) <= Math.max(10, distM * 0.01) && Math.abs((w.timeSec || 0) - a.timeSec) <= 3;
+          });
+          if (dup) {
+            actSkipped++;
+            return;
+          }
+
+          const noteStr = a.notes && String(a.notes).includes('[Garmin]')
+            ? String(a.notes)
+            : ('[Garmin]' + (a.notes ? ' ' + a.notes : ''));
+
+          const entry = {
+            id: uid('w'),
+            garminId: a.garminId || ('garmin_act_' + a.date + '_' + a.pattern + '_' + Math.round(distM) + '_' + Math.round(a.timeSec)),
+            date: a.date,
+            ts: isFinite(a.ts) ? a.ts : getTimestampForDate(a.date),
+            mode: 'cardio',
+            exercise: a.exercise || (a.pattern === 'swim' ? 'Garmin Swim' : 'Garmin Run'),
+            pattern: a.pattern,
+            distance: a.distance,
+            unit: a.unit || (a.pattern === 'swim' ? 'm' : 'km'),
+            timeSec: Number(a.timeSec),
+            notes: noteStr,
+            isPr: false
+          };
+          state.workouts.push(entry);
+          actAdded++;
+        });
+
+        const totalChanges = sleepAdded + sleepUpdated + actAdded;
+        if (totalChanges > 0) {
+          saveState();
+          renderAll();
+        }
+
+        const parts = [];
+        if (sleepAdded) parts.push('+' + sleepAdded + ' sleep');
+        if (sleepUpdated) parts.push(sleepUpdated + ' sleep updated');
+        if (actAdded) parts.push('+' + actAdded + ' run/swim');
+        const totalDup = sleepSkipped + actSkipped;
+        if (totalDup) parts.push(totalDup + ' dup skipped');
+        if (!parts.length) parts.push('No new Garmin records');
+        const summary = parts.join(', ');
+
+        saveGarminMeta({
+          lastPullAt: new Date().toISOString(),
+          lastMode: modeLabel || 'manual',
+          lastSummary: summary,
+          lastError: ''
+        });
+
+        return { totalChanges: totalChanges, summary: summary };
+      }
+
+      async function pullFromGarmin(isAuto) {
+        const key = getGarminApiKey();
+        if (!key) {
+          if (!isAuto) {
+            showToast('Save your Garmin Personal API Key first, or use CSV / JSON file import.', false);
+          }
+          return;
+        }
+        if (garminPullInFlight) return;
+        if (isAuto) {
+          const nowMs = Date.now();
+          if (nowMs - lastGarminAutoAttemptMs < 120000) return;
+          lastGarminAutoAttemptMs = nowMs;
+        }
+
+        garminPullInFlight = true;
+        renderGarminUI();
+
+        try {
+          const endDate = getLocalDateStr();
+          const startDate = shiftDateStr(endDate, -13);
+          const tzOffsetMin = -new Date().getTimezoneOffset();
+
+          const resp = await fetch('/api/garmin', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Garmin-Api-Key': key
+            },
+            body: JSON.stringify({
+              apiKey: key,
+              startDate: startDate,
+              endDate: endDate,
+              tzOffsetMin: tzOffsetMin
+            })
+          });
+
+          const text = await resp.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+
+          if (!resp.ok || !data || !data.ok) {
+            const errMsg = (data && data.error) || ('Garmin proxy returned HTTP ' + resp.status);
+            throw new Error(errMsg);
+          }
+
+          const res = mergeGarminData(data, isAuto ? 'auto' : 'manual');
+          if (!isAuto || res.totalChanges > 0) {
+            showToast('Garmin sync: ' + res.summary, res.totalChanges > 0);
+          }
+        } catch (err) {
+          const msg = err && err.message ? err.message : 'Garmin pull failed';
+          saveGarminMeta({ lastError: msg });
+          if (!isAuto) {
+            showToast('Garmin pull failed: ' + msg, false);
+          }
+        } finally {
+          garminPullInFlight = false;
+          renderGarminUI();
+        }
+      }
+
+      function handleGarminFileImport(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const content = String(reader.result || '');
+            const lowerName = (file.name || '').toLowerCase();
+            let parsed = { sleep: [], activities: [], skipped: 0 };
+
+            if (lowerName.endsWith('.json') || content.trim().startsWith('{') || content.trim().startsWith('[')) {
+              const json = JSON.parse(content);
+              parsed.sleep = parseGarminSleepJson(json);
+            } else {
+              parsed = parseGarminCsv(content);
+            }
+
+            if (!parsed.sleep.length && !parsed.activities.length) {
+              const msg = 'No Garmin sleep or run/swim rows found in ' + file.name + '.';
+              saveGarminMeta({ lastError: msg });
+              showToast(msg, false);
+              return;
+            }
+
+            const res = mergeGarminData(parsed, 'file');
+            showToast('Garmin file imported: ' + res.summary, res.totalChanges > 0);
+          } catch (err) {
+            const msg = 'Could not parse Garmin file: ' + (err && err.message ? err.message : 'Invalid format');
+            saveGarminMeta({ lastError: msg });
+            showToast(msg, false);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function bindSyncAndGarminEvents() {
+        // Account Sync Modal open/close
+        function openAccountModal() {
+          renderSyncUI();
+          document.getElementById('accountSyncModal').classList.add('open');
+        }
+        document.getElementById('hudSyncBtn').addEventListener('click', openAccountModal);
+        document.getElementById('openAccountModalBtn').addEventListener('click', openAccountModal);
+        document.getElementById('closeAccountModalBtn').addEventListener('click', function () {
+          document.getElementById('accountSyncModal').classList.remove('open');
+        });
+
+        // Saved Accounts Local Picker (fills email only, focuses password)
+        document.getElementById('savedAccountsList').addEventListener('click', function (e) {
+          const remBtn = e.target.closest('[data-remove-account]');
+          if (remBtn) {
+            removeSavedAccount(remBtn.dataset.removeAccount);
+            return;
+          }
+          const pickBtn = e.target.closest('[data-pick-account]');
+          if (pickBtn) {
+            document.getElementById('authEmailInput').value = pickBtn.dataset.pickAccount;
+            document.getElementById('authPasswordInput').focus();
+          }
+        });
+
+        // Supabase Auth Form (Sign In / Create Account / Sign Out / Sync Now)
+        document.getElementById('supabaseAuthForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const email = document.getElementById('authEmailInput').value.trim();
+          const pass = document.getElementById('authPasswordInput').value;
+          if (!email || !pass) return;
+          handleSupabaseSignIn(email, pass);
+        });
+        document.getElementById('authSignUpBtn').addEventListener('click', function () {
+          const email = document.getElementById('authEmailInput').value.trim();
+          const pass = document.getElementById('authPasswordInput').value;
+          if (!email || pass.length < 6) {
+            showToast('Enter a valid email and password (min 6 characters).', false);
+            return;
+          }
+          handleSupabaseSignUp(email, pass);
+        });
+        document.getElementById('authSignOutBtn').addEventListener('click', handleSupabaseSignOut);
+        document.getElementById('modalSyncNowBtn').addEventListener('click', function () { syncWithSupabase('manual'); });
+        document.getElementById('statusSyncNowBtn').addEventListener('click', function () { syncWithSupabase('manual'); });
+        ['statusConflictKeepLocalBtn', 'modalConflictKeepLocalBtn'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function () { resolveSyncConflict('local'); });
+        });
+        ['statusConflictLoadCloudBtn', 'modalConflictLoadCloudBtn'].forEach(function (id) {
+          document.getElementById(id).addEventListener('click', function () { resolveSyncConflict('cloud'); });
+        });
+
+        document.getElementById('saveSupabaseKeyBtn').addEventListener('click', function () {
+          const val = document.getElementById('supabaseAnonKeyInput').value.trim();
+          if (val && val.toLowerCase().includes('service_role')) {
+            showToast('Never use a service role key in the client. Use the public anon/publishable key only.', false);
+            return;
+          }
+          saveSupabaseAnonKey(val);
+          renderSyncUI();
+          showToast(val ? 'Custom Supabase public key override saved.' : 'Using built-in Supabase public key.', false);
+        });
+
+        // Garmin File Import (shared file input for both Sleep & Log tabs)
+        const garminFileInp = document.getElementById('garminFileInput');
+        document.getElementById('sleepGarminFileBtn').addEventListener('click', function () { garminFileInp.click(); });
+        document.getElementById('logGarminFileBtn').addEventListener('click', function () { garminFileInp.click(); });
+        garminFileInp.addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleGarminFileImport(file);
+          e.target.value = '';
+        });
+
+        // Garmin Manual Pull buttons
+        document.getElementById('sleepGarminPullBtn').addEventListener('click', function () { pullFromGarmin(false); });
+        document.getElementById('logGarminPullBtn').addEventListener('click', function () { pullFromGarmin(false); });
+
+        // Garmin Personal API Key Save/Clear (both tabs stay synced)
+        function bindGarminKeyPair(inputId, saveBtnId, clearBtnId) {
+          document.getElementById(saveBtnId).addEventListener('click', function () {
+            const val = document.getElementById(inputId).value.trim();
+            if (!val) {
+              showToast('Paste your Garmin Personal API Key first.', false);
+              return;
+            }
+            saveGarminApiKey(val);
+            saveGarminMeta({ lastError: '' });
+            showToast('Garmin key saved in this browser only. Auto-sync enabled.', false);
+            pullFromGarmin(false);
+          });
+          document.getElementById(clearBtnId).addEventListener('click', function () {
+            saveGarminApiKey('');
+            saveGarminMeta({ lastError: '' });
+            showToast('Garmin API key removed from this browser.', false);
+          });
+        }
+        bindGarminKeyPair('sleepGarminKeyInput', 'sleepGarminSaveKeyBtn', 'sleepGarminClearKeyBtn');
+        bindGarminKeyPair('logGarminKeyInput', 'logGarminSaveKeyBtn', 'logGarminClearKeyBtn');
+
+        // Automatic Garmin pull when returning to foreground
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') {
+            if (getGarminApiKey()) pullFromGarmin(true);
+            if (loadAuthSession()) syncWithSupabase('resume');
+          }
+        });
+        window.addEventListener('focus', function () {
+          if (getGarminApiKey()) pullFromGarmin(true);
+        });
+      }
 
       // ---------- INIT ----------
       loadState();
       bindEvents();
+      bindSyncAndGarminEvents();
       switchTab(state.ui.activeTab || 'quests');
       renderAll();
-      initAccountSync();
+      renderSyncUI();
+      renderGarminUI();
+      if (loadAuthSession()) {
+        syncWithSupabase('startup');
+      }
+      if (getGarminApiKey()) {
+        pullFromGarmin(true);
+      }
       checkScheduledAlerts();
       setInterval(function () {
         checkScheduledAlerts();
