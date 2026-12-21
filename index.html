@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#040711" />
+  <meta name="theme-color" content="#070910" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,7 +12,7 @@
   <title>SYSTEM // Hunter Training &amp; Nutrition HUD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: 'Hud Brackets';
@@ -47,28 +47,31 @@
       unicode-range: U+005B, U+005D;
     }
     :root {
-      --bg-void: #040711;
-      --bg-panel: rgba(10, 18, 38, 0.86);
-      --bg-panel-solid: #0a1226;
-      --bg-input: rgba(6, 12, 26, 0.92);
-      --cyan: #00D8FF;
-      --cyan-dim: rgba(0, 216, 255, 0.25);
-      --cyan-soft: rgba(0, 216, 255, 0.12);
-      --mint: #00FFA3;
-      --mint-dim: rgba(0, 255, 163, 0.22);
-      --crimson: #FF3B5C;
-      --crimson-dim: rgba(255, 59, 92, 0.22);
-      --amber: #FFB800;
-      --amber-dim: rgba(255, 184, 0, 0.22);
-      --text-main: #E6F4FF;
-      --text-muted: #82A4C7;
-      --text-dim: #4C6B8A;
-      --border-cyan: rgba(0, 216, 255, 0.65);
-      --glow-cyan: 0 0 16px rgba(0, 216, 255, 0.22);
-      --glow-mint: 0 0 16px rgba(0, 255, 163, 0.28);
-      --glow-crimson: 0 0 16px rgba(255, 59, 92, 0.28);
-      --font-head: 'Hud Brackets', 'Orbitron', 'Rajdhani', sans-serif;
-      --font-body: 'Rajdhani', system-ui, -apple-system, sans-serif;
+      --bg-void: #070910;
+      --bg-panel: linear-gradient(180deg, rgba(30, 23, 12, 0.78), rgba(14, 11, 6, 0.86));
+      --bg-panel-solid: #161108;
+      --bg-input: rgba(12, 9, 5, 0.86);
+      --gold: #E8C16A;
+      --gold-bright: #FCECC2;
+      --cyan: #E8C16A;
+      --sys-blue: #C99A3B;
+      --cyan-dim: rgba(232, 193, 106, 0.34);
+      --cyan-soft: rgba(212, 165, 68, 0.14);
+      --mint: #74D69E;
+      --mint-dim: rgba(116, 214, 158, 0.22);
+      --crimson: #E85555;
+      --crimson-dim: rgba(232, 85, 85, 0.22);
+      --amber: #F5B041;
+      --amber-dim: rgba(245, 176, 65, 0.22);
+      --text-main: #F3E9D2;
+      --text-muted: #C5A463;
+      --text-dim: #8D7445;
+      --border-cyan: rgba(232, 194, 108, 0.62);
+      --glow-cyan: 0 10px 26px rgba(0, 0, 0, 0.54), 0 0 16px rgba(218, 168, 68, 0.16);
+      --glow-mint: 0 10px 26px rgba(0, 0, 0, 0.54), 0 0 16px rgba(116, 214, 158, 0.2);
+      --glow-crimson: 0 10px 26px rgba(0, 0, 0, 0.54), 0 0 18px rgba(232, 85, 85, 0.26);
+      --font-head: 'Barlow Condensed', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       --nav-height: 68px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -2095,7 +2098,909 @@
       margin-bottom: 10px;
     }
 
+    .next-step-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--cyan);
+      background: linear-gradient(90deg, rgba(0, 216, 255, 0.1), rgba(10, 18, 38, 0.92));
+    }
+
+    .next-step-panel.is-ready {
+      border-left-color: var(--mint);
+      background: linear-gradient(90deg, rgba(0, 255, 163, 0.1), rgba(10, 18, 38, 0.92));
+    }
+
+    .next-step-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .next-step-kicker {
+      font-family: var(--font-head);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 2px;
+    }
+
+    .next-step-panel.is-ready .next-step-kicker {
+      color: var(--mint);
+    }
+
+    .next-step-text {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .next-step-actions {
+      flex-shrink: 0;
+    }
+
+    .prefill-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      background: rgba(0, 216, 255, 0.08);
+      border: 1px solid rgba(0, 216, 255, 0.25);
+      border-left: 3px solid var(--cyan);
+      border-radius: 2px;
+      padding: 6px 8px;
+      line-height: 1.35;
+    }
+
+    .set-compare-box {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+      background: rgba(4, 14, 30, 0.9);
+      border: 1px solid rgba(0, 216, 255, 0.35);
+      border-left: 3px solid var(--cyan);
+      border-radius: 2px;
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    .set-compare-box.is-pr {
+      border-color: rgba(0, 255, 163, 0.45);
+      border-left-color: var(--mint);
+      background: rgba(0, 255, 163, 0.08);
+    }
+
+    .set-compare-title {
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 2px;
+    }
+
+    .set-compare-box.is-pr .set-compare-title {
+      color: var(--mint);
+    }
+
+    .plan-day-row.is-selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(30, 144, 255, 0.25), 0 0 0 1px rgba(92, 214, 255, 0.38) inset;
+    }
+
+        /* =====================================================================
+       SOLO LEVELING MANHWA SYSTEM WINDOW LAYER (Translucent Gold/Amber)
+       ===================================================================== */
+    body {
+      background-color: #070910;
+      background-image:
+        radial-gradient(ellipse at 50% -8%, rgba(56, 78, 118, 0.26), transparent 56%),
+        radial-gradient(circle at 18% 36%, rgba(212, 165, 68, 0.06), transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(196, 146, 56, 0.05), transparent 48%);
+      background-size: 100% 100%;
+      background-attachment: fixed;
+      color: var(--text-main);
+    }
+
+    body::after { display: none; }
+
+    .app-shell {
+      border-left: 1px solid rgba(232, 194, 108, 0.14);
+      border-right: 1px solid rgba(232, 194, 108, 0.14);
+      background: rgba(7, 9, 16, 0.34);
+    }
+
+    /* Top System Header & Floating Timer Drawer */
+    .top-hud {
+      background: linear-gradient(180deg, rgba(24, 18, 10, 0.92), rgba(13, 10, 6, 0.9));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(232, 194, 108, 0.56);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), 0 1px 12px rgba(218, 168, 68, 0.14), inset 0 -1px 0 rgba(255, 232, 166, 0.2);
+    }
+
+    .sys-dot {
+      width: 6px;
+      height: 6px;
+      background: #FCECC2;
+      box-shadow: 0 0 8px rgba(232, 194, 108, 0.85);
+    }
+
+    .hud-sys-label {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #FCECC2;
+      text-shadow: 0 0 10px rgba(232, 194, 108, 0.5);
+    }
+
+    .streak-chip {
+      color: var(--mint);
+      text-shadow: 0 0 6px rgba(116, 214, 158, 0.35);
+    }
+
+    .hud-pill {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      padding: 5px 10px;
+      border-radius: 1px;
+      border: 1px solid rgba(232, 194, 108, 0.62);
+      background: rgba(34, 25, 12, 0.72);
+      color: #FCECC2;
+    }
+
+    .hud-pill:hover, .hud-pill:active {
+      background: rgba(218, 168, 68, 0.24);
+      border-color: #FCECC2;
+      box-shadow: 0 0 12px rgba(232, 194, 108, 0.3);
+    }
+
+    .hud-pill.mint {
+      border-color: rgba(116, 214, 158, 0.62);
+      color: #A9EBC4;
+      background: rgba(16, 36, 24, 0.64);
+    }
+
+    .hud-pill.mint:hover, .hud-pill.mint:active {
+      background: rgba(116, 214, 158, 0.2);
+      box-shadow: 0 0 12px rgba(116, 214, 158, 0.3);
+    }
+
+    .floating-timer-drawer {
+      background: linear-gradient(180deg, rgba(28, 21, 11, 0.96), rgba(14, 11, 6, 0.97));
+      border-color: rgba(232, 194, 108, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), 0 0 16px rgba(218, 168, 68, 0.2);
+    }
+
+    /* Floating Translucent Gold System Windows */
+    .hud-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(232, 194, 108, 0.56);
+      border-radius: 1px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.56),
+        0 0 18px rgba(218, 168, 68, 0.13),
+        inset 0 1px 0 rgba(255, 232, 166, 0.28),
+        inset 0 -1px 0 rgba(232, 194, 108, 0.2),
+        inset 0 0 24px rgba(206, 156, 62, 0.07);
+    }
+
+    .hud-panel::before,
+    .hud-panel::after {
+      width: 52%;
+      height: 1px;
+      border: none;
+      left: 24%;
+      right: auto;
+      background: linear-gradient(90deg, transparent, rgba(255, 234, 174, 0.85), transparent);
+      filter: drop-shadow(0 0 4px rgba(232, 194, 108, 0.65));
+    }
+
+    .hud-panel::before { top: -1px; bottom: auto; }
+    .hud-panel::after { bottom: -1px; top: auto; }
+
+    .hud-panel.alert-crimson {
+      border-color: rgba(232, 85, 85, 0.72);
+      background: linear-gradient(180deg, rgba(44, 14, 14, 0.82), rgba(20, 8, 8, 0.9));
+      box-shadow: var(--glow-crimson), inset 0 0 24px rgba(232, 85, 85, 0.12);
+    }
+
+    .hud-panel.alert-crimson::before,
+    .hud-panel.alert-crimson::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 130, 130, 0.9), transparent);
+      filter: drop-shadow(0 0 4px rgba(232, 85, 85, 0.7));
+    }
+
+    .hud-panel.alert-mint {
+      border-color: rgba(232, 194, 108, 0.74);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.56), 0 0 20px rgba(232, 194, 108, 0.22), inset 0 0 24px rgba(116, 214, 158, 0.08);
+    }
+
+    .hud-panel.alert-mint::before,
+    .hud-panel.alert-mint::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 236, 176, 0.92), transparent);
+    }
+
+    .hud-panel.alert-amber {
+      border-color: rgba(245, 176, 65, 0.72);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.56), 0 0 18px rgba(245, 176, 65, 0.2);
+    }
+
+    .hud-panel.alert-amber::before,
+    .hud-panel.alert-amber::after {
+      background: linear-gradient(90deg, transparent, rgba(255, 210, 120, 0.9), transparent);
+    }
+
+    .panel-header {
+      border-bottom: 1px solid rgba(232, 194, 108, 0.28);
+      box-shadow: none;
+      padding-bottom: 7px;
+      margin-bottom: 11px;
+    }
+
+    .panel-title {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+      color: #FCECC2;
+      text-shadow: 0 0 10px rgba(232, 194, 108, 0.42);
+    }
+
+    /* System Notification Windows with Boxed [!] Mark */
+    #systemAlertPanel {
+      border-top: 1px solid rgba(252, 224, 148, 0.85);
+      border-bottom: 1px solid rgba(232, 194, 108, 0.72);
+      background: linear-gradient(180deg, rgba(36, 27, 13, 0.84), rgba(16, 12, 6, 0.9));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 22px rgba(218, 168, 68, 0.18), inset 0 0 26px rgba(212, 165, 68, 0.09);
+    }
+
+    #systemAlertPanel .alert-code {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      line-height: 1.2;
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(232, 194, 108, 0.34);
+      color: #FCECC2;
+      text-shadow: 0 0 10px rgba(232, 194, 108, 0.5);
+    }
+
+    #systemAlertPanel .alert-code::before {
+      content: "!";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border: 1px solid rgba(252, 224, 148, 0.88);
+      color: #FFF7DF;
+      background: rgba(218, 168, 68, 0.16);
+      box-shadow: 0 0 8px rgba(232, 194, 108, 0.42), inset 0 0 4px rgba(255, 232, 166, 0.25);
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+      border-radius: 1px;
+    }
+
+    #systemAlertPanel.alert-crimson .alert-code {
+      color: #FFD6D6;
+      border-bottom-color: rgba(232, 85, 85, 0.4);
+      text-shadow: 0 0 10px rgba(232, 85, 85, 0.55);
+    }
+
+    #systemAlertPanel.alert-crimson .alert-code::before {
+      border-color: rgba(255, 128, 128, 0.9);
+      background: rgba(232, 85, 85, 0.22);
+      box-shadow: 0 0 8px rgba(232, 85, 85, 0.55);
+    }
+
+    #systemAlertPanel .alert-msg {
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: #F6ECD4;
+      text-shadow: none;
+    }
+
+    .next-step-panel {
+      border: 1px solid rgba(232, 194, 108, 0.62);
+      border-left: 2px solid #FCECC2;
+      background: linear-gradient(90deg, rgba(44, 33, 15, 0.82), rgba(18, 14, 7, 0.88));
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), 0 0 16px rgba(218, 168, 68, 0.14), inset 0 0 18px rgba(212, 165, 68, 0.08);
+    }
+
+    .next-step-panel.is-ready {
+      border-left-color: #FCECC2;
+      border-color: rgba(246, 214, 134, 0.78);
+      background: linear-gradient(90deg, rgba(52, 39, 17, 0.86), rgba(18, 14, 7, 0.9));
+    }
+
+    .next-step-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      color: #FCECC2;
+      text-shadow: 0 0 8px rgba(232, 194, 108, 0.45);
+    }
+
+    .next-step-kicker::before {
+      content: "!";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border: 1px solid rgba(252, 224, 148, 0.8);
+      background: rgba(218, 168, 68, 0.16);
+      color: #FFF7DF;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+      border-radius: 1px;
+    }
+
+    .next-step-panel.is-ready .next-step-kicker { color: #FFF7DF; }
+
+    .next-step-text {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: #EFE4C8;
+    }
+
+    .prefill-hint {
+      color: #F6E6BC;
+      background: rgba(36, 27, 13, 0.68);
+      border: 1px solid rgba(232, 194, 108, 0.42);
+      border-left: 2px solid #E8C16A;
+    }
+
+    .set-compare-box {
+      color: #F3E9D2;
+      background: linear-gradient(180deg, rgba(36, 27, 13, 0.88), rgba(16, 12, 6, 0.92));
+      border: 1px solid rgba(232, 194, 108, 0.62);
+      border-left: 2px solid #FCECC2;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(218, 168, 68, 0.16);
+    }
+
+    .set-compare-box.is-pr {
+      border-color: rgba(116, 214, 158, 0.72);
+      border-left-color: var(--mint);
+      background: linear-gradient(180deg, rgba(18, 38, 26, 0.88), rgba(12, 20, 14, 0.92));
+    }
+
+    .set-compare-title {
+      font-family: var(--font-head);
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      color: #FCECC2;
+      text-shadow: 0 0 8px rgba(232, 194, 108, 0.45);
+    }
+
+    /* Quests, Progress Bars, Date Nav & Fuel Presets */
+    .week-strip { border-top-color: rgba(232, 194, 108, 0.22); }
+
+    .day-cell {
+      background: rgba(18, 14, 7, 0.66);
+      border-color: rgba(232, 194, 108, 0.24);
+    }
+
+    .day-cell.today {
+      border-color: #FCECC2;
+      background: rgba(218, 168, 68, 0.16);
+      box-shadow: 0 0 10px rgba(232, 194, 108, 0.24);
+    }
+
+    .protein-big {
+      font-family: var(--font-head);
+      color: #FCECC2;
+      text-shadow: 0 0 12px rgba(232, 194, 108, 0.42);
+    }
+
+    .protein-big.hit {
+      color: var(--mint);
+      text-shadow: 0 0 12px rgba(116, 214, 158, 0.4);
+    }
+
+    .progress-track {
+      background: rgba(12, 9, 5, 0.85);
+      border-color: rgba(232, 194, 108, 0.34);
+    }
+
+    .progress-target-zone {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(232, 194, 108, 0.14) 0px,
+        rgba(232, 194, 108, 0.14) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #B8872E, #E8C16A 70%, #FCECC2);
+      box-shadow: 0 0 10px rgba(232, 194, 108, 0.45);
+    }
+
+    .progress-fill.floor-hit {
+      background: linear-gradient(90deg, #4AA874, #74D69E 65%, #D8F5C8);
+      box-shadow: 0 0 10px rgba(116, 214, 158, 0.42);
+    }
+
+    .surplus-row,
+    .hidden-restore-box,
+    .plan-progression-box,
+    .chart-card,
+    .readout-box,
+    .target-beat-box,
+    .phase-card,
+    .schedule-row,
+    .advice-item,
+    .saved-account-row,
+    .ics-primary-box {
+      background: rgba(20, 15, 8, 0.74);
+      border-color: rgba(232, 194, 108, 0.32);
+    }
+
+    .toggle-btn.achieved {
+      background: rgba(116, 214, 158, 0.16);
+      border-color: rgba(116, 214, 158, 0.75);
+      color: #DDF8E8;
+      box-shadow: 0 0 10px rgba(116, 214, 158, 0.25);
+    }
+
+    .day-nav-btn,
+    .icon-btn {
+      background: rgba(26, 20, 10, 0.8);
+      border-color: rgba(232, 194, 108, 0.44);
+      color: #FCECC2;
+    }
+
+    .preset-btn {
+      background: rgba(24, 18, 9, 0.76);
+      border-color: rgba(232, 194, 108, 0.36);
+      color: #F3E9D2;
+    }
+
+    .preset-btn:hover, .preset-btn:active,
+    .preset-card .preset-btn:hover, .preset-card .preset-btn:active {
+      background: rgba(218, 168, 68, 0.2);
+      border-color: #FCECC2;
+    }
+
+    .preset-card.custom-preset { border-color: rgba(245, 176, 65, 0.52); }
+    .preset-card-actions { border-top-color: rgba(232, 194, 108, 0.22); }
+
+    /* Train Now, Logger, Timer & Sleep Components */
+    .ex-why {
+      border-left-color: #E8C16A;
+      background: rgba(218, 168, 68, 0.08);
+    }
+
+    .ex-metrics {
+      border-top-color: rgba(232, 194, 108, 0.22);
+      border-bottom-color: rgba(232, 194, 108, 0.22);
+    }
+
+    .timer-clock {
+      color: #FCECC2;
+      text-shadow: 0 0 12px rgba(232, 194, 108, 0.45);
+    }
+
+    .timer-clock.done {
+      color: var(--mint);
+      text-shadow: 0 0 12px rgba(116, 214, 158, 0.45);
+    }
+
+    .timer-bar,
+    .bench-bar {
+      background: linear-gradient(90deg, #B8872E, #E8C16A 70%, #FCECC2);
+      box-shadow: 0 0 10px rgba(232, 194, 108, 0.42);
+    }
+
+    .circadian-bar {
+      border-color: rgba(232, 194, 108, 0.34);
+      background: rgba(14, 11, 6, 0.86);
+    }
+
+    .circadian-seg { border-right-color: rgba(14, 11, 6, 0.7); }
+    .circadian-seg.seg-focus { background: rgba(232, 194, 108, 0.78); }
+    .circadian-seg.seg-peak { background: rgba(116, 214, 158, 0.78); }
+    .circadian-needle::after { background: #FCECC2; color: #120E06; }
+
+    .chart-empty,
+    .empty-state {
+      border-color: rgba(232, 194, 108, 0.24);
+      color: var(--text-dim);
+    }
+
+    .divider-line { background: rgba(232, 194, 108, 0.22); }
+
+    .sync-chip.syncing {
+      border-color: rgba(232, 194, 108, 0.7);
+      color: #FCECC2;
+      background: rgba(218, 168, 68, 0.16);
+    }
+
+    .sync-chip.synced {
+      border-color: rgba(116, 214, 158, 0.65);
+      color: #A9EBC4;
+      background: rgba(116, 214, 158, 0.14);
+    }
+
+    /* Status Window Layout (Manhwa STATUS panel) */
+    #tab-status .hud-panel {
+      border-top: 1px solid rgba(252, 224, 148, 0.72);
+    }
+
+    #hunterStatusWindow {
+      background: linear-gradient(180deg, rgba(36, 27, 13, 0.84), rgba(16, 12, 6, 0.92));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 24px rgba(218, 168, 68, 0.2), inset 0 1px 0 rgba(255, 234, 174, 0.34), inset 0 0 30px rgba(212, 165, 68, 0.1);
+    }
+
+    #hunterStatusWindow .panel-header {
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(232, 194, 108, 0.45);
+    }
+
+    #hunterStatusWindow .panel-title {
+      font-family: var(--font-head);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #FFF7DF;
+      text-shadow: 0 0 14px rgba(232, 194, 108, 0.65);
+    }
+
+    .stat-tile {
+      background: linear-gradient(180deg, rgba(30, 23, 12, 0.82), rgba(14, 11, 6, 0.9));
+      border: 1px solid rgba(232, 194, 108, 0.42);
+      box-shadow: inset 0 0 14px rgba(206, 156, 62, 0.08);
+      border-radius: 1px;
+    }
+
+    .stat-val {
+      font-family: var(--font-head);
+      font-size: 24px;
+      letter-spacing: 0.04em;
+      color: #FFF6DE;
+      text-shadow: 0 0 10px rgba(232, 194, 108, 0.42);
+    }
+
+    .stat-lbl {
+      color: var(--text-muted);
+      letter-spacing: 0.09em;
+    }
+
+    .bench-card,
+    .exercise-card,
+    .log-item,
+    .preset-card,
+    .plan-day-row,
+    .library-row,
+    .sync-status-card,
+    .garmin-status-box {
+      background: rgba(22, 17, 9, 0.74);
+      border-color: rgba(232, 194, 108, 0.34);
+      box-shadow: inset 0 0 14px rgba(206, 156, 62, 0.06);
+    }
+
+    .plan-day-row.is-today,
+    .plan-day-row.is-selected {
+      border-color: rgba(252, 224, 148, 0.78);
+      background: rgba(46, 35, 16, 0.72);
+      box-shadow: 0 0 12px rgba(218, 168, 68, 0.16);
+    }
+
+    .plan-day-row.is-done { border-color: rgba(116, 214, 158, 0.48); }
+
+    /* Inputs, Buttons, Chips & Badges */
+    .sys-input, .sys-select, .sys-textarea {
+      background: var(--bg-input);
+      border: 1px solid rgba(232, 194, 108, 0.36);
+      color: #F6ECD4;
+      border-radius: 1px;
+    }
+
+    .sys-input:focus, .sys-select:focus, .sys-textarea:focus {
+      border-color: #FCECC2;
+      box-shadow: 0 0 12px rgba(232, 194, 108, 0.28), inset 0 0 8px rgba(212, 165, 68, 0.14);
+    }
+
+    .sys-btn {
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      border-radius: 1px;
+      background: rgba(28, 21, 10, 0.78);
+      border: 1px solid rgba(232, 194, 108, 0.56);
+      color: #F6ECD4;
+      text-shadow: 0 0 6px rgba(232, 194, 108, 0.28);
+    }
+
+    .sys-btn:hover, .sys-btn:active {
+      background: rgba(218, 168, 68, 0.22);
+      border-color: #FCECC2;
+      box-shadow: 0 0 12px rgba(232, 194, 108, 0.28);
+    }
+
+    .sys-btn.primary {
+      background: linear-gradient(180deg, rgba(218, 168, 68, 0.3), rgba(132, 96, 32, 0.48));
+      border-color: #FCECC2;
+      color: #FFF9E8;
+      box-shadow: 0 0 14px rgba(218, 168, 68, 0.26), inset 0 0 10px rgba(255, 232, 166, 0.14);
+    }
+
+    .sys-btn.primary:hover, .sys-btn.primary:active {
+      background: linear-gradient(180deg, rgba(232, 194, 108, 0.42), rgba(156, 114, 40, 0.62));
+      box-shadow: 0 0 18px rgba(232, 194, 108, 0.4);
+    }
+
+    .sys-btn.mint {
+      background: linear-gradient(180deg, rgba(84, 178, 126, 0.24), rgba(28, 72, 48, 0.48));
+      border-color: rgba(116, 214, 158, 0.76);
+      color: #DDF8E8;
+    }
+
+    .sys-btn.mint:hover, .sys-btn.mint:active {
+      background: linear-gradient(180deg, rgba(116, 214, 158, 0.34), rgba(38, 92, 62, 0.58));
+      box-shadow: 0 0 14px rgba(116, 214, 158, 0.3);
+    }
+
+    .sys-btn.crimson {
+      background: linear-gradient(180deg, rgba(232, 85, 85, 0.26), rgba(102, 24, 24, 0.5));
+      border-color: rgba(242, 118, 118, 0.8);
+      color: #FFE4E4;
+    }
+
+    .sys-btn.amber {
+      background: linear-gradient(180deg, rgba(245, 176, 65, 0.24), rgba(120, 78, 18, 0.48));
+      border-color: rgba(245, 176, 65, 0.78);
+      color: #FFF0CF;
+    }
+
+    .filter-chip {
+      font-family: var(--font-head);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      border-radius: 1px;
+      background: rgba(22, 17, 9, 0.78);
+      border-color: rgba(232, 194, 108, 0.34);
+      color: #D8BE86;
+    }
+
+    .filter-chip.active {
+      background: rgba(218, 168, 68, 0.26);
+      border-color: #FCECC2;
+      color: #FFF9E8;
+      box-shadow: 0 0 12px rgba(218, 168, 68, 0.28);
+    }
+
+    .filter-chip.active-mint {
+      background: rgba(116, 214, 158, 0.2);
+      border-color: rgba(116, 214, 158, 0.75);
+      color: #DDF8E8;
+    }
+
+    .badge {
+      font-family: var(--font-head);
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      border-radius: 1px;
+      background: rgba(46, 35, 16, 0.72);
+      border-color: rgba(232, 194, 108, 0.58);
+      color: #FCECC2;
+    }
+
+    .badge.mint {
+      background: rgba(22, 48, 32, 0.72);
+      border-color: rgba(116, 214, 158, 0.65);
+      color: #B8F2CE;
+    }
+
+    /* Bottom Navigation Dock */
+    .bottom-nav {
+      background: linear-gradient(180deg, rgba(22, 17, 9, 0.94), rgba(11, 9, 5, 0.98));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(232, 194, 108, 0.56);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.6), 0 -1px 12px rgba(218, 168, 68, 0.14);
+    }
+
+    .nav-btn {
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #A68A52;
+    }
+
+    .nav-btn.active {
+      color: #FFF6DE;
+      background: linear-gradient(180deg, rgba(232, 194, 108, 0.2), transparent);
+      text-shadow: 0 0 10px rgba(232, 194, 108, 0.65);
+    }
+
+    .nav-btn.active::before {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #FCECC2, transparent);
+      box-shadow: 0 0 10px rgba(232, 194, 108, 0.75);
+    }
+
+    /* Floating System Toast & Modals */
+    .toast-bar {
+      background: linear-gradient(180deg, rgba(34, 25, 12, 0.95), rgba(16, 12, 6, 0.97));
+      border: 1px solid rgba(252, 224, 148, 0.78);
+      border-radius: 1px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 18px rgba(218, 168, 68, 0.28);
+    }
+
+    .toast-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: #F6ECD4;
+    }
+
+    .toast-msg::before {
+      content: "!";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border: 1px solid rgba(252, 224, 148, 0.85);
+      background: rgba(218, 168, 68, 0.18);
+      color: #FFF7DF;
+      font-family: var(--font-head);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .modal-backdrop { background: rgba(5, 6, 11, 0.82); }
+
+    .modal-box {
+      background: linear-gradient(180deg, rgba(36, 27, 13, 0.94), rgba(16, 12, 6, 0.97));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(252, 224, 148, 0.82);
+      border-radius: 1px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.78), 0 0 32px rgba(218, 168, 68, 0.3), inset 0 1px 0 rgba(255, 234, 174, 0.35), inset 0 0 26px rgba(212, 165, 68, 0.1);
+    }
+
+    .modal-box::before,
+    .modal-box::after {
+      content: "";
+      position: absolute;
+      left: 20%;
+      width: 60%;
+      height: 1px;
+      border: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 236, 176, 0.92), transparent);
+      filter: drop-shadow(0 0 5px rgba(232, 194, 108, 0.75));
+      pointer-events: none;
+    }
+
+    .modal-box::before { top: -1px; bottom: auto; }
+    .modal-box::after { bottom: -1px; top: auto; }
+
+    .modal-box.level-up {
+      border-color: #FCECC2;
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.8), 0 0 38px rgba(232, 194, 108, 0.42), inset 0 0 28px rgba(232, 194, 108, 0.14);
+    }
+
     .hidden { display: none !important; }
+
+    /* Closer manhwa system windows: storm-blue void, translucent gold glass */
+    html, body {
+      background-color: #0a1424;
+    }
+    body {
+      background-color: #0a1424;
+      background-image:
+        radial-gradient(ellipse at 50% -10%, rgba(92, 128, 176, 0.42), transparent 58%),
+        radial-gradient(ellipse at 12% 40%, rgba(48, 78, 122, 0.34), transparent 46%),
+        radial-gradient(ellipse at 88% 78%, rgba(36, 62, 104, 0.32), transparent 50%),
+        linear-gradient(180deg, #102038 0%, #0a1424 42%, #08101c 100%);
+      background-size: 100% 100%;
+      background-attachment: fixed;
+    }
+    .app-shell {
+      background: transparent;
+      border-left-color: rgba(232, 194, 108, 0.18);
+      border-right-color: rgba(232, 194, 108, 0.18);
+    }
+    .top-hud, .bottom-nav {
+      background: linear-gradient(180deg, rgba(18, 32, 54, 0.55), rgba(10, 18, 32, 0.62));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(232, 194, 108, 0.42);
+    }
+    .hud-panel,
+    .hud-panel.alert-mint,
+    .hud-panel.alert-amber,
+    #systemAlertPanel,
+    .next-step-panel,
+    .stat-tile,
+    .bench-card,
+    .exercise-card,
+    .log-item,
+    .plan-day-row,
+    .modal-box,
+    .toast-bar,
+    .floating-timer-drawer {
+      background: linear-gradient(180deg, rgba(28, 46, 74, 0.38), rgba(12, 22, 40, 0.46));
+      border-color: rgba(236, 206, 132, 0.72);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.38),
+        0 0 18px rgba(232, 194, 108, 0.16),
+        inset 0 1px 0 rgba(255, 236, 186, 0.34),
+        inset 0 -1px 0 rgba(232, 194, 108, 0.18);
+    }
+    .sys-input, .sys-select, select, input, textarea {
+      background: rgba(8, 16, 30, 0.42);
+      border-color: rgba(232, 194, 108, 0.42);
+      color: #F6E7C1;
+    }
+    .calorie-stat-box {
+      background: rgba(12, 22, 40, 0.42);
+      border-color: rgba(236, 206, 132, 0.55);
+    }
+    .hud-pill {
+      background: rgba(16, 28, 48, 0.45);
+    }
+
+
+    /* Override more specific brown surfaces so every window is blue-gold glass */
+    #systemAlertPanel,
+    #hunterStatusWindow,
+    .next-step-panel,
+    .next-step-panel.is-ready,
+    .stat-tile,
+    .plan-day-row.is-today,
+    .plan-day-row.is-selected,
+    .prefill-hint,
+    .set-compare-box,
+    .filter-chip,
+    .bottom-nav,
+    .toast-bar,
+    .modal-box,
+    .garmin-status-box,
+    .sync-status-card,
+    .preset-card,
+    .library-row {
+      background: linear-gradient(180deg, rgba(28, 46, 74, 0.40), rgba(12, 22, 40, 0.48));
+      border-color: rgba(236, 206, 132, 0.72);
+    }
+
   </style>
 </head>
 <body>
@@ -2157,6 +3062,16 @@
           <div class="strip-legend">
             <span><i class="dot p-hit"></i> <span id="weekStripProteinLegend">100g+ P</span></span>
             <span><i class="dot t-hit"></i> Trained</span>
+          </div>
+        </div>
+
+        <div class="hud-panel next-step-panel" id="questsNextStepPanel">
+          <div class="next-step-copy">
+            <div class="next-step-kicker">[NEXT DIRECTIVE // FUEL]</div>
+            <div class="next-step-text" id="questsNextStepText">Log your next meal to push toward your daily protein target.</div>
+          </div>
+          <div class="next-step-actions">
+            <button type="button" class="sys-btn sm primary" id="questsNextStepBtn">LOG MEAL</button>
           </div>
         </div>
 
@@ -2245,8 +3160,10 @@
           <form id="customMealForm" style="display:flex; flex-direction:column; gap:8px;">
             <div>
               <label class="field-label" for="customMealName">MEAL NAME</label>
-              <input type="text" id="customMealName" class="sys-input" placeholder="e.g. Pork 200g" required />
+              <input type="text" id="customMealName" list="mealNameSuggestions" class="sys-input" placeholder="e.g. Pork 200g" required />
+              <datalist id="mealNameSuggestions"></datalist>
             </div>
+            <div id="mealPrefillHint" class="prefill-hint hidden"></div>
             <div class="form-grid-2">
               <div>
                 <label class="field-label" for="customMealProtein">PROTEIN (G)</label>
@@ -2281,6 +3198,16 @@
 
       <!-- ==================== TAB 2: TRAIN NOW ==================== -->
       <section id="tab-train" class="tab-view" aria-label="Train Now Recommender">
+        <div class="hud-panel next-step-panel" id="trainNextStepPanel">
+          <div class="next-step-copy">
+            <div class="next-step-kicker">[NEXT DIRECTIVE // INSTANCE]</div>
+            <div class="next-step-text" id="trainNextStepText">Today's planned session is preselected. Load your first set to begin.</div>
+          </div>
+          <div class="next-step-actions">
+            <button type="button" class="sys-btn sm primary" id="trainNextStepBtn">LOG FIRST SET</button>
+          </div>
+        </div>
+
         <div class="hud-panel" id="weeklyPlanPanel">
           <div class="panel-header">
             <h2 class="panel-title">[WEEKLY PLAN // MON–SUN]</h2>
@@ -2386,6 +3313,16 @@
           </div>
         </div>
 
+        <div class="hud-panel next-step-panel" id="logNextStepPanel">
+          <div class="next-step-copy">
+            <div class="next-step-kicker">[NEXT DIRECTIVE // ACTIVE SET]</div>
+            <div class="next-step-text" id="logNextStepText">Jump straight to the set logger — fields auto-fill from your last set.</div>
+          </div>
+          <div class="next-step-actions">
+            <button type="button" class="sys-btn sm primary" id="logNextStepBtn">LOG SET</button>
+          </div>
+        </div>
+
         <!-- Sticky HUD Rest Countdown Timer -->
         <div class="hud-panel" id="logTimerPanel">
           <div class="panel-header" style="margin-bottom:6px;">
@@ -2431,6 +3368,8 @@
             <span id="targetToBeatText" class="text-muted">Select an exercise to view previous best</span>
             <span id="livePrBadge" class="badge mint hidden">NEW PR</span>
           </div>
+          <div id="loadedPrescriptionBox" class="prefill-hint hidden" style="margin-bottom:8px;"></div>
+          <div id="lastSetComparisonBox" class="set-compare-box hidden" style="margin-bottom:10px;"></div>
 
           <!-- STRENGTH FORM -->
           <form id="strengthLogForm" style="display:flex; flex-direction:column; gap:8px;">
@@ -2579,6 +3518,16 @@
 
       <!-- ==================== TAB 4: SLEEP & CIRCADIAN ==================== -->
       <section id="tab-sleep" class="tab-view" aria-label="Circadian Rhythm, Sleep and Schedule">
+        <div class="hud-panel next-step-panel" id="sleepNextStepPanel">
+          <div class="next-step-copy">
+            <div class="next-step-kicker">[NEXT DIRECTIVE // RECOVERY]</div>
+            <div class="next-step-text" id="sleepNextStepText">Check your prefilled sleep record and lock in last night's recovery.</div>
+          </div>
+          <div class="next-step-actions">
+            <button type="button" class="sys-btn sm primary" id="sleepNextStepBtn">LOG SLEEP</button>
+          </div>
+        </div>
+
         <!-- Live Circadian Rhythm Phase -->
         <div class="hud-panel" id="circadianPanel">
           <div class="panel-header">
@@ -2599,8 +3548,8 @@
           <div class="strip-legend" style="justify-content:flex-start; flex-wrap:wrap; gap:8px;">
             <span><i class="dot" style="background:rgba(65,95,220,0.85);"></i> Sleep</span>
             <span><i class="dot" style="background:rgba(255,184,0,0.85);"></i> Light Anchor</span>
-            <span><i class="dot" style="background:rgba(0,216,255,0.85);"></i> Deep Focus</span>
-            <span><i class="dot" style="background:rgba(0,255,163,0.85);"></i> Peak Train</span>
+            <span><i class="dot" style="background:rgba(232,194,108,0.88);"></i> Deep Focus</span>
+            <span><i class="dot" style="background:rgba(116,214,158,0.88);"></i> Peak Train</span>
             <span><i class="dot" style="background:rgba(155,89,255,0.85);"></i> Wind-Down</span>
           </div>
         </div>
@@ -2648,6 +3597,7 @@
           </div>
 
           <form id="sleepLogForm" style="display:flex; flex-direction:column; gap:8px;">
+            <div id="sleepPrefillHint" class="prefill-hint hidden"></div>
             <div class="sleep-when">
               <div class="span-2">
                 <label class="field-label" for="sleepDateInput">DATE</label>
@@ -2752,7 +3702,7 @@
         </div>
 
         <!-- Hunter Rank & Streaks -->
-        <div class="hud-panel">
+        <div class="hud-panel" id="hunterStatusWindow">
           <div class="panel-header">
             <h2 class="panel-title">[HUNTER STATUS &amp; STREAKS]</h2>
             <span class="badge mint" id="hunterRankBadge">C-RANK</span>
@@ -6000,7 +6950,7 @@ function buildSvgLineChart(points, opts) {
           return padT + plotH - ratio * plotH;
         };
 
-        const strokeColor = opts.color || '#00D8FF';
+        const strokeColor = opts.color || '#E8C16A';
         const fmt = opts.formatVal || function (v) { return String(Math.round(v)); };
 
         let svg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + escapeHtml(opts.title) + '">';
@@ -6009,16 +6959,16 @@ function buildSvgLineChart(points, opts) {
         [0, 0.5, 1].forEach(function (frac) {
           const y = (padT + frac * plotH).toFixed(1);
           const v = maxV - frac * (maxV - minV);
-          svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="rgba(0,216,255,0.12)" stroke-width="1" />';
-          svg += '<text x="' + (padL - 4) + '" y="' + (Number(y) + 3) + '" text-anchor="end" fill="#82A4C7" font-family="JetBrains Mono, monospace" font-size="8.5">' + escapeHtml(fmt(v)) + '</text>';
+          svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="rgba(232,194,108,0.14)" stroke-width="1" />';
+          svg += '<text x="' + (padL - 4) + '" y="' + (Number(y) + 3) + '" text-anchor="end" fill="#C5A463" font-family="JetBrains Mono, monospace" font-size="8.5">' + escapeHtml(fmt(v)) + '</text>';
         });
 
         // Optional reference / target line
         if (opts.refLine != null && isFinite(opts.refLine)) {
           const ry = mapY(opts.refLine).toFixed(1);
-          svg += '<line x1="' + padL + '" y1="' + ry + '" x2="' + (W - padR) + '" y2="' + ry + '" stroke="rgba(0,255,163,0.55)" stroke-width="1" stroke-dasharray="3,3" />';
+          svg += '<line x1="' + padL + '" y1="' + ry + '" x2="' + (W - padR) + '" y2="' + ry + '" stroke="rgba(116,214,158,0.55)" stroke-width="1" stroke-dasharray="3,3" />';
           if (opts.refLabel) {
-            svg += '<text x="' + (W - padR - 2) + '" y="' + (Number(ry) - 3) + '" text-anchor="end" fill="#00FFA3" font-family="JetBrains Mono, monospace" font-size="8">' + escapeHtml(opts.refLabel) + '</text>';
+            svg += '<text x="' + (W - padR - 2) + '" y="' + (Number(ry) - 3) + '" text-anchor="end" fill="#74D69E" font-family="JetBrains Mono, monospace" font-size="8">' + escapeHtml(opts.refLabel) + '</text>';
           }
         }
 
@@ -6049,7 +6999,7 @@ function buildSvgLineChart(points, opts) {
         xIndices.forEach(function (idx) {
           const x = mapX(idx).toFixed(1);
           const anchor = points.length === 1 ? 'middle' : (idx === 0 ? 'start' : (idx === points.length - 1 ? 'end' : 'middle'));
-          svg += '<text x="' + x + '" y="' + (H - 5) + '" text-anchor="' + anchor + '" fill="#82A4C7" font-family="JetBrains Mono, monospace" font-size="8.5">' + escapeHtml(formatShortDate(points[idx].date)) + '</text>';
+          svg += '<text x="' + x + '" y="' + (H - 5) + '" text-anchor="' + anchor + '" fill="#C5A463" font-family="JetBrains Mono, monospace" font-size="8.5">' + escapeHtml(formatShortDate(points[idx].date)) + '</text>';
         });
 
         svg += '</svg>';
@@ -6178,7 +7128,7 @@ function renderProgressCharts() {
             title: 'PULL-UPS (REPS)',
             dir: '↑ HIGHER IS BETTER' + (benchMap.pullups ? ' • GOAL ' + benchMap.pullups.target : ''),
             points: pullupPts,
-            color: '#00D8FF',
+            color: '#E8C16A',
             floorZero: true,
             refLine: benchMap.pullups ? benchMap.pullups.target : null,
             refLabel: benchMap.pullups ? ('GOAL ' + benchMap.pullups.target) : null,
@@ -6189,7 +7139,7 @@ function renderProgressCharts() {
             title: 'BARBELL BENCH (KG)',
             dir: '↑ HIGHER IS BETTER' + (benchMap.bench ? ' • GOAL ' + benchMap.bench.target + 'KG' : ''),
             points: benchPts,
-            color: '#00D8FF',
+            color: '#E8C16A',
             floorZero: false,
             refLine: null,
             formatVal: function (v) { return Number(v).toFixed(0) + 'kg'; },
@@ -6433,11 +7383,15 @@ function renderWeeklyPlan() {
         noteBox.textContent = plan.progressionNote || 'Beat current targets to progress next week.';
         noteBox.classList.toggle('hold', !plan.progressed);
 
+        const selectedIdx = typeof state.ui.selectedPlanDayIndex === 'number'
+          ? state.ui.selectedPlanDayIndex
+          : (plan.days.find(function (d) { return d.date === todayStr; }) || {}).dayIndex;
         const listEl = document.getElementById('weeklyPlanList');
         listEl.innerHTML = plan.days.map(function (d) {
           const isToday = d.date === todayStr;
           const isRest = d.type === 'REST';
-          const rowCls = (isToday ? 'is-today ' : '') + (d.done ? 'is-done ' : '') + (isRest ? 'is-rest' : '');
+          const isSelected = d.dayIndex === selectedIdx;
+          const rowCls = (isToday ? 'is-today ' : '') + (isSelected ? 'is-selected ' : '') + (d.done ? 'is-done ' : '') + (isRest ? 'is-rest' : '');
           const badgeCls = d.done ? 'mint' : (isRest ? '' : 'amber');
           return '<div class="plan-day-row ' + rowCls + '">' +
             '<div class="plan-day-main">' +
@@ -6446,12 +7400,13 @@ function renderWeeklyPlan() {
                 '<span class="badge ' + badgeCls + '">' + escapeHtml(d.type) + '</span>' +
                 '<span>' + escapeHtml(d.title) + '</span>' +
                 (isToday ? '<span class="badge">TODAY</span>' : '') +
+                (isSelected && !isRest ? '<span class="badge mint">ACTIVE</span>' : '') +
               '</div>' +
               '<div class="plan-day-target">' + escapeHtml(d.targetText) + '</div>' +
             '</div>' +
             '<div class="plan-day-actions">' +
               '<div class="plan-day-top-actions">' +
-                (!isRest ? '<button type="button" class="icon-btn xs" data-plan-env="' + d.env + '" title="Load in Train Now">LOAD</button>' : '') +
+                (!isRest ? '<button type="button" class="icon-btn xs" data-plan-env="' + d.env + '" data-plan-index="' + d.dayIndex + '" title="Load in Train Now">LOAD</button>' : '') +
                 '<button type="button" class="icon-btn xs" data-plan-edit="' + d.dayIndex + '" title="Change planned session">EDIT</button>' +
               '</div>' +
               '<button type="button" class="toggle-btn ' + (d.done ? 'achieved' : '') + '" data-plan-done="' + d.dayIndex + '" style="padding:4px 7px; font-size:10px;">' + (d.done ? 'DONE ✓' : 'MARK') + '</button>' +
@@ -6721,6 +7676,26 @@ function renderQuestsTab() {
           }).join('');
         }
 
+        populateMealDatalist();
+        const questsNextPanel = document.getElementById('questsNextStepPanel');
+        const questsNextText = document.getElementById('questsNextStepText');
+        const questsNextBtn = document.getElementById('questsNextStepBtn');
+        if (questsNextPanel && questsNextText && questsNextBtn) {
+          if (protein >= floor && dayData.surplusHit) {
+            questsNextPanel.classList.add('is-ready');
+            questsNextText.textContent = protein + 'g logged and surplus secured. Add another fuel entry anytime.';
+            questsNextBtn.textContent = 'ADD FUEL';
+          } else if (protein >= floor) {
+            questsNextPanel.classList.add('is-ready');
+            questsNextText.textContent = floor + 'g floor cleared (' + protein + 'g). Log a carb/fruit meal or mark surplus.';
+            questsNextBtn.textContent = 'LOG MEAL';
+          } else {
+            questsNextPanel.classList.remove('is-ready');
+            questsNextText.textContent = remToFloor + 'g protein remaining to floor (' + remToPeak + 'g to peak). Log your next meal.';
+            questsNextBtn.textContent = 'LOG MEAL';
+          }
+        }
+
         // Selected Day's Logged Meals (with in-place EDIT + delete)
         const listEl = document.getElementById('todayMealsList');
         document.getElementById('todayMealCount').textContent = dayData.meals.length + (dayData.meals.length === 1 ? ' ENTRY' : ' ENTRIES');
@@ -6797,6 +7772,9 @@ function renderLogTab() {
             '</div>';
           }).join('');
         }
+
+        refreshLogNextStepPanel();
+        syncLoadedPrescriptionVisibility();
 
         const noteEl = document.getElementById('sessionNoteInput');
         if (document.activeElement !== noteEl) {
@@ -7019,6 +7997,67 @@ function renderLogTab() {
       let logMode = 'strength';
       let editingSetId = null;
       let selectedDate = getLocalDateStr();
+      let lastPrefilledStrengthEx = '';
+      let lastPrefilledCardioAct = '';
+      let strengthPatternManuallySet = false;
+      let lastPrefilledMealName = '';
+      let customMealNotesTouched = false;
+      let lastTrainTopRecommendation = null;
+      let lastLoadedExerciseName = '';
+      const sleepFormDirty = { date: false, bed: false, wake: false, quality: false };
+
+      function refreshLogNextStepPanel() {
+        const logNextPanel = document.getElementById('logNextStepPanel');
+        const logNextText = document.getElementById('logNextStepText');
+        const logNextBtn = document.getElementById('logNextStepBtn');
+        if (!logNextPanel || !logNextText || !logNextBtn) return;
+        const curStrName = (document.getElementById('strExerciseInput').value || '').trim();
+        const curCarName = (document.getElementById('cardioActivityInput').value || '').trim();
+        const activeExName = logMode === 'cardio' ? curCarName : curStrName;
+        const latestLogged = state.workouts.slice().sort(function (a, b) { return b.ts - a.ts; })[0] || null;
+        if (editingSetId && activeExName) {
+          logNextPanel.classList.add('is-ready');
+          logNextText.textContent = 'Editing: ' + activeExName + ' — adjust values and update your set.';
+          logNextBtn.textContent = logMode === 'cardio' ? 'UPDATE SPLIT' : 'UPDATE SET';
+        } else if (activeExName) {
+          logNextPanel.classList.add('is-ready');
+          logNextText.textContent = 'Ready: ' + activeExName + ' — review prefilled values and log your set.';
+          logNextBtn.textContent = logMode === 'cardio' ? 'LOG SPLIT' : 'LOG SET';
+        } else if (latestLogged) {
+          logNextPanel.classList.remove('is-ready');
+          logNextText.textContent = 'Jump to logger or continue from last logged: ' + latestLogged.exercise + '.';
+          logNextBtn.textContent = 'LOG SET';
+        } else {
+          logNextPanel.classList.remove('is-ready');
+          logNextText.textContent = 'Pick an exercise to auto-fill from your last set and start the rest timer.';
+          logNextBtn.textContent = 'LOG SET';
+        }
+      }
+
+      function syncLoadedPrescriptionVisibility() {
+        const prescBox = document.getElementById('loadedPrescriptionBox');
+        if (!prescBox) return;
+        const curStrName = (document.getElementById('strExerciseInput').value || '').trim();
+        const curCarName = (document.getElementById('cardioActivityInput').value || '').trim();
+        const activeExName = logMode === 'cardio' ? curCarName : curStrName;
+        if (editingSetId || !lastLoadedExerciseName || activeExName.toLowerCase() !== lastLoadedExerciseName.toLowerCase()) {
+          prescBox.classList.add('hidden');
+        }
+      }
+
+      function ensureTodayWeeklyPlanPreselected() {
+        ensureCurrentWeeklyPlan(false);
+        const todayStr = getLocalDateStr();
+        const days = (state.weeklyPlan && Array.isArray(state.weeklyPlan.days)) ? state.weeklyPlan.days : [];
+        const todayDay = days.find(function (d) { return d.date === todayStr; });
+        if (!todayDay) return;
+        if (state.ui.trainPlanPreselectedDate !== todayStr) {
+          state.ui.trainPlanPreselectedDate = todayStr;
+          state.ui.selectedPlanDayIndex = todayDay.dayIndex;
+        } else if (typeof state.ui.selectedPlanDayIndex !== 'number') {
+          state.ui.selectedPlanDayIndex = todayDay.dayIndex;
+        }
+      }
 
       function normalizeStateDefaults() {
         if (!state.settings) state.settings = { bodyweightKg: 70, proteinFloorG: 100, proteinPeakG: 135 };
@@ -7033,6 +8072,10 @@ function renderLogTab() {
         state.settings.proteinPeakG = peak;
         if (!Array.isArray(state.bodyweightLog)) state.bodyweightLog = [];
         if (!state.ui) state.ui = { activeTab: 'quests', env: 'BARS', time: 30, energy: 'FRESH', overrideFatigue: false, chartWeeks: 8, selectedHistoryExercise: '' };
+        if (!['HOME', 'BARS', 'GYM', 'POOL', 'RUN'].includes(state.ui.env)) state.ui.env = 'BARS';
+        if (![15, 30, 60].includes(Number(state.ui.time))) state.ui.time = 30;
+        else state.ui.time = Number(state.ui.time);
+        if (!['FRESH', 'MODERATE', 'LOW'].includes(state.ui.energy)) state.ui.energy = 'FRESH';
         if (!state.ui.chartWeeks) state.ui.chartWeeks = 8;
         if (typeof state.ui.selectedHistoryExercise !== 'string') state.ui.selectedHistoryExercise = '';
         if (!state.sessionNotes) state.sessionNotes = {};
@@ -7053,7 +8096,7 @@ function renderLogTab() {
         } else {
           state.updatedAt = null;
         }
-        ensureCurrentWeeklyPlan(false);
+        ensureTodayWeeklyPlanPreselected();
       }
 
       function loadState() {
@@ -7072,6 +8115,7 @@ function renderLogTab() {
           // Storage unavailable or corrupted -> fall back to sample data
         }
         state = buildSampleData();
+        normalizeStateDefaults();
         saveState({ preserveUpdatedAt: true, skipCloudPush: true });
       }
 
@@ -7266,6 +8310,13 @@ function renderLogTab() {
         }, 250);
       }
 
+      function startRestTimerAuto(sec) {
+        const customInput = document.getElementById('customTimerSec');
+        const dur = parseInt(sec, 10) || parseInt(customInput && customInput.value, 10) || timer.totalSec || 90;
+        setTimerDuration(dur);
+        toggleTimer();
+      }
+
       // ---------- NUTRITION HELPERS ----------
       function getDayNutrition(dateStr) {
         if (!state.nutrition[dateStr]) {
@@ -7417,6 +8468,390 @@ function renderLogTab() {
         return (w.weight > 0 ? w.weight + 'kg × ' : '') + w.reps + ' reps';
       }
 
+      function getLastPerformanceForExerciseByMode(exName, mode, excludeId) {
+        const target = (exName || '').trim().toLowerCase();
+        if (!target) return null;
+        const matches = state.workouts
+          .filter(function (w) {
+            return (w.exercise || '').trim().toLowerCase() === target &&
+              (!mode || w.mode === mode) &&
+              w.id !== excludeId;
+          })
+          .sort(function (a, b) { return b.ts - a.ts; });
+        return matches.length ? matches[0] : null;
+      }
+
+      function findExerciseInPoolByName(exName) {
+        const target = (exName || '').trim().toLowerCase();
+        if (!target) return null;
+        return getExercisePool().find(function (ex) {
+          return (ex.name || '').trim().toLowerCase() === target;
+        }) || null;
+      }
+
+      function inferMovementPatternFromName(exName) {
+        const raw = (exName || '').trim().toLowerCase();
+        if (!raw) return null;
+        const poolMatch = findExerciseInPoolByName(raw);
+        if (poolMatch && !poolMatch.isCardio && poolMatch.pattern) {
+          return poolMatch.pattern;
+        }
+        if (/\b(pull[- ]?ups?|chin[- ]?ups?|muscle[- ]?ups?|rows?|pulldowns?|pull[- ]?downs?|dead[- ]?hangs?|hangs?|face[- ]?pulls?|curls?|biceps?|front[- ]?levers?|tuck[- ]?levers?|australian|scapular pulls?|lats?)\b/.test(raw)) {
+          return 'pull';
+        }
+        if (/\b(push[- ]?ups?|bench|press(?:es)?|dips?|flys?|flyes?|triceps?|skullcrushers?|handstands?|hspu|planche|pike push|overhead|lateral raises?|chest|pecs?|pushdowns?)\b/.test(raw)) {
+          return 'push';
+        }
+        if (/\b(squats?|lunges?|deadlifts?|rdls?|hip thrusts?|cal(?:f|ves)|leg press|leg curls?|leg extensions?|pistols?|split squats?|bulgarian|step[- ]?ups?|box jumps?|glutes?|hamstrings?|quads?|wall sits?|sissy)\b/.test(raw)) {
+          return 'legs';
+        }
+        if (/\b(planks?|hollow|l[- ]?sits?|crunch(?:es)?|leg raises?|toes to bar|ab wheel|dragon flags?|russian twists?|woodchops?|pallof|dead bugs?|side planks?|obliques?|v[- ]?ups?|sit[- ]?ups?|core|flutters?|hanging knees?)\b/.test(raw)) {
+          return 'core';
+        }
+        return null;
+      }
+
+      function inferCardioPatternFromName(actName) {
+        const raw = (actName || '').trim().toLowerCase();
+        if (!raw) return null;
+        const poolMatch = findExerciseInPoolByName(raw);
+        if (poolMatch && poolMatch.isCardio && poolMatch.pattern) {
+          return poolMatch.pattern;
+        }
+        if (/\b(swim|free|freestyle|breast|breaststroke|backstroke|butterfly|pool|lap|kickboard|pull buoy)\b/.test(raw)) return 'swim';
+        if (/\b(hike|hiking|trail|summit|ridge)\b/.test(raw)) return 'hike';
+        if (/\b(run|running|jog|sprint|track|800m|400m|5k|10k|tempo|interval|fartlek|stride)\b/.test(raw)) return 'run';
+        return null;
+      }
+
+      function parsePrescriptionReps(repScheme, fallbackReps) {
+        if (typeof repScheme === 'string') {
+          const m = repScheme.match(/(\d+)/);
+          if (m) {
+            const val = parseInt(m[1], 10);
+            if (isFinite(val) && val > 0 && val <= 200) return val;
+          }
+        }
+        return fallbackReps || 8;
+      }
+
+      function prefillStrengthFormForExercise(exName, opts) {
+        if (editingSetId) return false;
+        const options = opts || {};
+        const clean = (exName || '').trim();
+        if (!clean) return false;
+        const norm = clean.toLowerCase();
+        const last = getLastPerformanceForExerciseByMode(clean, 'strength', null);
+        const poolEx = options.poolExercise || findExerciseInPoolByName(clean);
+        const strengthPoolEx = (poolEx && !poolEx.isCardio) ? poolEx : null;
+        const prescription = options.prescription || null;
+
+        const inferredPattern = inferMovementPatternFromName(clean);
+        const patternEl = document.getElementById('strPatternSelect');
+        if (options.force || norm !== lastPrefilledStrengthEx) {
+          if (last && last.pattern) {
+            patternEl.value = last.pattern;
+            strengthPatternManuallySet = false;
+          } else if (strengthPoolEx && strengthPoolEx.pattern) {
+            patternEl.value = strengthPoolEx.pattern;
+            strengthPatternManuallySet = false;
+          } else if (inferredPattern && !strengthPatternManuallySet) {
+            patternEl.value = inferredPattern;
+          }
+        } else if (inferredPattern && !strengthPatternManuallySet) {
+          patternEl.value = inferredPattern;
+        }
+
+        const shouldFillNumbers = options.force || (norm !== lastPrefilledStrengthEx && (!!last || !!strengthPoolEx));
+        if (!shouldFillNumbers) {
+          updateLogLiveReadouts();
+          return false;
+        }
+
+        const weightEl = document.getElementById('strWeightInput');
+        const repsEl = document.getElementById('strRepsInput');
+        const rpeEl = document.getElementById('strRpeInput');
+        const tempoEl = document.getElementById('strTempoInput');
+        const bwChk = document.getElementById('strIncludeBwChk');
+
+        if (last) {
+          weightEl.value = last.weight != null ? last.weight : (strengthPoolEx ? (strengthPoolEx.defaultWeight || 0) : 0);
+          repsEl.value = last.reps != null ? last.reps : parsePrescriptionReps(prescription && prescription.repScheme || (strengthPoolEx && strengthPoolEx.repScheme), (strengthPoolEx && strengthPoolEx.defaultReps) || 8);
+          rpeEl.value = last.rpe != null ? last.rpe : 8.5;
+          tempoEl.value = (last.tempo && last.tempo.trim()) ? last.tempo : ((prescription && prescription.tempo) || (strengthPoolEx && strengthPoolEx.tempo) || '');
+          bwChk.checked = typeof last.includeBw === 'boolean' ? last.includeBw : !!(strengthPoolEx && strengthPoolEx.includeBw);
+        } else if (strengthPoolEx) {
+          weightEl.value = strengthPoolEx.defaultWeight != null ? strengthPoolEx.defaultWeight : 0;
+          repsEl.value = parsePrescriptionReps((prescription && prescription.repScheme) || strengthPoolEx.repScheme, strengthPoolEx.defaultReps || 8);
+          rpeEl.value = 8.5;
+          tempoEl.value = (prescription && prescription.tempo) || strengthPoolEx.tempo || '';
+          bwChk.checked = !!strengthPoolEx.includeBw;
+        }
+
+        lastPrefilledStrengthEx = norm;
+        updateLogLiveReadouts();
+        return true;
+      }
+
+      function prefillCardioFormForActivity(actName, opts) {
+        if (editingSetId) return false;
+        const options = opts || {};
+        const clean = (actName || '').trim();
+        if (!clean) return false;
+        const norm = clean.toLowerCase();
+        const last = getLastPerformanceForExerciseByMode(clean, 'cardio', null);
+        const poolEx = options.poolExercise || findExerciseInPoolByName(clean);
+        const cardioPoolEx = (poolEx && poolEx.isCardio) ? poolEx : null;
+        const prescription = options.prescription || null;
+
+        const inferred = inferCardioPatternFromName(clean);
+        const patternEl = document.getElementById('cardioPatternSelect');
+        if (options.force || norm !== lastPrefilledCardioAct) {
+          if (last && last.pattern) patternEl.value = last.pattern;
+          else if (cardioPoolEx && cardioPoolEx.pattern) patternEl.value = cardioPoolEx.pattern;
+          else if (inferred) patternEl.value = inferred;
+        }
+
+        const shouldFill = options.force || (norm !== lastPrefilledCardioAct && (!!last || !!cardioPoolEx));
+        if (!shouldFill) {
+          updateLogLiveReadouts();
+          return false;
+        }
+
+        const distEl = document.getElementById('cardioDistInput');
+        const unitEl = document.getElementById('cardioUnitSelect');
+        const timeEl = document.getElementById('cardioTimeInput');
+        const notesEl = document.getElementById('cardioNotesInput');
+
+        if (last) {
+          distEl.value = last.distance != null ? last.distance : (cardioPoolEx ? (cardioPoolEx.defaultDist || 50) : 50);
+          unitEl.value = last.unit || (cardioPoolEx ? (cardioPoolEx.defaultUnit || 'm') : 'm');
+          timeEl.value = last.timeSec ? formatSeconds(last.timeSec, last.timeSec < 60).replace('s', '') : '';
+          notesEl.value = (last.notes && last.notes.trim()) ? last.notes : ((prescription && prescription.tempo) || (cardioPoolEx && cardioPoolEx.tempo) || '');
+        } else if (cardioPoolEx) {
+          distEl.value = cardioPoolEx.defaultDist || 50;
+          unitEl.value = cardioPoolEx.defaultUnit || 'm';
+          timeEl.value = '';
+          notesEl.value = (prescription && prescription.tempo) || cardioPoolEx.tempo || '';
+        }
+
+        lastPrefilledCardioAct = norm;
+        updateLogLiveReadouts();
+        return true;
+      }
+
+      function buildSetComparison(entry, prevLast, prevBest) {
+        if (entry.mode === 'cardio') {
+          if (!prevLast && !prevBest) {
+            return {
+              isPr: false,
+              title: '[FIRST RECORD LOCKED // REST TIMER STARTED]',
+              body: entry.exercise + ': ' + formatWorkoutSummary(entry) + ' — baseline established.'
+            };
+          }
+          const ref = (entry.isPr && prevBest) ? prevBest : (prevLast || prevBest);
+          const refLabel = (entry.isPr && prevBest) ? 'prev best' : 'last split';
+          const delta = Number((entry.timeSec - ref.timeSec).toFixed(1));
+          let deltaText = 'matched ' + refLabel;
+          if (delta < 0) deltaText = Math.abs(delta).toFixed(1) + 's faster than ' + refLabel;
+          else if (delta > 0) deltaText = '+' + delta.toFixed(1) + 's vs ' + refLabel;
+          const bestSuffix = (!entry.isPr && prevBest && prevBest.id !== ref.id)
+            ? (' • Best: ' + formatWorkoutSummary(prevBest))
+            : '';
+          return {
+            isPr: !!entry.isPr,
+            title: entry.isPr ? '[NEW PR // REST TIMER STARTED]' : '[SPLIT LOGGED // REST TIMER STARTED]',
+            body: formatWorkoutSummary(entry) + ' (' + deltaText + ': ' + formatWorkoutSummary(ref) + ')' + bestSuffix
+          };
+        }
+
+        if (!prevLast && !prevBest) {
+          return {
+            isPr: false,
+            title: '[FIRST RECORD LOCKED // REST TIMER STARTED]',
+            body: entry.exercise + ': ' + formatWorkoutSummary(entry) + ' — baseline established.'
+          };
+        }
+
+        const ref = (entry.isPr && prevBest) ? prevBest : (prevLast || prevBest);
+        const refLabel = (entry.isPr && prevBest) ? 'prev best' : 'last set';
+        const refLoad = Number(ref.totalLoad != null ? ref.totalLoad : (ref.weight || 0));
+        const curLoad = Number(entry.totalLoad != null ? entry.totalLoad : (entry.weight || 0));
+        const loadDiff = Number((curLoad - refLoad).toFixed(1));
+        const repDiff = (entry.reps || 0) - (ref.reps || 0);
+
+        const diffParts = [];
+        if (loadDiff !== 0) diffParts.push((loadDiff > 0 ? '+' : '') + loadDiff + 'kg');
+        if (repDiff !== 0) diffParts.push((repDiff > 0 ? '+' : '') + repDiff + (Math.abs(repDiff) === 1 ? ' rep' : ' reps'));
+        const deltaText = diffParts.length ? (diffParts.join(', ') + ' vs ' + refLabel) : ('matched ' + refLabel);
+        const bestSuffix = (!entry.isPr && prevBest && prevBest.id !== ref.id)
+          ? (' • Best: ' + formatWorkoutSummary(prevBest))
+          : '';
+
+        return {
+          isPr: !!entry.isPr,
+          title: entry.isPr ? '[NEW PR // REST TIMER STARTED]' : '[SET LOGGED // REST TIMER STARTED]',
+          body: formatWorkoutSummary(entry) + ' (' + deltaText + ': ' + formatWorkoutSummary(ref) + ')' + bestSuffix
+        };
+      }
+
+      function renderLastSetComparison(comp) {
+        const box = document.getElementById('lastSetComparisonBox');
+        if (!box) return;
+        if (!comp) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.classList.toggle('is-pr', !!comp.isPr);
+        box.innerHTML = '<div class="set-compare-title">' + escapeHtml(comp.title) + '</div>' +
+          '<div>' + escapeHtml(comp.body) + '</div>';
+      }
+
+      function populateMealDatalist() {
+        const listEl = document.getElementById('mealNameSuggestions');
+        if (!listEl) return;
+        const seen = new Set();
+        const names = [];
+        const dates = Object.keys(state.nutrition || {}).sort().reverse();
+        dates.forEach(function (d) {
+          const day = state.nutrition[d];
+          if (!day || !Array.isArray(day.meals)) return;
+          day.meals.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).forEach(function (m) {
+            const n = (m && m.name || '').trim();
+            if (!n) return;
+            const key = n.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              names.push(n);
+            }
+          });
+        });
+        getFuelPresets().forEach(function (p) {
+          const n = (p && p.name || '').trim();
+          if (!n) return;
+          const key = n.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            names.push(n);
+          }
+        });
+        listEl.innerHTML = names.map(function (n) {
+          return '<option value="' + escapeHtml(n) + '">';
+        }).join('');
+      }
+
+      function findLastLoggedMealByName(name) {
+        const target = (name || '').trim().toLowerCase();
+        if (!target) return null;
+        let bestMatch = null;
+        const dates = Object.keys(state.nutrition || {}).sort().reverse();
+        for (let i = 0; i < dates.length; i++) {
+          const day = state.nutrition[dates[i]];
+          if (!day || !Array.isArray(day.meals)) continue;
+          const meals = day.meals.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+          for (let j = 0; j < meals.length; j++) {
+            const m = meals[j];
+            if ((m && m.name || '').trim().toLowerCase() === target) {
+              bestMatch = {
+                source: 'log',
+                name: m.name,
+                protein: Math.max(0, Math.round(Number(m.protein) || 0)),
+                calories: parseOptionalCalories(m.calories),
+                notes: (m.notes || '').trim()
+              };
+              return bestMatch;
+            }
+          }
+        }
+        const preset = getFuelPresets().find(function (p) {
+          return (p && p.name || '').trim().toLowerCase() === target;
+        });
+        if (preset) {
+          return {
+            source: 'preset',
+            name: preset.name,
+            protein: Math.max(0, Math.round(Number(preset.protein) || 0)),
+            calories: parseOptionalCalories(preset.calories),
+            notes: (preset.notes || '').trim()
+          };
+        }
+        return null;
+      }
+
+      function prefillMealFormForName(name, force) {
+        const clean = (name || '').trim();
+        const hintEl = document.getElementById('mealPrefillHint');
+        if (!clean) {
+          lastPrefilledMealName = '';
+          if (hintEl) { hintEl.classList.add('hidden'); hintEl.textContent = ''; }
+          return false;
+        }
+        const norm = clean.toLowerCase();
+        if (!force && norm === lastPrefilledMealName) return false;
+        const match = findLastLoggedMealByName(clean);
+        if (!match) {
+          if (hintEl) { hintEl.classList.add('hidden'); hintEl.textContent = ''; }
+          return false;
+        }
+        document.getElementById('customMealProtein').value = match.protein;
+        document.getElementById('customMealCalories').value = match.calories !== null ? match.calories : '';
+        const noteEl = document.getElementById('customMealNotes');
+        if (!customMealNotesTouched || !noteEl.value.trim()) {
+          noteEl.value = match.notes || '';
+        }
+        lastPrefilledMealName = norm;
+        if (hintEl) {
+          const calPart = match.calories !== null ? (' • ' + match.calories + ' kcal') : '';
+          hintEl.textContent = (match.source === 'log' ? '[AUTO-FILLED FROM LAST LOG] ' : '[AUTO-FILLED FROM PRESET] ') + match.protein + 'g P' + calPart;
+          hintEl.classList.remove('hidden');
+        }
+        return true;
+      }
+
+      function getPreferredSleepPrefillSource() {
+        const sorted = (state.sleepLogs || []).slice().sort(function (a, b) {
+          return String(b.date || '').localeCompare(String(a.date || ''));
+        });
+        if (!sorted.length) return null;
+        const latestGarmin = sorted.find(function (l) {
+          return !!(l && (l.garminKey || String(l.notes || '').includes('[Garmin]')));
+        });
+        const latestAny = sorted[0];
+        if (latestGarmin && (!latestAny || String(latestGarmin.date || '') >= String(latestAny.date || ''))) {
+          return { record: latestGarmin, source: 'garmin' };
+        }
+        return { record: latestAny, source: 'last' };
+      }
+
+      function prefillSleepFormFromLatest() {
+        const dateEl = document.getElementById('sleepDateInput');
+        const bedEl = document.getElementById('sleepBedInput');
+        const wakeEl = document.getElementById('sleepWakeInput');
+        const qualEl = document.getElementById('sleepQualitySelect');
+        const hintEl = document.getElementById('sleepPrefillHint');
+        if (!dateEl || !bedEl || !wakeEl || !qualEl) return;
+
+        const pref = getPreferredSleepPrefillSource();
+        if (!sleepFormDirty.date) dateEl.value = getLocalDateStr();
+        if (pref && pref.record) {
+          const rec = pref.record;
+          if (!sleepFormDirty.bed && rec.bedtime) bedEl.value = rec.bedtime;
+          if (!sleepFormDirty.wake && rec.wakeTime) wakeEl.value = rec.wakeTime;
+          if (!sleepFormDirty.quality && rec.quality != null) qualEl.value = String(rec.quality);
+          if (hintEl) {
+            const srcLabel = pref.source === 'garmin' ? 'LATEST GARMIN SLEEP' : 'LAST LOGGED NIGHT';
+            hintEl.textContent = '[AUTO-FILLED FROM ' + srcLabel + ' // ' + (rec.date || getLocalDateStr()) + ']';
+            hintEl.classList.remove('hidden');
+          }
+        } else if (hintEl) {
+          hintEl.classList.add('hidden');
+          hintEl.textContent = '';
+        }
+        updateSleepDurationPreview();
+      }
+
       // ---------- BENCHMARK AUTO-UPDATER ----------
       function checkAndUpdateBenchmarks(entry) {
         const name = (entry.exercise || '').toLowerCase();
@@ -7486,6 +8921,7 @@ function renderLogTab() {
       
 
       function renderTrainTab() {
+        ensureTodayWeeklyPlanPreselected();
         renderWeeklyPlan();
         const env = state.ui.env || 'BARS';
         const time = state.ui.time || 30;
@@ -7571,6 +9007,45 @@ function renderLogTab() {
         }
         selected = selected.slice(0, maxCount);
 
+        const selectedPlanDay = (state.weeklyPlan && Array.isArray(state.weeklyPlan.days))
+          ? (state.weeklyPlan.days.find(function (d) { return d.dayIndex === state.ui.selectedPlanDayIndex; }) ||
+             state.weeklyPlan.days.find(function (d) { return d.date === getLocalDateStr(); }))
+          : null;
+        if (selected.length) {
+          const topEx = selected[0].ex;
+          const topSets = Math.max(1, topEx.baseSets + setDelta + energySetDelta);
+          lastTrainTopRecommendation = {
+            exId: topEx.id,
+            name: topEx.name,
+            sets: topSets,
+            repScheme: topEx.repScheme,
+            tempo: topEx.tempo,
+            planTarget: selectedPlanDay && selectedPlanDay.env === env ? selectedPlanDay.targetText : ''
+          };
+        } else {
+          lastTrainTopRecommendation = null;
+        }
+
+        const trainNextPanel = document.getElementById('trainNextStepPanel');
+        const trainNextText = document.getElementById('trainNextStepText');
+        const trainNextBtn = document.getElementById('trainNextStepBtn');
+        if (trainNextPanel && trainNextText && trainNextBtn) {
+          if (lastTrainTopRecommendation) {
+            trainNextPanel.classList.add('is-ready');
+            const planPrefix = (selectedPlanDay && selectedPlanDay.type !== 'REST' && selectedPlanDay.env === env)
+              ? (selectedPlanDay.title + ' • ')
+              : ((envLabelMap[env] || env) + ' • ');
+            trainNextText.textContent = planPrefix + 'Next up: ' + lastTrainTopRecommendation.name + ' (' + lastTrainTopRecommendation.sets + ' × ' + lastTrainTopRecommendation.repScheme + ').';
+            trainNextBtn.textContent = 'LOG FIRST SET';
+            trainNextBtn.disabled = false;
+          } else {
+            trainNextPanel.classList.remove('is-ready');
+            trainNextText.textContent = 'Pick a location or exercise below to start logging sets.';
+            trainNextBtn.textContent = 'OPEN LOG';
+            trainNextBtn.disabled = false;
+          }
+        }
+
         const listEl = document.getElementById('recommendedExercisesList');
         listEl.innerHTML = selected.map(function (item, idx) {
           const ex = item.ex;
@@ -7609,7 +9084,7 @@ function renderLogTab() {
             '<div class="ex-metrics">' +
               '<div><span class="text-muted">PRESCRIPTION:</span><br><strong class="text-cyan">' + sets + ' × ' + escapeHtml(ex.repScheme) + '</strong></div>' +
               '<div><span class="text-muted">TEMPO / PACE:</span><br><strong class="text-mint">' + escapeHtml(ex.tempo) + '</strong></div>' +
-              '<div style="grid-column: span 2; border-top:1px solid rgba(0,216,255,0.14); padding-top:5px;">' +
+              '<div style="grid-column: span 2; border-top:1px solid rgba(232,194,108,0.18); padding-top:5px;">' +
                 '<span class="text-muted">LAST LOGGED: </span>' +
                 '<span class="text-main">' + escapeHtml(formatWorkoutSummary(lastPerf)) + '</span>' +
               '</div>' +
@@ -7617,7 +9092,7 @@ function renderLogTab() {
             '<ul class="ex-cues">' +
               ex.cues.map(function (c) { return '<li>' + escapeHtml(c) + '</li>'; }).join('') +
             '</ul>' +
-            '<button type="button" class="sys-btn primary full" data-load-ex="' + ex.id + '">[LOAD INTO LOG]</button>' +
+            '<button type="button" class="sys-btn primary full" data-load-ex="' + ex.id + '" data-presc-sets="' + sets + '" data-presc-reps="' + escapeHtml(ex.repScheme || '') + '" data-presc-tempo="' + escapeHtml(ex.tempo || '') + '">[LOAD INTO LOG]</button>' +
           '</article>';
         }).join('');
 
@@ -7781,6 +9256,8 @@ function renderLogTab() {
             prBadge.classList.add('hidden');
           }
         }
+        refreshLogNextStepPanel();
+        syncLoadedPrescriptionVisibility();
       }
 
       
@@ -7904,7 +9381,7 @@ function renderLogTab() {
           buildSvgLineChart(pts, {
             title: selectedEx,
             weeks: Number(state.ui.chartWeeks) || 8,
-            color: isCardio ? '#FFB800' : '#00D8FF',
+            color: isCardio ? '#F5B041' : '#E8C16A',
             floorZero: !isCardio && !hasWeight,
             formatVal: fmtFn
           }) +
@@ -8280,9 +9757,26 @@ function renderLogTab() {
         document.getElementById('sleepConsistencyVal').textContent = recent7.length ? consPct + '%' : '--';
         document.getElementById('sleepDebtVal').textContent = recent7.length ? (debtMin / 60).toFixed(1) + 'h' : '--';
 
-        const dateInput = document.getElementById('sleepDateInput');
-        if (!dateInput.value) dateInput.value = getLocalDateStr();
-        updateSleepDurationPreview();
+        prefillSleepFormFromLatest();
+        const sleepNextPanel = document.getElementById('sleepNextStepPanel');
+        const sleepNextText = document.getElementById('sleepNextStepText');
+        const sleepNextBtn = document.getElementById('sleepNextStepBtn');
+        if (sleepNextPanel && sleepNextText && sleepNextBtn) {
+          const todayYmd = getLocalDateStr();
+          const todaySleep = logs.find(function (l) { return l.date === todayYmd; });
+          if (todaySleep) {
+            sleepNextPanel.classList.add('is-ready');
+            sleepNextText.textContent = 'Last night logged (' + formatDurationMin(todaySleep.durationMin) + ', Q:' + todaySleep.quality + '/5). Update or add a note anytime.';
+            sleepNextBtn.textContent = 'UPDATE SLEEP';
+          } else {
+            sleepNextPanel.classList.remove('is-ready');
+            const latestPref = getPreferredSleepPrefillSource();
+            sleepNextText.textContent = latestPref
+              ? ('Sleep form prefilled from ' + (latestPref.source === 'garmin' ? 'Garmin' : 'last night') + '. Confirm and lock in.')
+              : 'Log last night\'s sleep to update your 7-day debt and consistency.';
+            sleepNextBtn.textContent = 'LOG SLEEP';
+          }
+        }
 
         // Sleep Logs List
         document.getElementById('sleepLogsCount').textContent = logs.length + (logs.length === 1 ? ' NIGHT' : ' NIGHTS');
@@ -8424,32 +9918,52 @@ function renderLogTab() {
         updateLogLiveReadouts();
       }
 
-      function loadExerciseIntoLog(exId) {
+      function loadExerciseIntoLog(exId, prescriptionOpts) {
         const ex = getExercisePool().find(function (x) { return x.id === exId; });
         if (!ex) return;
+        const presc = prescriptionOpts || {
+          sets: ex.baseSets || 3,
+          repScheme: ex.repScheme || '',
+          tempo: ex.tempo || ''
+        };
         editingSetId = null;
+        strengthPatternManuallySet = false;
+        lastLoadedExerciseName = ex.name;
         switchTab('log');
+        let hadLast = false;
         if (ex.isCardio) {
           setLogMode('cardio');
           document.getElementById('cardioActivityInput').value = ex.name;
-          document.getElementById('cardioPatternSelect').value = ex.pattern;
-          document.getElementById('cardioDistInput').value = ex.defaultDist || 50;
-          document.getElementById('cardioUnitSelect').value = ex.defaultUnit || 'm';
-          document.getElementById('cardioTimeInput').value = '';
-          document.getElementById('cardioNotesInput').value = ex.tempo || '';
+          hadLast = !!getLastPerformanceForExerciseByMode(ex.name, 'cardio', null);
+          prefillCardioFormForActivity(ex.name, { force: true, poolExercise: ex, prescription: presc });
         } else {
           setLogMode('strength');
-          const last = getLastPerformanceForExercise(ex.name);
           document.getElementById('strExerciseInput').value = ex.name;
-          document.getElementById('strPatternSelect').value = ex.pattern;
-          document.getElementById('strWeightInput').value = last ? last.weight : (ex.defaultWeight || 0);
-          document.getElementById('strRepsInput').value = last ? last.reps : (ex.defaultReps || 8);
-          document.getElementById('strTempoInput').value = ex.tempo || '';
-          document.getElementById('strIncludeBwChk').checked = !!ex.includeBw;
+          hadLast = !!getLastPerformanceForExerciseByMode(ex.name, 'strength', null);
+          prefillStrengthFormForExercise(ex.name, { force: true, poolExercise: ex, prescription: presc });
         }
+
+        const prescBox = document.getElementById('loadedPrescriptionBox');
+        if (prescBox) {
+          const parts = [];
+          if (presc.sets && presc.repScheme) parts.push(presc.sets + ' × ' + presc.repScheme);
+          else if (presc.repScheme) parts.push(presc.repScheme);
+          if (presc.tempo) parts.push('Tempo ' + presc.tempo);
+          if (presc.planTarget) parts.push(presc.planTarget);
+          parts.push(hadLast ? 'Prefilled from last set' : 'Prefilled from prescription');
+          prescBox.textContent = '[PRESCRIPTION // ' + ex.name + '] ' + parts.join(' • ');
+          prescBox.classList.remove('hidden');
+        }
+
         updateLogLiveReadouts();
-        showToast('Loaded into Logger: ' + ex.name, false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderLogTab();
+        showToast('Loaded into Logger: ' + ex.name + (hadLast ? ' (prefilled from last set)' : ''), false);
+        const formEl = document.getElementById(ex.isCardio ? 'cardioLogForm' : 'strengthLogForm');
+        if (formEl && formEl.scrollIntoView) {
+          formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
 
       function renderAll() {
@@ -8743,6 +10257,57 @@ function renderLogTab() {
           showToast('Copied ' + prevData.meals.length + ' meals from ' + prevStr + '.', true);
         });
 
+        // Next-step quick navigation buttons
+        document.getElementById('questsNextStepBtn').addEventListener('click', function () {
+          const form = document.getElementById('customMealForm');
+          const inp = document.getElementById('customMealName');
+          if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (inp) inp.focus();
+        });
+        document.getElementById('trainNextStepBtn').addEventListener('click', function () {
+          if (lastTrainTopRecommendation && lastTrainTopRecommendation.exId) {
+            loadExerciseIntoLog(lastTrainTopRecommendation.exId, lastTrainTopRecommendation);
+          } else {
+            switchTab('log');
+          }
+        });
+        document.getElementById('logNextStepBtn').addEventListener('click', function () {
+          const formId = logMode === 'cardio' ? 'cardioLogForm' : 'strengthLogForm';
+          const form = document.getElementById(formId);
+          if (logMode === 'strength') {
+            const exInp = document.getElementById('strExerciseInput');
+            if (exInp && !exInp.value.trim()) {
+              const lastStr = state.workouts.slice().sort(function (a, b) { return b.ts - a.ts; }).find(function (w) { return w.mode === 'strength'; });
+              if (lastStr) {
+                lastLoadedExerciseName = '';
+                exInp.value = lastStr.exercise;
+                prefillStrengthFormForExercise(lastStr.exercise, { force: true });
+                updateLogLiveReadouts();
+              }
+            }
+          }
+          if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const focusEl = document.getElementById(logMode === 'cardio' ? 'cardioTimeInput' : 'strRepsInput');
+          if (focusEl) focusEl.focus();
+        });
+        document.getElementById('sleepNextStepBtn').addEventListener('click', function () {
+          const form = document.getElementById('sleepLogForm');
+          const bedInp = document.getElementById('sleepBedInput');
+          if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (bedInp) bedInp.focus();
+        });
+
+        // Tab 1: Meal name auto-prefill from last logged meal
+        document.getElementById('customMealName').addEventListener('input', function (e) {
+          prefillMealFormForName(e.target.value, false);
+        });
+        document.getElementById('customMealName').addEventListener('change', function (e) {
+          prefillMealFormForName(e.target.value, true);
+        });
+        document.getElementById('customMealNotes').addEventListener('input', function () {
+          customMealNotesTouched = true;
+        });
+
         // Tab 1: Custom Meal Form
         document.getElementById('customMealForm').addEventListener('submit', function (e) {
           e.preventDefault();
@@ -8766,6 +10331,10 @@ function renderLogTab() {
           calEl.value = '';
           noteEl.value = '';
           savePresetChk.checked = false;
+          lastPrefilledMealName = '';
+          customMealNotesTouched = false;
+          const mealHint = document.getElementById('mealPrefillHint');
+          if (mealHint) { mealHint.classList.add('hidden'); mealHint.textContent = ''; }
         });
 
         // Tab 1: Delete Meal delegation
@@ -8829,6 +10398,10 @@ function renderLogTab() {
           const loadBtn = e.target.closest('[data-plan-env]');
           if (loadBtn) {
             state.ui.env = loadBtn.dataset.planEnv;
+            if (loadBtn.dataset.planIndex !== undefined) {
+              state.ui.selectedPlanDayIndex = Number(loadBtn.dataset.planIndex);
+            }
+            state.ui.trainPlanPreselectedDate = getLocalDateStr();
             saveState({ preserveUpdatedAt: true, skipCloudPush: true });
             renderTrainTab();
             showToast('Loaded ' + state.ui.env + ' in Train Now.', false);
@@ -8907,7 +10480,17 @@ function renderLogTab() {
         });
         document.getElementById('recommendedExercisesList').addEventListener('click', function (e) {
           const btn = e.target.closest('[data-load-ex]');
-          if (btn) loadExerciseIntoLog(btn.dataset.loadEx);
+          if (btn) {
+            const selectedPlanDay = (state.weeklyPlan && Array.isArray(state.weeklyPlan.days))
+              ? state.weeklyPlan.days.find(function (d) { return d.dayIndex === state.ui.selectedPlanDayIndex; })
+              : null;
+            loadExerciseIntoLog(btn.dataset.loadEx, {
+              sets: Number(btn.dataset.prescSets) || undefined,
+              repScheme: btn.dataset.prescReps || '',
+              tempo: btn.dataset.prescTempo || '',
+              planTarget: (selectedPlanDay && selectedPlanDay.env === state.ui.env) ? selectedPlanDay.targetText : ''
+            });
+          }
         });
 
         document.getElementById('fuelPresetSearchInput').addEventListener('input', function () {
@@ -9010,6 +10593,29 @@ function renderLogTab() {
           document.getElementById(id).addEventListener('input', updateLogLiveReadouts);
           document.getElementById(id).addEventListener('change', updateLogLiveReadouts);
         });
+        document.getElementById('strPatternSelect').addEventListener('change', function () {
+          strengthPatternManuallySet = true;
+        });
+        document.getElementById('strExerciseInput').addEventListener('input', function (e) {
+          prefillStrengthFormForExercise(e.target.value, { force: false });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
+        });
+        document.getElementById('strExerciseInput').addEventListener('change', function (e) {
+          prefillStrengthFormForExercise(e.target.value, { force: true });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
+        });
+        document.getElementById('cardioActivityInput').addEventListener('input', function (e) {
+          prefillCardioFormForActivity(e.target.value, { force: false });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
+        });
+        document.getElementById('cardioActivityInput').addEventListener('change', function (e) {
+          prefillCardioFormForActivity(e.target.value, { force: true });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
+        });
         document.getElementById('cardioPatternSelect').addEventListener('change', function () {
           const pattern = document.getElementById('cardioPatternSelect').value;
           const distEl = document.getElementById('cardioDistInput');
@@ -9041,6 +10647,7 @@ function renderLogTab() {
             showToast('No previous strength set to repeat.', false);
             return;
           }
+          lastLoadedExerciseName = '';
           document.getElementById('strExerciseInput').value = lastStr.exercise;
           document.getElementById('strPatternSelect').value = lastStr.pattern;
           document.getElementById('strWeightInput').value = lastStr.weight;
@@ -9066,6 +10673,7 @@ function renderLogTab() {
 
           const bw = Number(state.settings.bodyweightKg) || 70;
           const totalLoad = Number((incBw ? bw + weight : weight).toFixed(1));
+          const prevLast = getLastPerformanceForExerciseByMode(exName, 'strength', editingSetId);
           const prevBest = getBestPerformanceForExercise(exName, 'strength', editingSetId);
           const curScore = totalLoad * 100 + reps;
           const bestScore = prevBest ? ((prevBest.totalLoad || prevBest.weight || 0) * 100 + (prevBest.reps || 0)) : -1;
@@ -9088,7 +10696,14 @@ function renderLogTab() {
           };
           const wasEdit = !!editingSetId;
           commitLoggedWorkout(entry);
-          showToast((wasEdit ? 'Updated set: ' : 'Set logged: ') + exName + ' (' + reps + ' reps)', true);
+          if (!wasEdit) {
+            startRestTimerAuto();
+            const comp = buildSetComparison(entry, prevLast, prevBest);
+            renderLastSetComparison(comp);
+            showToast(comp.body, true);
+          } else {
+            showToast('Updated set: ' + exName + ' (' + reps + ' reps)', true);
+          }
         });
 
         // Submit Cardio Split
@@ -9106,6 +10721,7 @@ function renderLogTab() {
             return;
           }
 
+          const prevLast = getLastPerformanceForExerciseByMode(actName, 'cardio', editingSetId);
           const prevBest = getBestPerformanceForExercise(actName, 'cardio', editingSetId);
           const isPr = prevBest ? sec < prevBest.timeSec : false;
 
@@ -9124,7 +10740,14 @@ function renderLogTab() {
           };
           const wasEdit = !!editingSetId;
           commitLoggedWorkout(entry);
-          showToast((wasEdit ? 'Updated split: ' : 'Split logged: ') + actName + ' (' + formatSeconds(sec, sec < 60) + ')', true);
+          if (!wasEdit) {
+            startRestTimerAuto();
+            const comp = buildSetComparison(entry, prevLast, prevBest);
+            renderLastSetComparison(comp);
+            showToast(comp.body, true);
+          } else {
+            showToast('Updated split: ' + actName + ' (' + formatSeconds(sec, sec < 60) + ')', true);
+          }
         });
 
         // Today's Workouts Edit / Delete
@@ -9149,6 +10772,7 @@ function renderLogTab() {
             const w = state.workouts.find(function (item) { return item.id === id; });
             if (!w) return;
             editingSetId = w.id;
+            lastLoadedExerciseName = '';
             if (w.mode === 'cardio') {
               setLogMode('cardio');
               document.getElementById('cardioActivityInput').value = w.exercise;
@@ -9334,8 +10958,19 @@ function renderLogTab() {
           showToast('Downloaded .ICS with your custom circadian & training schedule.', false);
         });
 
-        document.getElementById('sleepBedInput').addEventListener('input', updateSleepDurationPreview);
-        document.getElementById('sleepWakeInput').addEventListener('input', updateSleepDurationPreview);
+        document.getElementById('sleepDateInput').addEventListener('input', function () { sleepFormDirty.date = true; });
+        document.getElementById('sleepDateInput').addEventListener('change', function () { sleepFormDirty.date = true; });
+        document.getElementById('sleepBedInput').addEventListener('input', function () {
+          sleepFormDirty.bed = true;
+          updateSleepDurationPreview();
+        });
+        document.getElementById('sleepWakeInput').addEventListener('input', function () {
+          sleepFormDirty.wake = true;
+          updateSleepDurationPreview();
+        });
+        document.getElementById('sleepQualitySelect').addEventListener('change', function () {
+          sleepFormDirty.quality = true;
+        });
 
         document.getElementById('sleepLogForm').addEventListener('submit', function (e) {
           e.preventDefault();
@@ -9361,6 +10996,10 @@ function renderLogTab() {
           };
           if (existingIdx !== -1) state.sleepLogs[existingIdx] = rec;
           else state.sleepLogs.unshift(rec);
+          sleepFormDirty.date = false;
+          sleepFormDirty.bed = false;
+          sleepFormDirty.wake = false;
+          sleepFormDirty.quality = false;
           saveState();
           document.getElementById('sleepNotesInput').value = '';
           renderAll();
