@@ -1,8 +1,11 @@
-var SHELL_CACHE = 'system-hud-shell-v3';
+var SHELL_CACHE = 'system-hud-shell-v4';
 var SHELL_URLS = [
   './',
   './index.html',
   './catalog.js',
+  './schedule-shift.js',
+  './ai-fallback.js',
+  './garmin-map.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

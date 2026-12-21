@@ -3001,6 +3001,113 @@
       border-color: rgba(236, 206, 132, 0.72);
     }
 
+    /* Interactive Weekly Plan Expansion, Shift Highlights & AI Analysis */
+    .plan-day-row {
+      flex-wrap: wrap;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .plan-day-row.is-shifted {
+      border-color: #FCECC2 !important;
+      border-left-color: #FCECC2 !important;
+      box-shadow: 0 0 18px rgba(232, 194, 108, 0.45), inset 0 0 12px rgba(252, 236, 194, 0.14);
+      animation: shiftPulse 1.4s ease-out 2;
+    }
+    @keyframes shiftPulse {
+      0% { box-shadow: 0 0 24px rgba(252, 236, 194, 0.7), inset 0 0 18px rgba(232, 194, 108, 0.28); }
+      100% { box-shadow: 0 0 14px rgba(232, 194, 108, 0.3), inset 0 0 10px rgba(232, 194, 108, 0.08); }
+    }
+    .plan-day-details {
+      flex: 0 0 100%;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(236, 206, 132, 0.36);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-day-details-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+    .plan-day-details-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .plan-shift-notice {
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, rgba(46, 35, 16, 0.72), rgba(16, 28, 48, 0.56));
+      border: 1px solid rgba(252, 224, 148, 0.72);
+      border-left: 3px solid #FCECC2;
+      border-radius: 1px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #FCECC2;
+      line-height: 1.4;
+    }
+    .ai-analysis-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-preview-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      background: rgba(12, 22, 40, 0.58);
+      border: 1px solid rgba(236, 206, 132, 0.6);
+      border-radius: 1px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-parsed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ai-parsed-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 8px;
+      background: rgba(20, 34, 58, 0.5);
+      border: 1px solid rgba(232, 194, 108, 0.35);
+      border-radius: 1px;
+    }
+    .ai-parsed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #FCECC2;
+    }
+    .ai-parsed-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .ai-parsed-fields .sys-input {
+      padding: 5px 6px;
+      font-size: 11px;
+    }
+    .ai-parsed-note {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
   </style>
 </head>
 <body>
@@ -3132,6 +3239,30 @@
           </div>
         </div>
 
+        <!-- AI Food Analysis -->
+        <div class="hud-panel" id="aiFuelPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[SYSTEM ANALYSIS // FUEL]</h2>
+            <span class="panel-subtitle" id="aiFuelStatus">AI + LOCAL</span>
+          </div>
+          <div class="ai-analysis-box">
+            <label class="field-label" for="aiFuelInput">DESCRIBE WHAT YOU ATE</label>
+            <textarea id="aiFuelInput" class="sys-textarea" rows="2" placeholder='e.g. "2 eggs, a bowl of rice, and a protein shake"'></textarea>
+            <button type="button" class="sys-btn primary full" id="aiFuelAnalyzeBtn">ANALYZE FUEL</button>
+          </div>
+          <div class="ai-preview-box hidden" id="aiFuelPreviewBox">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span class="mono text-cyan" style="font-size:11px; font-weight:700;" id="aiFuelPreviewTitle">[PARSED FUEL — CONFIRM]</span>
+              <span class="badge" id="aiFuelSourceBadge">AI</span>
+            </div>
+            <div class="ai-parsed-list" id="aiFuelParsedList"></div>
+            <div class="form-grid-2">
+              <button type="button" class="sys-btn crimson sm" id="aiFuelDismissBtn">DISMISS</button>
+              <button type="button" class="sys-btn mint sm" id="aiFuelConfirmBtn">CONFIRM &amp; LOG</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Quick-Add Fuel Presets -->
         <div class="hud-panel">
           <div class="panel-header">
@@ -3218,6 +3349,7 @@
             <button type="button" class="sys-btn sm" id="syncWeeklyPlanBtn">SYNC TARGETS</button>
           </div>
           <div class="plan-progression-box" id="weeklyPlanProgressionNote">Evaluating recent training logs...</div>
+          <div class="plan-shift-notice hidden" id="weeklyPlanShiftNotice"></div>
           <div class="plan-day-list" id="weeklyPlanList"></div>
         </div>
 
@@ -3344,6 +3476,31 @@
             <button type="button" class="filter-chip timer-preset-btn" data-sec="90">90s</button>
             <button type="button" class="filter-chip timer-preset-btn" data-sec="120">120s</button>
             <button type="button" class="filter-chip timer-preset-btn" data-sec="180">180s</button>
+          </div>
+        </div>
+
+        <!-- AI Exercise / Regimen Analysis -->
+        <div class="hud-panel" id="aiTrainingPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">[SYSTEM ANALYSIS // TRAINING]</h2>
+            <span class="panel-subtitle" id="aiTrainStatus">AI + LOCAL</span>
+          </div>
+          <div class="ai-analysis-box">
+            <label class="field-label" for="aiTrainInput">LOG SETS OR CHANGE REGIMEN</label>
+            <textarea id="aiTrainInput" class="sys-textarea" rows="2" placeholder='e.g. "weighted pull ups 4x6 +12.5kg", "swam 6x50", or "rest day today"'></textarea>
+            <button type="button" class="sys-btn primary full" id="aiTrainAnalyzeBtn">ANALYZE TRAINING</button>
+          </div>
+          <div class="ai-preview-box hidden" id="aiTrainPreviewBox">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span class="mono text-cyan" style="font-size:11px; font-weight:700;" id="aiTrainPreviewTitle">[PARSED TRAINING — CONFIRM]</span>
+              <span class="badge" id="aiTrainSourceBadge">AI</span>
+            </div>
+            <div class="plan-shift-notice hidden" id="aiTrainPlanHint" style="margin-bottom:0;"></div>
+            <div class="ai-parsed-list" id="aiTrainParsedList"></div>
+            <div class="form-grid-2">
+              <button type="button" class="sys-btn crimson sm" id="aiTrainDismissBtn">DISMISS</button>
+              <button type="button" class="sys-btn mint sm" id="aiTrainConfirmBtn">CONFIRM &amp; LOG</button>
+            </div>
           </div>
         </div>
 
@@ -4149,6 +4306,8 @@
   </div>
 
   <script src="./catalog.js"></script>
+  <script src="./schedule-shift.js"></script>
+  <script src="./ai-fallback.js"></script>
   <script>
     (function () {
       'use strict';
@@ -6637,6 +6796,48 @@
         return map[type] || map.REST;
       }
 
+      function getPlanTypeTemplateForShift(type, targets, proteinFloorG, dayIndex) {
+        if (window.ScheduleShift && typeof ScheduleShift.defaultTemplateForType === 'function') {
+          return ScheduleShift.defaultTemplateForType(type, targets || (state.weeklyPlan && state.weeklyPlan.targets), proteinFloorG, dayIndex);
+        }
+        return getPlanTypeTemplate(type, targets);
+      }
+
+      function applyWeeklyShiftResult(res) {
+        if (!res || !res.changed) return false;
+        state.weeklyPlan.days = res.days;
+        lastShiftedDayIndices = Array.isArray(res.movedIndices) ? res.movedIndices.slice() : [];
+        lastScheduleShiftSummary = res.summary || '';
+        return true;
+      }
+
+      function syncWeeklyTargetsAuto(reason) {
+        ensureCurrentWeeklyPlan(false);
+        if (!state.weeklyPlan || !Array.isArray(state.weeklyPlan.days)) return false;
+        const fromBench = getDefaultPlanTargets(state.benchmarks);
+        const cur = Object.assign({}, state.weeklyPlan.targets || fromBench);
+        cur.pullupsReps = fromBench.pullupsReps;
+        cur.benchKg = fromBench.benchKg;
+        cur.free50Sec = fromBench.free50Sec;
+        cur.run800Sec = fromBench.run800Sec;
+        cur.runPaceKmh = fromBench.runPaceKmh;
+        state.weeklyPlan.targets = cur;
+        if (!window.ScheduleShift || typeof ScheduleShift.syncTargetsOnUnfinishedDays !== 'function') return false;
+        const res = ScheduleShift.syncTargetsOnUnfinishedDays(state.weeklyPlan.days, cur, {
+          todayStr: getLocalDateStr(),
+          proteinFloorG: getProteinTargets().floor,
+          templateFn: getPlanTypeTemplateForShift
+        });
+        if (res.changed) {
+          state.weeklyPlan.days = res.days;
+          if (!lastScheduleShiftSummary || reason === 'bench' || reason === 'protein') {
+            lastScheduleShiftSummary = res.summary;
+            lastShiftedDayIndices = res.updatedIndices.slice();
+          }
+        }
+        return res.changed;
+      }
+
       // ---------- PORTED NEON FEATURES ----------
 function getDefaultPlanTargets(benchmarks) {
         const findVal = function (id, fallback) {
@@ -7383,17 +7584,48 @@ function renderWeeklyPlan() {
         noteBox.textContent = plan.progressionNote || 'Beat current targets to progress next week.';
         noteBox.classList.toggle('hold', !plan.progressed);
 
+        const shiftNoticeEl = document.getElementById('weeklyPlanShiftNotice');
+        if (shiftNoticeEl) {
+          shiftNoticeEl.textContent = lastScheduleShiftSummary || '';
+          shiftNoticeEl.classList.toggle('hidden', !lastScheduleShiftSummary);
+        }
+
         const selectedIdx = typeof state.ui.selectedPlanDayIndex === 'number'
           ? state.ui.selectedPlanDayIndex
           : (plan.days.find(function (d) { return d.date === todayStr; }) || {}).dayIndex;
         const listEl = document.getElementById('weeklyPlanList');
         listEl.innerHTML = plan.days.map(function (d) {
           const isToday = d.date === todayStr;
+          const isPast = d.date < todayStr;
           const isRest = d.type === 'REST';
           const isSelected = d.dayIndex === selectedIdx;
-          const rowCls = (isToday ? 'is-today ' : '') + (isSelected ? 'is-selected ' : '') + (d.done ? 'is-done ' : '') + (isRest ? 'is-rest' : '');
+          const isExpanded = expandedPlanDayIndex === d.dayIndex;
+          const isShifted = lastShiftedDayIndices.indexOf(d.dayIndex) !== -1;
+          const canShift = !d.done && !isPast;
+          const rowCls = (isToday ? 'is-today ' : '') +
+            (isSelected ? 'is-selected ' : '') +
+            (d.done ? 'is-done ' : '') +
+            (isRest ? 'is-rest ' : '') +
+            (isExpanded ? 'is-expanded ' : '') +
+            (isShifted ? 'is-shifted' : '');
           const badgeCls = d.done ? 'mint' : (isRest ? '' : 'amber');
-          return '<div class="plan-day-row ' + rowCls + '">' +
+          const statusLabel = d.done ? 'COMPLETED' : (isPast ? 'PAST' : (isToday ? 'TODAY' : 'UPCOMING'));
+          const detailsHtml = isExpanded
+            ? '<div class="plan-day-details">' +
+                '<div class="plan-day-details-meta">' +
+                  '<span>DATE: ' + escapeHtml(d.date) + '</span>' +
+                  '<span>• ENV: ' + escapeHtml(d.env || 'HOME') + '</span>' +
+                  '<span>• ' + statusLabel + '</span>' +
+                  (isShifted ? '<span class="badge">MOVED</span>' : '') +
+                '</div>' +
+                '<div>' + escapeHtml(d.targetText) + '</div>' +
+                '<div class="plan-day-details-actions">' +
+                  (!isRest ? '<button type="button" class="sys-btn sm primary" data-plan-env="' + d.env + '" data-plan-index="' + d.dayIndex + '">LOAD IN TRAIN NOW</button>' : '') +
+                  (canShift && !isRest ? '<button type="button" class="sys-btn sm amber" data-plan-skip="' + d.dayIndex + '">SKIP → SHIFT</button>' : '') +
+                '</div>' +
+              '</div>'
+            : '';
+          return '<div class="plan-day-row ' + rowCls + '" data-plan-expand="' + d.dayIndex + '">' +
             '<div class="plan-day-main">' +
               '<div class="plan-day-top">' +
                 '<span class="mono ' + (isToday ? 'text-cyan' : 'text-muted') + '" style="font-size:11px;">' + d.dayLabel + '</span>' +
@@ -7401,6 +7633,8 @@ function renderWeeklyPlan() {
                 '<span>' + escapeHtml(d.title) + '</span>' +
                 (isToday ? '<span class="badge">TODAY</span>' : '') +
                 (isSelected && !isRest ? '<span class="badge mint">ACTIVE</span>' : '') +
+                (isShifted ? '<span class="badge">SHIFTED</span>' : '') +
+                '<span class="mono text-muted" style="font-size:10px; margin-left:auto;">' + (isExpanded ? '▴' : '▾') + '</span>' +
               '</div>' +
               '<div class="plan-day-target">' + escapeHtml(d.targetText) + '</div>' +
             '</div>' +
@@ -7411,6 +7645,7 @@ function renderWeeklyPlan() {
               '</div>' +
               '<button type="button" class="toggle-btn ' + (d.done ? 'achieved' : '') + '" data-plan-done="' + d.dayIndex + '" style="padding:4px 7px; font-size:10px;">' + (d.done ? 'DONE ✓' : 'MARK') + '</button>' +
             '</div>' +
+            detailsHtml +
           '</div>';
         }).join('');
       }
@@ -8005,6 +8240,11 @@ function renderLogTab() {
       let lastTrainTopRecommendation = null;
       let lastLoadedExerciseName = '';
       const sleepFormDirty = { date: false, bed: false, wake: false, quality: false };
+      let expandedPlanDayIndex = null;
+      let lastShiftedDayIndices = [];
+      let lastScheduleShiftSummary = '';
+      let pendingAiFuelItems = [];
+      let pendingAiTrainResult = null;
 
       function refreshLogNextStepPanel() {
         const logNextPanel = document.getElementById('logNextStepPanel');
@@ -9893,7 +10133,8 @@ function renderLogTab() {
       function commitLoggedWorkout(entry) {
         captureUndo();
         const idx = state.workouts.findIndex(function (w) { return w.id === editingSetId; });
-        if (idx !== -1) {
+        const isEdit = idx !== -1;
+        if (isEdit) {
           entry.id = state.workouts[idx].id;
           entry.date = state.workouts[idx].date;
           entry.ts = state.workouts[idx].ts;
@@ -9902,7 +10143,26 @@ function renderLogTab() {
           state.workouts.push(entry);
         }
         const benchPr = checkAndUpdateBenchmarks(entry);
-        if (benchPr) entry.isPr = true;
+        if (benchPr) {
+          entry.isPr = true;
+          syncWeeklyTargetsAuto('bench');
+        }
+        if (!isEdit && window.ScheduleShift && typeof ScheduleShift.adaptOnLoggedWorkout === 'function') {
+          ensureCurrentWeeklyPlan(false);
+          const loggedType = ScheduleShift.inferSessionTypeFromWorkout(entry, getExercisePool());
+          const adaptRes = ScheduleShift.adaptOnLoggedWorkout(
+            state.weeklyPlan.days,
+            entry.date,
+            loggedType,
+            {
+              todayStr: getLocalDateStr(),
+              targets: state.weeklyPlan.targets,
+              proteinFloorG: getProteinTargets().floor,
+              templateFn: getPlanTypeTemplateForShift
+            }
+          );
+          applyWeeklyShiftResult(adaptRes);
+        }
         editingSetId = null;
         saveState();
         renderAll();
@@ -10395,6 +10655,26 @@ function renderLogTab() {
             openEditPlanDayModal(Number(editBtn.dataset.planEdit));
             return;
           }
+          const skipBtn = e.target.closest('[data-plan-skip]');
+          if (skipBtn) {
+            ensureCurrentWeeklyPlan(false);
+            const idx = Number(skipBtn.dataset.planSkip);
+            captureUndo();
+            const res = ScheduleShift.shiftOnSkipDay(state.weeklyPlan.days, idx, {
+              todayStr: getLocalDateStr(),
+              targets: state.weeklyPlan.targets,
+              proteinFloorG: getProteinTargets().floor,
+              templateFn: getPlanTypeTemplateForShift
+            });
+            if (applyWeeklyShiftResult(res)) {
+              saveState();
+              renderTrainTab();
+              showToast(res.summary || 'Day skipped and schedule shifted.', true);
+            } else {
+              showToast(res.summary || 'Completed or past days cannot be shifted.', false);
+            }
+            return;
+          }
           const loadBtn = e.target.closest('[data-plan-env]');
           if (loadBtn) {
             state.ui.env = loadBtn.dataset.planEnv;
@@ -10405,6 +10685,13 @@ function renderLogTab() {
             saveState({ preserveUpdatedAt: true, skipCloudPush: true });
             renderTrainTab();
             showToast('Loaded ' + state.ui.env + ' in Train Now.', false);
+            return;
+          }
+          const rowEl = e.target.closest('[data-plan-expand]');
+          if (rowEl && !e.target.closest('button')) {
+            const idx = Number(rowEl.dataset.planExpand);
+            expandedPlanDayIndex = expandedPlanDayIndex === idx ? null : idx;
+            renderWeeklyPlan();
           }
         });
 
@@ -10427,20 +10714,28 @@ function renderLogTab() {
           ensureCurrentWeeklyPlan(false);
           const idx = Number(document.getElementById('editPlanDayIndex').value);
           const newType = document.getElementById('planDayTypeSelect').value;
-          const customTarget = document.getElementById('planDayTargetInput').value.trim();
+          const targetEl = document.getElementById('planDayTargetInput');
+          const customTarget = targetEl.dataset.touched === '1' ? targetEl.value.trim() : '';
           const day = (state.weeklyPlan && state.weeklyPlan.days || []).find(function (d) { return d.dayIndex === idx; });
           if (!day) return;
           captureUndo();
-          const tpl = getPlanTypeTemplate(newType, state.weeklyPlan.targets);
-          day.type = tpl.type;
-          day.env = tpl.env;
-          day.title = tpl.title;
-          day.targetText = customTarget || tpl.targetText;
-          day.custom = true;
+          const res = ScheduleShift.shiftOnDayEdit(state.weeklyPlan.days, idx, newType, {
+            todayStr: getLocalDateStr(),
+            targets: state.weeklyPlan.targets,
+            proteinFloorG: getProteinTargets().floor,
+            customTargetText: customTarget,
+            templateFn: getPlanTypeTemplateForShift
+          });
+          if (!res.changed) {
+            document.getElementById('editPlanDayModal').classList.remove('open');
+            showToast(res.summary || 'No changes applied.', false);
+            return;
+          }
+          applyWeeklyShiftResult(res);
           saveState();
           document.getElementById('editPlanDayModal').classList.remove('open');
-          renderWeeklyPlan();
-          showToast('Updated ' + day.dayLabel + ' to ' + tpl.type + '.', true);
+          renderTrainTab();
+          showToast(res.summary || ('Updated ' + day.dayLabel + ' to ' + newType + '.'), true);
         });
 
         document.getElementById('chartRangeRow').addEventListener('click', function (e) {
@@ -10867,6 +11162,7 @@ function renderLogTab() {
           captureUndo();
           state.settings.proteinFloorG = floorVal;
           state.settings.proteinPeakG = peakVal;
+          syncWeeklyTargetsAuto('protein');
           saveState();
           renderAll();
           showToast('Protein targets saved: ' + floorVal + 'g floor / ' + peakVal + 'g peak.', true);
@@ -10913,10 +11209,11 @@ function renderLogTab() {
           }
           b.current = newVal;
           b.target = newTarget;
+          const synced = syncWeeklyTargetsAuto('bench');
           saveState();
           document.getElementById('editBenchModal').classList.remove('open');
-          renderStatusTab();
-          showToast('Benchmark updated: ' + b.name, false);
+          renderAll();
+          showToast(synced ? ('Benchmark updated & remaining plan targets synced: ' + b.name) : ('Benchmark updated: ' + b.name), false);
         });
 
         // Milestone Modal Close
@@ -12320,10 +12617,480 @@ function renderLogTab() {
         });
       }
 
+      // ---------- SYSTEM ANALYSIS // AI FUEL & TRAINING ----------
+      function collectRecentUserMeals() {
+        const out = [];
+        const dates = Object.keys(state.nutrition || {}).sort().reverse();
+        dates.forEach(function (d) {
+          const day = state.nutrition[d];
+          if (!day || !Array.isArray(day.meals)) return;
+          day.meals.slice().reverse().forEach(function (m) {
+            if (m && m.name) out.push(m);
+          });
+        });
+        return out;
+      }
+
+      function renderAiFuelPreview(source) {
+        const box = document.getElementById('aiFuelPreviewBox');
+        const list = document.getElementById('aiFuelParsedList');
+        const badge = document.getElementById('aiFuelSourceBadge');
+        if (!box || !list) return;
+        if (!pendingAiFuelItems.length) {
+          box.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        badge.textContent = source === 'ai' ? 'AI // FLASH' : 'LOCAL FALLBACK';
+        badge.className = 'badge ' + (source === 'ai' ? 'mint' : 'amber');
+        list.innerHTML = pendingAiFuelItems.map(function (item, idx) {
+          const calVal = item.calories != null ? item.calories : '';
+          return '<div class="ai-parsed-row" data-ai-fuel-idx="' + idx + '">' +
+            '<div class="ai-parsed-head">' +
+              '<span>' + escapeHtml(item.name) + '</span>' +
+              '<button type="button" class="icon-btn xs del" data-ai-fuel-remove="' + idx + '" aria-label="Remove item">×</button>' +
+            '</div>' +
+            '<div class="ai-parsed-fields">' +
+              '<div><span class="field-label">PROTEIN (G)</span><input type="number" class="sys-input" data-ai-fuel-p="' + idx + '" min="0" max="400" value="' + Math.round(Number(item.protein) || 0) + '" /></div>' +
+              '<div><span class="field-label">KCAL</span><input type="number" class="sys-input" data-ai-fuel-c="' + idx + '" min="0" max="6000" placeholder="Opt." value="' + escapeHtml(calVal) + '" /></div>' +
+              '<div><span class="field-label">QTY NOTE</span><input type="text" class="sys-input" data-ai-fuel-q="' + idx + '" value="' + escapeHtml(item.quantityNote || '') + '" /></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      async function runAiFuelAnalysis() {
+        const inputEl = document.getElementById('aiFuelInput');
+        const btn = document.getElementById('aiFuelAnalyzeBtn');
+        const statusEl = document.getElementById('aiFuelStatus');
+        const text = (inputEl && inputEl.value || '').trim();
+        if (!text) {
+          showToast('Type what you ate first.', false);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'ANALYZING...';
+        statusEl.textContent = 'SCANNING...';
+
+        let items = [];
+        let source = 'ai';
+        try {
+          const resp = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              kind: 'food',
+              text: text,
+              context: {
+                presetNames: getFuelPresets().map(function (p) { return p.name; }).slice(0, 40)
+              }
+            })
+          });
+          const data = await resp.json().catch(function () { return null; });
+          if (resp.ok && data && data.ok && Array.isArray(data.items) && data.items.length) {
+            items = data.items;
+            source = 'ai';
+          } else {
+            throw new Error((data && data.error) || 'AI unavailable');
+          }
+        } catch (err) {
+          const localRes = AiFallback.parseFoodTextLocally(text, getFuelPresets(), collectRecentUserMeals());
+          items = localRes.items || [];
+          source = 'local';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ANALYZE FUEL';
+          statusEl.textContent = source === 'ai' ? 'AI READY' : 'LOCAL MATCH';
+        }
+
+        pendingAiFuelItems = items;
+        if (!pendingAiFuelItems.length) {
+          showToast('Could not parse food items. Try separating items with commas.', false);
+          return;
+        }
+        renderAiFuelPreview(source);
+        if (source === 'local') {
+          showToast('AI offline — matched locally against your presets & meals.', false);
+        }
+      }
+
+      function confirmAiFuelItems() {
+        if (!pendingAiFuelItems.length) return;
+        const rows = document.querySelectorAll('#aiFuelParsedList [data-ai-fuel-idx]');
+        const toLog = [];
+        rows.forEach(function (row) {
+          const idx = Number(row.dataset.aiFuelIdx);
+          const base = pendingAiFuelItems[idx];
+          if (!base) return;
+          const pVal = Math.max(0, Math.round(Number(row.querySelector('[data-ai-fuel-p]').value) || 0));
+          const cRaw = row.querySelector('[data-ai-fuel-c]').value;
+          const qVal = (row.querySelector('[data-ai-fuel-q]').value || '').trim();
+          toLog.push({
+            name: base.name,
+            protein: pVal,
+            calories: parseOptionalCalories(cRaw),
+            notes: qVal
+          });
+        });
+        if (!toLog.length) return;
+
+        const dateStr = selectedDate || getLocalDateStr();
+        const today = getLocalDateStr();
+        const pt = getProteinTargets();
+        const beforeProtein = getProteinTotal(dateStr);
+
+        captureUndo();
+        const day = getDayNutrition(dateStr);
+        const tsBase = getTimestampForDate(dateStr);
+        let totalP = 0;
+        toLog.forEach(function (item, i) {
+          totalP += item.protein;
+          day.meals.push({
+            id: uid('m'),
+            name: item.name,
+            protein: item.protein,
+            calories: item.calories,
+            notes: item.notes,
+            ts: tsBase + i
+          });
+        });
+        saveState();
+        pendingAiFuelItems = [];
+        document.getElementById('aiFuelInput').value = '';
+        renderAiFuelPreview('ai');
+        renderAll();
+        showToast('Logged ' + toLog.length + ' fuel ' + (toLog.length === 1 ? 'item' : 'items') + ' (+' + totalP + 'g P).', true);
+
+        const afterProtein = getProteinTotal(dateStr);
+        if (dateStr === today) {
+          if (beforeProtein < pt.floor && afterProtein >= pt.floor) {
+            showMilestone('DAILY PROTEIN FLOOR CLEARED', 'You hit ' + afterProtein + 'g protein today.', 'floor_' + today);
+          } else if (pt.peak > pt.floor && beforeProtein < pt.peak && afterProtein >= pt.peak) {
+            showMilestone('PEAK PROTEIN TARGET ACHIEVED', 'You reached ' + afterProtein + 'g protein today!', 'peak_' + today);
+          }
+        }
+      }
+
+      function resolveDayIndexFromHint(dayHint) {
+        ensureCurrentWeeklyPlan(false);
+        const days = (state.weeklyPlan && state.weeklyPlan.days) || [];
+        const todayStr = getLocalDateStr();
+        const hint = String(dayHint || '').trim().toUpperCase();
+        if (!hint || hint === 'TODAY') {
+          const foundToday = days.find(function (d) { return d.date === (selectedDate || todayStr); }) ||
+            days.find(function (d) { return d.date === todayStr; });
+          return foundToday ? foundToday.dayIndex : null;
+        }
+        if (hint === 'TOMORROW') {
+          const tmrw = shiftDateStr(todayStr, 1);
+          const foundTmrw = days.find(function (d) { return d.date === tmrw; });
+          return foundTmrw ? foundTmrw.dayIndex : null;
+        }
+        const byLabel = days.find(function (d) { return d.dayLabel === hint.slice(0, 3); });
+        return byLabel ? byLabel.dayIndex : null;
+      }
+
+      function renderAiTrainPreview(source) {
+        const box = document.getElementById('aiTrainPreviewBox');
+        const list = document.getElementById('aiTrainParsedList');
+        const badge = document.getElementById('aiTrainSourceBadge');
+        const planHintEl = document.getElementById('aiTrainPlanHint');
+        if (!box || !list) return;
+        if (!pendingAiTrainResult || (!pendingAiTrainResult.items.length && !pendingAiTrainResult.planChange)) {
+          box.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        badge.textContent = source === 'ai' ? 'AI // FLASH' : 'LOCAL FALLBACK';
+        badge.className = 'badge ' + (source === 'ai' ? 'mint' : 'amber');
+
+        const pc = pendingAiTrainResult.planChange;
+        const st = pendingAiTrainResult.sessionType;
+        if (pc) {
+          planHintEl.textContent = '[PLAN UPDATE] Will set ' + String(pc.dayHint || 'today').toUpperCase() + ' → ' + pc.sessionType + ' and auto-shift remaining days.';
+          planHintEl.classList.remove('hidden');
+        } else if (st) {
+          planHintEl.textContent = '[DETECTED SESSION] ' + st + " — will adapt today's plan & shift if different.";
+          planHintEl.classList.remove('hidden');
+        } else {
+          planHintEl.classList.add('hidden');
+        }
+
+        list.innerHTML = pendingAiTrainResult.items.map(function (item, idx) {
+          if (item.mode === 'cardio') {
+            return '<div class="ai-parsed-row" data-ai-train-idx="' + idx + '">' +
+              '<div class="ai-parsed-head">' +
+                '<span>' + escapeHtml(item.exercise) + ' <span class="badge">' + escapeHtml(item.pattern.toUpperCase()) + '</span></span>' +
+                '<button type="button" class="icon-btn xs del" data-ai-train-remove="' + idx + '" aria-label="Remove exercise">×</button>' +
+              '</div>' +
+              '<div class="ai-parsed-fields">' +
+                '<div><span class="field-label">SETS</span><input type="number" class="sys-input" data-ai-tr-sets="' + idx + '" min="1" max="20" value="' + (item.sets || 1) + '" /></div>' +
+                '<div><span class="field-label">DIST (' + escapeHtml(item.unit || 'm') + ')</span><input type="number" step="0.01" class="sys-input" data-ai-tr-dist="' + idx + '" value="' + (item.distance || 50) + '" /></div>' +
+                '<div><span class="field-label">TIME (OPT.)</span><input type="text" class="sys-input" data-ai-tr-time="' + idx + '" placeholder="e.g. 28.5" value="' + (item.timeSec ? escapeHtml(formatSeconds(item.timeSec, item.timeSec < 60).replace('s', '')) : '') + '" /></div>' +
+              '</div>' +
+            '</div>';
+          }
+          return '<div class="ai-parsed-row" data-ai-train-idx="' + idx + '">' +
+            '<div class="ai-parsed-head">' +
+              '<span>' + escapeHtml(item.exercise) + ' <span class="badge">' + escapeHtml((item.sessionType || item.pattern || '').toUpperCase()) + '</span></span>' +
+              '<button type="button" class="icon-btn xs del" data-ai-train-remove="' + idx + '" aria-label="Remove exercise">×</button>' +
+            '</div>' +
+            '<div class="ai-parsed-fields">' +
+              '<div><span class="field-label">SETS</span><input type="number" class="sys-input" data-ai-tr-sets="' + idx + '" min="1" max="20" value="' + (item.sets || 1) + '" /></div>' +
+              '<div><span class="field-label">REPS</span><input type="number" class="sys-input" data-ai-tr-reps="' + idx + '" min="1" max="200" value="' + (item.reps || 8) + '" /></div>' +
+              '<div><span class="field-label">LOAD (KG)</span><input type="number" step="0.5" class="sys-input" data-ai-tr-kg="' + idx + '" min="0" value="' + (item.loadKg || 0) + '" /></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      async function runAiTrainAnalysis() {
+        const inputEl = document.getElementById('aiTrainInput');
+        const btn = document.getElementById('aiTrainAnalyzeBtn');
+        const statusEl = document.getElementById('aiTrainStatus');
+        const text = (inputEl && inputEl.value || '').trim();
+        if (!text) {
+          showToast('Type your sets or schedule change first.', false);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'ANALYZING...';
+        statusEl.textContent = 'SCANNING...';
+
+        let result = null;
+        let source = 'ai';
+        try {
+          const resp = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              kind: 'exercise',
+              text: text,
+              context: {
+                exerciseNames: getExercisePool().map(function (ex) { return ex.name; }).slice(0, 60)
+              }
+            })
+          });
+          const data = await resp.json().catch(function () { return null; });
+          if (resp.ok && data && data.ok && ((Array.isArray(data.items) && data.items.length) || data.planChange)) {
+            result = {
+              sessionType: data.sessionType || null,
+              planChange: data.planChange || null,
+              items: Array.isArray(data.items) ? data.items : []
+            };
+            source = 'ai';
+          } else {
+            throw new Error((data && data.error) || 'AI unavailable');
+          }
+        } catch (err) {
+          const localRes = AiFallback.parseExerciseTextLocally(text, getExercisePool());
+          result = {
+            sessionType: localRes.sessionType || null,
+            planChange: localRes.planChange || null,
+            items: localRes.items || []
+          };
+          source = 'local';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'ANALYZE TRAINING';
+          statusEl.textContent = source === 'ai' ? 'AI READY' : 'LOCAL MATCH';
+        }
+
+        pendingAiTrainResult = result;
+        if (!result.items.length && !result.planChange) {
+          showToast('Could not parse training entry. Try e.g. "weighted pull ups 4x6 +12.5kg".', false);
+          return;
+        }
+        renderAiTrainPreview(source);
+        if (source === 'local') {
+          showToast('AI offline — matched locally against your exercise library.', false);
+        }
+      }
+
+      function confirmAiTrainingItems() {
+        if (!pendingAiTrainResult) return;
+        captureUndo();
+        const bw = Number(state.settings.bodyweightKg) || 70;
+        const tsBase = getTimestampForDate(selectedDate);
+        let loggedSets = 0;
+        let lastEntry = null;
+        let shiftMsg = '';
+
+        const rows = document.querySelectorAll('#aiTrainParsedList [data-ai-train-idx]');
+        rows.forEach(function (row, rIdx) {
+          const idx = Number(row.dataset.aiTrainIdx);
+          const item = pendingAiTrainResult.items[idx];
+          if (!item) return;
+          const setsCount = Math.max(1, Math.min(20, parseInt(row.querySelector('[data-ai-tr-sets]').value, 10) || 1));
+
+          if (item.mode === 'cardio') {
+            const dist = parseFloat(row.querySelector('[data-ai-tr-dist]').value) || item.distance || 50;
+            const timeRaw = (row.querySelector('[data-ai-tr-time]').value || '').trim();
+            const parsedSec = timeRaw ? parseTimeToSeconds(timeRaw) : (item.timeSec || 0);
+            const fallbackSec = item.pattern === 'swim' ? Math.max(15, Math.round(dist * 0.6)) : Math.max(60, Math.round(dist * 270));
+            const timeSec = isFinite(parsedSec) && parsedSec > 0 ? parsedSec : fallbackSec;
+
+            for (let s = 0; s < setsCount; s++) {
+              const prevBest = getBestPerformanceForExercise(item.exercise, 'cardio', null);
+              const entry = {
+                id: uid('w'),
+                date: selectedDate,
+                ts: tsBase + rIdx * 50 + s,
+                mode: 'cardio',
+                exercise: item.exercise,
+                pattern: item.pattern || 'swim',
+                distance: dist,
+                unit: item.unit || 'm',
+                timeSec: Number(timeSec.toFixed(2)),
+                notes: timeRaw || item.timeSec ? (item.notes || '') : ('Set ' + (s + 1) + '/' + setsCount + ' (est. split — edit time)'),
+                isPr: prevBest ? timeSec < prevBest.timeSec : false
+              };
+              state.workouts.push(entry);
+              if (checkAndUpdateBenchmarks(entry)) {
+                entry.isPr = true;
+                syncWeeklyTargetsAuto('bench');
+              }
+              lastEntry = entry;
+              loggedSets++;
+            }
+          } else {
+            const reps = Math.max(1, parseInt(row.querySelector('[data-ai-tr-reps]').value, 10) || item.reps || 8);
+            const weight = Math.max(0, parseFloat(row.querySelector('[data-ai-tr-kg]').value) || 0);
+            const incBw = !!item.includeBw;
+            const totalLoad = Number((incBw ? bw + weight : weight).toFixed(1));
+
+            for (let s = 0; s < setsCount; s++) {
+              const prevBest = getBestPerformanceForExercise(item.exercise, 'strength', null);
+              const curScore = totalLoad * 100 + reps;
+              const bestScore = prevBest ? ((prevBest.totalLoad || prevBest.weight || 0) * 100 + (prevBest.reps || 0)) : -1;
+              const entry = {
+                id: uid('w'),
+                date: selectedDate,
+                ts: tsBase + rIdx * 50 + s,
+                mode: 'strength',
+                exercise: item.exercise,
+                pattern: item.pattern || 'pull',
+                weight: weight,
+                reps: reps,
+                rpe: 8.5,
+                tempo: '',
+                includeBw: incBw,
+                totalLoad: totalLoad,
+                isPr: prevBest ? curScore > bestScore : false
+              };
+              state.workouts.push(entry);
+              if (checkAndUpdateBenchmarks(entry)) {
+                entry.isPr = true;
+                syncWeeklyTargetsAuto('bench');
+              }
+              lastEntry = entry;
+              loggedSets++;
+            }
+          }
+        });
+
+        // Populate existing set logger fields with last logged item for seamless follow-up
+        if (lastEntry) {
+          if (lastEntry.mode === 'cardio') {
+            setLogMode('cardio');
+            document.getElementById('cardioActivityInput').value = lastEntry.exercise;
+            document.getElementById('cardioPatternSelect').value = lastEntry.pattern;
+            document.getElementById('cardioDistInput').value = lastEntry.distance;
+            document.getElementById('cardioUnitSelect').value = lastEntry.unit;
+            document.getElementById('cardioTimeInput').value = formatSeconds(lastEntry.timeSec, lastEntry.timeSec < 60).replace('s', '');
+          } else {
+            setLogMode('strength');
+            document.getElementById('strExerciseInput').value = lastEntry.exercise;
+            document.getElementById('strPatternSelect').value = lastEntry.pattern;
+            document.getElementById('strWeightInput').value = lastEntry.weight;
+            document.getElementById('strRepsInput').value = lastEntry.reps;
+            document.getElementById('strIncludeBwChk').checked = !!lastEntry.includeBw;
+          }
+        }
+
+        // Apply regimen/plan change or adapt today's plan if session type differed
+        ensureCurrentWeeklyPlan(false);
+        if (pendingAiTrainResult.planChange) {
+          const targetIdx = resolveDayIndexFromHint(pendingAiTrainResult.planChange.dayHint);
+          if (targetIdx !== null) {
+            const res = ScheduleShift.shiftOnDayEdit(
+              state.weeklyPlan.days,
+              targetIdx,
+              pendingAiTrainResult.planChange.sessionType,
+              {
+                todayStr: getLocalDateStr(),
+                targets: state.weeklyPlan.targets,
+                proteinFloorG: getProteinTargets().floor,
+                templateFn: getPlanTypeTemplateForShift
+              }
+            );
+            if (applyWeeklyShiftResult(res)) shiftMsg = res.summary;
+          }
+        } else if (lastEntry) {
+          const loggedType = pendingAiTrainResult.sessionType || ScheduleShift.inferSessionTypeFromWorkout(lastEntry, getExercisePool());
+          const adaptRes = ScheduleShift.adaptOnLoggedWorkout(
+            state.weeklyPlan.days,
+            selectedDate,
+            loggedType,
+            {
+              todayStr: getLocalDateStr(),
+              targets: state.weeklyPlan.targets,
+              proteinFloorG: getProteinTargets().floor,
+              templateFn: getPlanTypeTemplateForShift
+            }
+          );
+          if (applyWeeklyShiftResult(adaptRes)) shiftMsg = adaptRes.summary;
+        }
+
+        pendingAiTrainResult = null;
+        document.getElementById('aiTrainInput').value = '';
+        renderAiTrainPreview('ai');
+        saveState();
+        renderAll();
+
+        const msgParts = [];
+        if (loggedSets > 0) msgParts.push('Logged ' + loggedSets + (loggedSets === 1 ? ' set' : ' sets'));
+        if (shiftMsg) msgParts.push(shiftMsg);
+        showToast(msgParts.join(' • ') || 'Training updated.', true);
+      }
+
+      function bindAiAnalysisEvents() {
+        document.getElementById('aiFuelAnalyzeBtn').addEventListener('click', runAiFuelAnalysis);
+        document.getElementById('aiFuelConfirmBtn').addEventListener('click', confirmAiFuelItems);
+        document.getElementById('aiFuelDismissBtn').addEventListener('click', function () {
+          pendingAiFuelItems = [];
+          renderAiFuelPreview('ai');
+        });
+        document.getElementById('aiFuelParsedList').addEventListener('click', function (e) {
+          const rem = e.target.closest('[data-ai-fuel-remove]');
+          if (!rem) return;
+          const idx = Number(rem.dataset.aiFuelRemove);
+          pendingAiFuelItems.splice(idx, 1);
+          renderAiFuelPreview(document.getElementById('aiFuelSourceBadge').textContent.includes('AI') ? 'ai' : 'local');
+        });
+
+        document.getElementById('aiTrainAnalyzeBtn').addEventListener('click', runAiTrainAnalysis);
+        document.getElementById('aiTrainConfirmBtn').addEventListener('click', confirmAiTrainingItems);
+        document.getElementById('aiTrainDismissBtn').addEventListener('click', function () {
+          pendingAiTrainResult = null;
+          renderAiTrainPreview('ai');
+        });
+        document.getElementById('aiTrainParsedList').addEventListener('click', function (e) {
+          const rem = e.target.closest('[data-ai-train-remove]');
+          if (!rem || !pendingAiTrainResult) return;
+          const idx = Number(rem.dataset.aiTrainRemove);
+          pendingAiTrainResult.items.splice(idx, 1);
+          renderAiTrainPreview(document.getElementById('aiTrainSourceBadge').textContent.includes('AI') ? 'ai' : 'local');
+        });
+      }
+
       // ---------- INIT ----------
       loadState();
       bindEvents();
       bindSyncAndGarminEvents();
+      bindAiAnalysisEvents();
       switchTab(state.ui.activeTab || 'quests');
       renderAll();
       renderSyncUI();
