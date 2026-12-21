@@ -1,7 +1,8 @@
-var SHELL_CACHE = 'system-hud-shell-v2';
+var SHELL_CACHE = 'system-hud-shell-v3';
 var SHELL_URLS = [
   './',
   './index.html',
+  './catalog.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'

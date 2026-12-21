@@ -776,6 +776,30 @@
       line-height: 1.3;
     }
 
+    .library-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .hidden-restore-box {
+      margin-top: 10px;
+      padding: 8px;
+      border: 1px dashed rgba(0, 216, 255, 0.35);
+      border-radius: 2px;
+      background: rgba(4, 10, 24, 0.55);
+    }
+
+    .hidden-restore-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
     .preset-card {
       background: rgba(7, 16, 36, 0.88);
       border: 1px solid rgba(0, 216, 255, 0.35);
@@ -1555,8 +1579,13 @@
 
     .toast-bar.show {
       opacity: 1;
-      pointer-events: auto;
+      pointer-events: none;
       transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-bar.show .sys-btn,
+    .toast-bar.show button {
+      pointer-events: auto;
     }
 
     .toast-msg {
@@ -2199,6 +2228,10 @@
             <span class="panel-subtitle" id="fuelPresetCountBadge">36</span>
           </div>
           <div class="preset-grid" id="fuelPresetGrid"></div>
+          <div class="hidden-restore-box hidden" id="fuelHiddenRestoreBox">
+            <div class="panel-subtitle">HIDDEN BUILT-IN MEALS</div>
+            <div id="fuelHiddenRestoreList"></div>
+          </div>
           <div style="margin-top:10px;">
             <button type="button" class="sys-btn full" id="repeatYesterdayBtn">REPEAT YESTERDAY'S MEALS</button>
           </div>
@@ -2321,6 +2354,9 @@
         <div class="hud-panel" id="exerciseLibraryPanel">
           <div class="panel-header">
             <h2 class="panel-title" id="exerciseLibraryTitle">[ALL EXERCISES]</h2>
+            <button type="button" class="sys-btn sm mint" id="addCustomExerciseBtn">+ OWN EXERCISE</button>
+          </div>
+          <div class="panel-header" style="margin-top:-4px;">
             <span class="panel-subtitle" id="exerciseLibraryCount">0 TOTAL</span>
           </div>
           <div class="list-search-row">
@@ -2328,6 +2364,10 @@
           </div>
           <div class="chip-row" id="exerciseLibraryPatternRow" style="margin-bottom:8px;"></div>
           <div class="library-scroll" id="exerciseLibraryList"></div>
+          <div class="hidden-restore-box hidden" id="exerciseHiddenRestoreBox">
+            <div class="panel-subtitle">HIDDEN BUILT-IN EXERCISES</div>
+            <div id="exerciseHiddenRestoreList"></div>
+          </div>
         </div>
       </section>
 
@@ -2379,7 +2419,7 @@
 
           <div class="form-grid-2" style="margin-bottom:10px;">
             <button type="button" class="filter-chip active" id="modeStrengthBtn" style="text-align:center;">STRENGTH / CALI</button>
-            <button type="button" class="filter-chip" id="modeCardioBtn" style="text-align:center;">SWIM / RUN</button>
+            <button type="button" class="filter-chip" id="modeCardioBtn" style="text-align:center;">SWIM / RUN / HIKE</button>
           </div>
           <div id="editSetBanner" class="edit-banner hidden" style="margin-bottom:10px;">
             <span>Editing a logged set. Update replaces it. Cancel keeps the original.</span>
@@ -2462,6 +2502,7 @@
                 <select id="cardioPatternSelect" class="sys-select">
                   <option value="swim">SWIM</option>
                   <option value="run">RUN</option>
+                  <option value="hike">HIKE</option>
                 </select>
               </div>
               <div>
@@ -2922,6 +2963,7 @@
       </div>
       <form id="customPresetForm" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="customPresetId" />
+        <input type="hidden" id="customPresetBuiltinKey" />
         <div>
           <label class="field-label" for="presetNameInput">MEAL NAME</label>
           <input type="text" id="presetNameInput" class="sys-input" placeholder="e.g. Greek Yogurt + Whey" required />
@@ -2947,6 +2989,64 @@
         <div class="form-grid-2">
           <button type="button" class="sys-btn crimson" id="cancelCustomPresetBtn">CANCEL</button>
           <button type="submit" class="sys-btn primary">SAVE PRESET</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="customExerciseModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="panel-header">
+        <h3 class="panel-title" id="customExerciseModalTitle">[NEW OWN EXERCISE]</h3>
+      </div>
+      <form id="customExerciseForm" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="customExerciseId" />
+        <input type="hidden" id="customExerciseBuiltinId" />
+        <div>
+          <label class="field-label" for="exerciseNameInput">EXERCISE NAME</label>
+          <input type="text" id="exerciseNameInput" class="sys-input" placeholder="e.g. Ring Rows" required />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="exerciseEnvSelect">LOCATION / GEAR</label>
+            <select id="exerciseEnvSelect" class="sys-select">
+              <option value="HOME">HOME</option>
+              <option value="BARS">BARS + PACK</option>
+              <option value="GYM">GYM</option>
+              <option value="POOL">POOL</option>
+              <option value="RUN">RUN</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="exercisePatternSelect">PATTERN</label>
+            <select id="exercisePatternSelect" class="sys-select">
+              <option value="push">PUSH</option>
+              <option value="pull">PULL</option>
+              <option value="legs">LEGS</option>
+              <option value="core">CORE</option>
+              <option value="swim">SWIM</option>
+              <option value="run">RUN</option>
+              <option value="hike">HIKE</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="exerciseMusclesInput">MUSCLES / FOCUS</label>
+          <input type="text" id="exerciseMusclesInput" class="sys-input" placeholder="e.g. Lats, Rear Delts" />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="exerciseSetsInput">BASE SETS</label>
+            <input type="number" id="exerciseSetsInput" class="sys-input" min="1" max="12" value="3" />
+          </div>
+          <div>
+            <label class="field-label" for="exerciseRepsInput">REP SCHEME</label>
+            <input type="text" id="exerciseRepsInput" class="sys-input" placeholder="8–12 reps" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <button type="button" class="sys-btn crimson" id="cancelCustomExerciseBtn">CANCEL</button>
+          <button type="submit" class="sys-btn primary">SAVE EXERCISE</button>
         </div>
       </form>
     </div>
@@ -3098,6 +3198,7 @@
     </div>
   </div>
 
+  <script src="./catalog.js"></script>
   <script>
     (function () {
       'use strict';
@@ -5502,6 +5603,14 @@
         }
       ];
 
+      function getExercisePool() {
+        return TrackerCatalog.resolveExercises(EXERCISE_POOL, state);
+      }
+
+      function getFuelPresets() {
+        return TrackerCatalog.resolveFuelPresets(FUEL_PRESETS, state);
+      }
+
       // ---------- PROTEIN TARGETS, CALORIES & PLAN HELPERS ----------
       function getProteinTargets() {
         const rawFloor = Number(state && state.settings && state.settings.proteinFloorG);
@@ -6198,16 +6307,29 @@ function openEditMealModal(mealId) {
         document.getElementById('editMealNotesInput').value = meal.notes || '';
         document.getElementById('editMealModal').classList.add('open');
       }
-function openCustomPresetModal(presetId) {
+function openCustomPresetModal(presetId, builtinKey) {
         const titleEl = document.getElementById('customPresetModalTitle');
         const idEl = document.getElementById('customPresetId');
+        const builtinEl = document.getElementById('customPresetBuiltinKey');
         const nameEl = document.getElementById('presetNameInput');
         const protEl = document.getElementById('presetProteinInput');
         const calEl = document.getElementById('presetCaloriesInput');
         const noteEl = document.getElementById('presetNotesInput');
         const surpEl = document.getElementById('presetSurplusChk');
 
-        if (presetId) {
+        builtinEl.value = builtinKey || '';
+        if (builtinKey) {
+          const found = getFuelPresets().find(function (p) { return p.builtinKey === builtinKey; });
+          if (!found) return;
+          titleEl.textContent = '[EDIT BUILT-IN MEAL PRESET]';
+          idEl.value = '';
+          nameEl.value = found.name;
+          protEl.value = found.protein;
+          const cal = parseOptionalCalories(found.calories);
+          calEl.value = cal !== null ? cal : '';
+          noteEl.value = found.notes || '';
+          surpEl.checked = !!found.isSurplus;
+        } else if (presetId) {
           const found = (state.customFuelPresets || []).find(function (p) { return p.id === presetId; });
           if (!found) return;
           titleEl.textContent = '[EDIT OWN MEAL PRESET]';
@@ -6228,6 +6350,50 @@ function openCustomPresetModal(presetId) {
           surpEl.checked = false;
         }
         document.getElementById('customPresetModal').classList.add('open');
+      }
+function openCustomExerciseModal(exerciseId, builtinId) {
+        const titleEl = document.getElementById('customExerciseModalTitle');
+        document.getElementById('customExerciseId').value = exerciseId || '';
+        document.getElementById('customExerciseBuiltinId').value = builtinId || '';
+        const pool = getExercisePool();
+        const found = builtinId
+          ? pool.find(function (ex) { return ex.id === builtinId; })
+          : (exerciseId ? pool.find(function (ex) { return ex.id === exerciseId; }) : null);
+        if ((exerciseId || builtinId) && !found) return;
+        titleEl.textContent = builtinId ? '[EDIT BUILT-IN EXERCISE]' : (exerciseId ? '[EDIT OWN EXERCISE]' : '[NEW OWN EXERCISE]');
+        document.getElementById('exerciseNameInput').value = found ? found.name : '';
+        document.getElementById('exerciseEnvSelect').value = found ? (found.env || 'HOME') : (state.ui.env || 'HOME');
+        document.getElementById('exercisePatternSelect').value = found ? (found.pattern || 'push') : 'push';
+        document.getElementById('exerciseMusclesInput').value = found ? (found.muscles || '') : '';
+        document.getElementById('exerciseSetsInput').value = found ? (found.baseSets || 3) : 3;
+        document.getElementById('exerciseRepsInput').value = found ? (found.repScheme || '') : '8–12 reps';
+        document.getElementById('customExerciseModal').classList.add('open');
+      }
+function hideBuiltinFuelPreset(builtinKey) {
+        captureUndo();
+        TrackerCatalog.hideBuiltinFuel(state, builtinKey);
+        saveState();
+        renderQuestsTab();
+        showToast('Hid built-in meal. Existing logs stay unchanged.', true);
+      }
+function hideBuiltinExercise(exId) {
+        captureUndo();
+        TrackerCatalog.hideBuiltinExercise(state, exId);
+        saveState();
+        renderTrainTab();
+        populateExerciseDatalists();
+        showToast('Hid built-in exercise. Existing logs stay unchanged.', true);
+      }
+function deleteCustomExercise(exId) {
+        const list = state.customExercises || [];
+        const found = list.find(function (ex) { return ex.id === exId; });
+        if (!found) return;
+        captureUndo();
+        TrackerCatalog.deleteCustomExercise(state, exId);
+        saveState();
+        renderTrainTab();
+        populateExerciseDatalists();
+        showToast('Deleted exercise: ' + found.name, true);
       }
 function openEditPlanDayModal(dayIndex) {
         ensureCurrentWeeklyPlan(false);
@@ -6504,55 +6670,56 @@ function renderQuestsTab() {
         const fuelQueryEl = document.getElementById('fuelPresetSearchInput');
         const fuelQuery = fuelQueryEl ? fuelQueryEl.value.trim().toLowerCase() : '';
 
-        const matchedBuiltins = [];
-        FUEL_PRESETS.forEach(function (p, idx) {
-          if (!fuelQuery || (p.name + ' ' + (p.notes || '')).toLowerCase().includes(fuelQuery)) {
-            matchedBuiltins.push({ p: p, idx: idx });
-          }
-        });
-
-        const matchedCustom = (state.customFuelPresets || []).filter(function (p) {
+        const resolvedPresets = getFuelPresets();
+        const matchedPresets = resolvedPresets.filter(function (p) {
           return !fuelQuery || (p.name + ' ' + (p.notes || '')).toLowerCase().includes(fuelQuery);
         });
 
         const countBadge = document.getElementById('fuelPresetCountBadge');
         if (countBadge) {
-          const totalPresets = FUEL_PRESETS.length + (state.customFuelPresets || []).length;
-          const shownPresets = matchedBuiltins.length + matchedCustom.length;
+          const totalPresets = resolvedPresets.length;
+          const shownPresets = matchedPresets.length;
           countBadge.textContent = fuelQuery ? (shownPresets + '/' + totalPresets) : (totalPresets + ' ITEMS');
         }
 
-        const builtinHtml = matchedBuiltins.map(function (item) {
-          const p = item.p;
-          return '<div class="preset-card">' +
-            '<button type="button" class="preset-btn" data-builtin-idx="' + item.idx + '">' +
-              '<span class="preset-name">' + escapeHtml(p.name) + '</span>' +
-              (p.notes ? '<span class="preset-note-line">' + escapeHtml(p.notes) + '</span>' : '') +
-              '<span class="preset-meta ' + (p.isSurplus ? 'surplus' : '') + '">+' + p.protein + 'g P' + (p.isSurplus ? ' • SURPLUS' : '') + '</span>' +
-            '</button>' +
-          '</div>';
-        }).join('');
-
-        const customHtml = matchedCustom.map(function (p) {
+        presetGrid.innerHTML = matchedPresets.map(function (p) {
           const cal = parseOptionalCalories(p.calories);
           const metaStr = '+' + p.protein + 'g P' + (cal !== null ? ' • ' + cal + ' kcal' : '') + (p.isSurplus ? ' • SURPLUS' : '');
-          return '<div class="preset-card custom-preset">' +
-            '<button type="button" class="preset-btn" data-custom-preset-id="' + p.id + '">' +
+          const clickAttr = p.custom
+            ? ('data-custom-preset-id="' + p.id + '"')
+            : ('data-builtin-key="' + escapeHtml(p.builtinKey) + '"');
+          const editAttr = p.custom
+            ? ('data-edit-preset="' + p.id + '"')
+            : ('data-edit-builtin-preset="' + escapeHtml(p.builtinKey) + '"');
+          const delAttr = p.custom
+            ? ('data-del-preset="' + p.id + '"')
+            : ('data-hide-builtin-preset="' + escapeHtml(p.builtinKey) + '"');
+          return '<div class="preset-card' + (p.custom ? ' custom-preset' : '') + '">' +
+            '<button type="button" class="preset-btn" ' + clickAttr + '>' +
               '<span class="preset-name">' + escapeHtml(p.name) + '</span>' +
               (p.notes ? '<span class="preset-note-line">' + escapeHtml(p.notes) + '</span>' : '') +
               '<span class="preset-meta ' + (p.isSurplus ? 'surplus' : '') + '">' + escapeHtml(metaStr) + '</span>' +
             '</button>' +
             '<div class="preset-card-actions">' +
-              '<span class="preset-custom-tag">[OWN]</span>' +
+              '<span class="preset-custom-tag">' + (p.custom ? '[OWN]' : '[BUILT-IN]') + '</span>' +
               '<div style="display:flex; gap:4px;">' +
-                '<button type="button" class="icon-btn xs" data-edit-preset="' + p.id + '">EDIT</button>' +
-                '<button type="button" class="icon-btn xs del" data-del-preset="' + p.id + '" aria-label="Delete preset">×</button>' +
+                '<button type="button" class="icon-btn xs" ' + editAttr + '>EDIT</button>' +
+                '<button type="button" class="icon-btn xs del" ' + delAttr + ' aria-label="Delete preset">×</button>' +
               '</div>' +
             '</div>' +
           '</div>';
-        }).join('');
+        }).join('') || '<div class="empty-state" style="grid-column: span 2;">No presets match "' + escapeHtml(fuelQuery) + '".</div>';
 
-        presetGrid.innerHTML = (builtinHtml + customHtml) || '<div class="empty-state" style="grid-column: span 2;">No presets match "' + escapeHtml(fuelQuery) + '".</div>';
+        const hiddenFuel = TrackerCatalog.listHiddenBuiltins(FUEL_PRESETS, EXERCISE_POOL, state).foods;
+        const fuelHiddenBox = document.getElementById('fuelHiddenRestoreBox');
+        const fuelHiddenList = document.getElementById('fuelHiddenRestoreList');
+        if (fuelHiddenBox && fuelHiddenList) {
+          fuelHiddenBox.classList.toggle('hidden', !hiddenFuel.length);
+          fuelHiddenList.innerHTML = hiddenFuel.map(function (item) {
+            return '<div class="hidden-restore-row"><span>' + escapeHtml(item.name) + '</span>' +
+              '<button type="button" class="sys-btn sm" data-restore-fuel="' + escapeHtml(item.key) + '">RESTORE</button></div>';
+          }).join('');
+        }
 
         // Selected Day's Logged Meals (with in-place EDIT + delete)
         const listEl = document.getElementById('todayMealsList');
@@ -6597,7 +6764,7 @@ function renderLogTab() {
         document.getElementById('sessionNoteLabel').textContent = isToday
           ? 'SESSION QUICK NOTES'
           : 'SESSION NOTES (' + selectedDate + ')';
-        document.getElementById('todaySetsCount').textContent = daySets.length + (daySets.length === 1 ? ' SET' : ' SETS');
+        document.getElementById('todaySetsCount').textContent = daySets.length + (daySets.length === 1 ? ' LOG' : ' LOGS');
 
         const listEl = document.getElementById('todayWorkoutsList');
 
@@ -6669,6 +6836,11 @@ function renderLogTab() {
           },
           bodyweightLog: [],
           customFuelPresets: [],
+          customExercises: [],
+          hiddenFuelPresetKeys: [],
+          hiddenExerciseIds: [],
+          fuelPresetOverrides: {},
+          exerciseOverrides: {},
           weeklyPlan: (function () {
             const curMonday = getMondayDateStr(now);
             const planTargets = getDefaultPlanTargets([
@@ -6867,6 +7039,7 @@ function renderLogTab() {
         if (!state.prLog) state.prLog = [];
         if (!state.milestonesUnlocked) state.milestonesUnlocked = [];
         if (!Array.isArray(state.customFuelPresets)) state.customFuelPresets = [];
+        TrackerCatalog.normalizeCatalogState(state);
         if (!Array.isArray(state.schedule) || !state.schedule.length) {
           state.schedule = buildSampleData().schedule;
         }
@@ -7365,7 +7538,7 @@ function renderLogTab() {
         noteEl.textContent = envNotes[env] || '';
 
         // Filter & Sort Exercises
-        let pool = EXERCISE_POOL.filter(function (ex) { return ex.env === env; });
+        let pool = getExercisePool().filter(function (ex) { return ex.env === env; });
 
         // Scale count by time
         const maxCount = time === 15 ? 3 : (time === 30 ? 4 : 6);
@@ -7460,7 +7633,7 @@ function renderLogTab() {
         const searchEl = document.getElementById('exerciseLibrarySearchInput');
         if (!titleEl || !listEl) return;
 
-        const envPool = EXERCISE_POOL.filter(function (ex) { return ex.env === env; });
+        const envPool = getExercisePool().filter(function (ex) { return ex.env === env; });
         const patterns = [];
         envPool.forEach(function (ex) {
           if (ex.pattern && !patterns.includes(ex.pattern)) patterns.push(ex.pattern);
@@ -7497,17 +7670,37 @@ function renderLogTab() {
         }
 
         listEl.innerHTML = filtered.map(function (ex) {
+          const editAttr = ex.custom ? ('data-edit-ex="' + ex.id + '"') : ('data-edit-builtin-ex="' + ex.id + '"');
+          const hideAttr = ex.custom ? ('data-del-ex="' + ex.id + '"') : ('data-hide-ex="' + ex.id + '"');
           return '<div class="library-row">' +
             '<div class="library-row-main">' +
               '<div class="library-row-title">' +
                 '<span>' + escapeHtml(ex.name) + '</span>' +
                 '<span class="badge">' + escapeHtml(ex.pattern.toUpperCase()) + '</span>' +
+                (ex.custom ? '<span class="badge mint">OWN</span>' : '') +
               '</div>' +
-              '<div class="library-row-sub">' + escapeHtml(ex.baseSets + ' × ' + ex.repScheme + ' • ' + ex.muscles) + '</div>' +
+              '<div class="library-row-sub">' + escapeHtml((ex.baseSets || 3) + ' × ' + (ex.repScheme || '') + ' • ' + (ex.muscles || '')) + '</div>' +
             '</div>' +
-            '<button type="button" class="sys-btn sm primary" data-load-ex="' + ex.id + '">LOAD</button>' +
+            '<div class="library-row-actions">' +
+              '<button type="button" class="icon-btn xs" ' + editAttr + '>EDIT</button>' +
+              '<button type="button" class="icon-btn xs del" ' + hideAttr + ' aria-label="Delete exercise">×</button>' +
+              '<button type="button" class="sys-btn sm primary" data-load-ex="' + ex.id + '">LOAD</button>' +
+            '</div>' +
           '</div>';
         }).join('');
+
+        const hiddenEx = TrackerCatalog.listHiddenBuiltins(FUEL_PRESETS, EXERCISE_POOL, state).exercises.filter(function (item) {
+          return item.env === env;
+        });
+        const exHiddenBox = document.getElementById('exerciseHiddenRestoreBox');
+        const exHiddenList = document.getElementById('exerciseHiddenRestoreList');
+        if (exHiddenBox && exHiddenList) {
+          exHiddenBox.classList.toggle('hidden', !hiddenEx.length);
+          exHiddenList.innerHTML = hiddenEx.map(function (item) {
+            return '<div class="hidden-restore-row"><span>' + escapeHtml(item.name) + '</span>' +
+              '<button type="button" class="sys-btn sm" data-restore-ex="' + escapeHtml(item.id) + '">RESTORE</button></div>';
+          }).join('');
+        }
       }
 
       function populateExerciseDatalists() {
@@ -7515,7 +7708,7 @@ function renderLogTab() {
         const cardioList = document.getElementById('cardioActivityList');
         const strNames = new Set();
         const cardioNames = new Set();
-        EXERCISE_POOL.forEach(function (ex) {
+        getExercisePool().forEach(function (ex) {
           if (ex.isCardio) cardioNames.add(ex.name);
           else strNames.add(ex.name);
         });
@@ -7625,7 +7818,7 @@ function renderLogTab() {
         const loggedNames = Array.from(loggedSet).sort(function (a, b) { return a.localeCompare(b); });
 
         const otherSet = new Set();
-        EXERCISE_POOL.forEach(function (ex) {
+        getExercisePool().forEach(function (ex) {
           if (!loggedSet.has(ex.name)) otherSet.add(ex.name);
         });
         const otherNames = Array.from(otherSet).sort(function (a, b) { return a.localeCompare(b); });
@@ -8232,7 +8425,7 @@ function renderLogTab() {
       }
 
       function loadExerciseIntoLog(exId) {
-        const ex = EXERCISE_POOL.find(function (x) { return x.id === exId; });
+        const ex = getExercisePool().find(function (x) { return x.id === exId; });
         if (!ex) return;
         editingSetId = null;
         switchTab('log');
@@ -8463,6 +8656,7 @@ function renderLogTab() {
         document.getElementById('customPresetForm').addEventListener('submit', function (e) {
           e.preventDefault();
           const id = document.getElementById('customPresetId').value;
+          const builtinKey = document.getElementById('customPresetBuiltinKey').value;
           const name = document.getElementById('presetNameInput').value.trim();
           const protein = Math.max(0, Math.round(Number(document.getElementById('presetProteinInput').value) || 0));
           const calories = parseOptionalCalories(document.getElementById('presetCaloriesInput').value);
@@ -8471,7 +8665,9 @@ function renderLogTab() {
           if (!name) return;
           captureUndo();
           if (!Array.isArray(state.customFuelPresets)) state.customFuelPresets = [];
-          if (id) {
+          if (builtinKey) {
+            TrackerCatalog.saveBuiltinFuelOverride(state, builtinKey, { name: name, protein: protein, calories: calories, notes: notes, isSurplus: isSurplus });
+          } else if (id) {
             const existing = state.customFuelPresets.find(function (p) { return p.id === id; });
             if (existing) {
               existing.name = name;
@@ -8486,19 +8682,23 @@ function renderLogTab() {
           saveState();
           document.getElementById('customPresetModal').classList.remove('open');
           renderQuestsTab();
-          showToast(id ? 'Updated preset: ' + name : 'Saved own meal preset: ' + name, true);
+          showToast((id || builtinKey) ? 'Updated preset: ' + name : 'Saved own meal preset: ' + name, true);
         });
 
         // Tab 1: Fuel Presets delegation
         document.getElementById('fuelPresetGrid').addEventListener('click', function (e) {
           const editBtn = e.target.closest('[data-edit-preset]');
           if (editBtn) { openCustomPresetModal(editBtn.dataset.editPreset); return; }
+          const editBuiltinBtn = e.target.closest('[data-edit-builtin-preset]');
+          if (editBuiltinBtn) { openCustomPresetModal(null, editBuiltinBtn.dataset.editBuiltinPreset); return; }
           const delBtn = e.target.closest('[data-del-preset]');
           if (delBtn) { deleteCustomPreset(delBtn.dataset.delPreset); return; }
-          const builtinBtn = e.target.closest('[data-builtin-idx]');
+          const hideBuiltinBtn = e.target.closest('[data-hide-builtin-preset]');
+          if (hideBuiltinBtn) { hideBuiltinFuelPreset(hideBuiltinBtn.dataset.hideBuiltinPreset); return; }
+          const builtinBtn = e.target.closest('[data-builtin-key]');
           if (builtinBtn) {
-            const p = FUEL_PRESETS[Number(builtinBtn.dataset.builtinIdx)];
-            if (p) addMeal(p.name, p.protein, p.notes, selectedDate);
+            const p = getFuelPresets().find(function (item) { return item.builtinKey === builtinBtn.dataset.builtinKey; });
+            if (p) addMeal(p.name, p.protein, p.notes, selectedDate, p.calories);
             return;
           }
           const customBtn = e.target.closest('[data-custom-preset-id]');
@@ -8506,6 +8706,15 @@ function renderLogTab() {
             const cp = (state.customFuelPresets || []).find(function (x) { return x.id === customBtn.dataset.customPresetId; });
             if (cp) addMeal(cp.name, cp.protein, cp.notes, selectedDate, cp.calories);
           }
+        });
+        document.getElementById('fuelHiddenRestoreList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-restore-fuel]');
+          if (!btn) return;
+          captureUndo();
+          TrackerCatalog.restoreBuiltinFuel(state, btn.dataset.restoreFuel);
+          saveState();
+          renderQuestsTab();
+          showToast('Restored built-in meal.', true);
         });
 
         // Tab 1: Repeat Yesterday's Meals
@@ -8721,8 +8930,75 @@ function renderLogTab() {
         });
 
         document.getElementById('exerciseLibraryList').addEventListener('click', function (e) {
+          const editOwn = e.target.closest('[data-edit-ex]');
+          if (editOwn) { openCustomExerciseModal(editOwn.dataset.editEx); return; }
+          const editBuiltin = e.target.closest('[data-edit-builtin-ex]');
+          if (editBuiltin) { openCustomExerciseModal(null, editBuiltin.dataset.editBuiltinEx); return; }
+          const delOwn = e.target.closest('[data-del-ex]');
+          if (delOwn) { deleteCustomExercise(delOwn.dataset.delEx); return; }
+          const hideBtn = e.target.closest('[data-hide-ex]');
+          if (hideBtn) { hideBuiltinExercise(hideBtn.dataset.hideEx); return; }
           const btn = e.target.closest('[data-load-ex]');
           if (btn) loadExerciseIntoLog(btn.dataset.loadEx);
+        });
+        document.getElementById('addCustomExerciseBtn').addEventListener('click', function () {
+          openCustomExerciseModal(null);
+        });
+        document.getElementById('cancelCustomExerciseBtn').addEventListener('click', function () {
+          document.getElementById('customExerciseModal').classList.remove('open');
+        });
+        document.getElementById('customExerciseForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const id = document.getElementById('customExerciseId').value;
+          const builtinId = document.getElementById('customExerciseBuiltinId').value;
+          const name = document.getElementById('exerciseNameInput').value.trim();
+          const env = document.getElementById('exerciseEnvSelect').value;
+          const pattern = document.getElementById('exercisePatternSelect').value;
+          const muscles = document.getElementById('exerciseMusclesInput').value.trim();
+          const baseSets = Math.max(1, parseInt(document.getElementById('exerciseSetsInput').value, 10) || 3);
+          const repScheme = document.getElementById('exerciseRepsInput').value.trim() || '8–12 reps';
+          if (!name) return;
+          const isCardio = pattern === 'swim' || pattern === 'run' || pattern === 'hike';
+          const patch = {
+            name: name,
+            env: env,
+            pattern: pattern,
+            muscles: muscles || 'Custom',
+            baseSets: baseSets,
+            repScheme: repScheme,
+            tempo: isCardio ? 'steady' : '2-0-1',
+            includeBw: !isCardio,
+            defaultWeight: 0,
+            defaultReps: 8,
+            cues: ['Use your saved form notes.'],
+            priority: 9,
+            isCardio: isCardio,
+            defaultDist: pattern === 'swim' ? 50 : 5,
+            defaultUnit: pattern === 'swim' ? 'm' : 'km'
+          };
+          captureUndo();
+          if (builtinId) {
+            TrackerCatalog.saveBuiltinExerciseOverride(state, builtinId, patch);
+          } else if (id) {
+            TrackerCatalog.saveCustomExercise(state, Object.assign({ id: id }, patch));
+          } else {
+            TrackerCatalog.saveCustomExercise(state, Object.assign({ id: uid('cx') }, patch));
+          }
+          saveState();
+          document.getElementById('customExerciseModal').classList.remove('open');
+          renderTrainTab();
+          populateExerciseDatalists();
+          showToast((id || builtinId) ? 'Updated exercise: ' + name : 'Saved own exercise: ' + name, true);
+        });
+        document.getElementById('exerciseHiddenRestoreList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-restore-ex]');
+          if (!btn) return;
+          captureUndo();
+          TrackerCatalog.restoreBuiltinExercise(state, btn.dataset.restoreEx);
+          saveState();
+          renderTrainTab();
+          populateExerciseDatalists();
+          showToast('Restored built-in exercise.', true);
         });
 
         // Tab 3: Logger Mode & Live Readouts
@@ -8733,6 +9009,20 @@ function renderLogTab() {
          'cardioActivityInput', 'cardioPatternSelect', 'cardioDistInput', 'cardioUnitSelect', 'cardioTimeInput'].forEach(function (id) {
           document.getElementById(id).addEventListener('input', updateLogLiveReadouts);
           document.getElementById(id).addEventListener('change', updateLogLiveReadouts);
+        });
+        document.getElementById('cardioPatternSelect').addEventListener('change', function () {
+          const pattern = document.getElementById('cardioPatternSelect').value;
+          const distEl = document.getElementById('cardioDistInput');
+          const unitEl = document.getElementById('cardioUnitSelect');
+          const dist = Number(distEl.value);
+          if ((pattern === 'hike' || pattern === 'run') && unitEl.value === 'm' && (!distEl.value || dist === 50)) {
+            unitEl.value = 'km';
+            distEl.value = '5';
+          } else if (pattern === 'swim' && unitEl.value === 'km' && (!distEl.value || dist === 5)) {
+            unitEl.value = 'm';
+            distEl.value = '50';
+          }
+          updateLogLiveReadouts();
         });
 
         document.getElementById('quickPlusRepBtn').addEventListener('click', function () {
@@ -9957,6 +10247,7 @@ function renderLogTab() {
             const hay = typeStr + ' ' + titleStr.toLowerCase();
             let pattern = null;
             if (hay.includes('swim') || hay.includes('pool')) pattern = 'swim';
+            else if (hay.includes('hike')) pattern = 'hike';
             else if (hay.includes('run') || hay.includes('treadmill') || hay.includes('track')) pattern = 'run';
 
             if (!pattern) {
@@ -9990,7 +10281,7 @@ function renderLogTab() {
             }
 
             const distM = unit === 'km' ? Math.round(distance * 1000) : Math.round(distance);
-            const exercise = (titleStr || (pattern === 'swim' ? 'Garmin Swim' : 'Garmin Run')).trim();
+            const exercise = (titleStr || (pattern === 'swim' ? 'Garmin Swim' : (pattern === 'hike' ? 'Garmin Hike' : 'Garmin Run'))).trim();
             const noteParts = ['[Garmin]'];
             if (hrCol !== -1 && cols[hrCol] && cols[hrCol] !== '--') noteParts.push('Avg HR ' + cols[hrCol]);
             if (calCol !== -1 && cols[calCol] && cols[calCol] !== '--') noteParts.push(cols[calCol] + ' kcal');
@@ -10121,7 +10412,7 @@ function renderLogTab() {
 
         // Merge run/swim activities: skip duplicates by garminId or matching date+pattern+dist+time
         actsIn.forEach(function (a) {
-          if (!a || (a.pattern !== 'run' && a.pattern !== 'swim')) return;
+          if (!a || (a.pattern !== 'run' && a.pattern !== 'swim' && a.pattern !== 'hike')) return;
           if (!a.date || !isFinite(a.distance) || a.distance <= 0 || !isFinite(a.timeSec) || a.timeSec <= 0) return;
           const distM = a.unit === 'km' ? a.distance * 1000 : a.distance;
 
@@ -10146,7 +10437,7 @@ function renderLogTab() {
             date: a.date,
             ts: isFinite(a.ts) ? a.ts : getTimestampForDate(a.date),
             mode: 'cardio',
-            exercise: a.exercise || (a.pattern === 'swim' ? 'Garmin Swim' : 'Garmin Run'),
+            exercise: a.exercise || (a.pattern === 'swim' ? 'Garmin Swim' : (a.pattern === 'hike' ? 'Garmin Hike' : 'Garmin Run')),
             pattern: a.pattern,
             distance: a.distance,
             unit: a.unit || (a.pattern === 'swim' ? 'm' : 'km'),
@@ -10167,7 +10458,7 @@ function renderLogTab() {
         const parts = [];
         if (sleepAdded) parts.push('+' + sleepAdded + ' sleep');
         if (sleepUpdated) parts.push(sleepUpdated + ' sleep updated');
-        if (actAdded) parts.push('+' + actAdded + ' run/swim');
+        if (actAdded) parts.push('+' + actAdded + ' run/swim/hike');
         const totalDup = sleepSkipped + actSkipped;
         if (totalDup) parts.push(totalDup + ' dup skipped');
         if (!parts.length) parts.push('No new Garmin records');
@@ -10197,7 +10488,7 @@ function renderLogTab() {
 
         try {
           const endDate = getLocalDateStr();
-          const startDate = shiftDateStr(endDate, -13);
+          const startDate = shiftDateStr(endDate, -89);
           const tzOffsetMin = -new Date().getTimezoneOffset();
 
           const headers = {
@@ -10261,7 +10552,7 @@ function renderLogTab() {
             }
 
             if (!parsed.sleep.length && !parsed.activities.length) {
-              const msg = 'No Garmin sleep or run/swim rows found in ' + file.name + '.';
+              const msg = 'No Garmin sleep or run/swim/hike rows found in ' + file.name + '.';
               saveGarminMeta({ lastError: msg });
               showToast(msg, false);
               return;
