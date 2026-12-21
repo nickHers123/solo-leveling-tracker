@@ -11,6 +11,7 @@
     var t = String(typeStr || '').toLowerCase();
     if (!t) return null;
     if (t.indexOf('swim') !== -1) return 'swim';
+    if (t.indexOf('hike') !== -1) return 'hike';
     if (t.indexOf('run') !== -1 || t.indexOf('treadmill') !== -1) return 'run';
     return null;
   }
@@ -162,13 +163,13 @@
   }
 
   function finalizeActivity(pattern, date, name, distance, unit, timeSec, garminActivityId) {
-    if (pattern !== 'run' && pattern !== 'swim') return null;
+    if (pattern !== 'run' && pattern !== 'swim' && pattern !== 'hike') return null;
     if (!date || !isFinite(distance) || distance <= 0 || !isFinite(timeSec) || timeSec <= 0) return null;
     var id = garminActivityId || ['csv', pattern, date, String(distance), unit, String(Math.round(timeSec))].join(':');
     return {
       garminActivityId: String(id),
       date: date,
-      exercise: name || (pattern === 'swim' ? 'Swim' : 'Run'),
+      exercise: name || (pattern === 'swim' ? 'Swim' : (pattern === 'hike' ? 'Hike' : 'Run')),
       pattern: pattern,
       distance: roundDist(distance, unit),
       unit: unit,
@@ -222,6 +223,8 @@
       dist = fromMeters(pattern, Number(raw.distanceMeters));
     } else if (raw.startTimeLocal != null || raw.activityId != null || raw.activityType) {
       dist = fromMeters(pattern, Number(raw.distance));
+    } else if (pattern === 'hike') {
+      dist = parseDistance(raw.distance != null ? raw.distance : raw.Distance, 'run');
     } else {
       dist = parseDistance(raw.distance != null ? raw.distance : raw.Distance, pattern);
     }
@@ -365,7 +368,7 @@
       var sleep = collectSleepRecords(data).map(mapSleepRecord).filter(Boolean);
       var activities = collectActivityRecords(data).map(mapActivityRecord).filter(Boolean);
       if (!sleep.length && !activities.length) {
-        return { sleep: [], activities: [], error: 'No Garmin sleep nights or run/swim activities with duration and distance were in that JSON.' };
+        return { sleep: [], activities: [], error: 'No Garmin sleep nights or run/swim/hike activities with duration and distance were in that JSON.' };
       }
       return { sleep: sleep, activities: activities };
     }
@@ -376,7 +379,7 @@
     if (joined.indexOf('activity type') !== -1) {
       var mapped = rows.slice(1).map(function (row) { return mapActivityCsvRow(headers, row); }).filter(Boolean);
       if (!mapped.length) {
-        return { sleep: [], activities: [], error: 'No run or swim rows with both duration and distance. Strength rows are skipped.' };
+        return { sleep: [], activities: [], error: 'No run, swim, or hike rows with both duration and distance. Strength rows are skipped.' };
       }
       return { sleep: [], activities: mapped };
     }
