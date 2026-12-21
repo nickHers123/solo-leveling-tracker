@@ -7270,28 +7270,8 @@ function renderLogTab() {
           }).join('');
         }
 
-        const logNextPanel = document.getElementById('logNextStepPanel');
-        const logNextText = document.getElementById('logNextStepText');
-        const logNextBtn = document.getElementById('logNextStepBtn');
-        if (logNextPanel && logNextText && logNextBtn) {
-          const curStrName = (document.getElementById('strExerciseInput').value || '').trim();
-          const curCarName = (document.getElementById('cardioActivityInput').value || '').trim();
-          const activeExName = logMode === 'cardio' ? curCarName : curStrName;
-          const latestLogged = state.workouts.slice().sort(function (a, b) { return b.ts - a.ts; })[0] || null;
-          if (activeExName) {
-            logNextPanel.classList.add('is-ready');
-            logNextText.textContent = 'Ready: ' + activeExName + ' — review prefilled values and log your set.';
-            logNextBtn.textContent = logMode === 'cardio' ? 'LOG SPLIT' : 'LOG SET';
-          } else if (latestLogged) {
-            logNextPanel.classList.remove('is-ready');
-            logNextText.textContent = 'Jump to logger or continue from last logged: ' + latestLogged.exercise + '.';
-            logNextBtn.textContent = 'LOG SET';
-          } else {
-            logNextPanel.classList.remove('is-ready');
-            logNextText.textContent = 'Pick an exercise to auto-fill from your last set and start the rest timer.';
-            logNextBtn.textContent = 'LOG SET';
-          }
-        }
+        refreshLogNextStepPanel();
+        syncLoadedPrescriptionVisibility();
 
         const noteEl = document.getElementById('sessionNoteInput');
         if (document.activeElement !== noteEl) {
@@ -7520,7 +7500,43 @@ function renderLogTab() {
       let lastPrefilledMealName = '';
       let customMealNotesTouched = false;
       let lastTrainTopRecommendation = null;
+      let lastLoadedExerciseName = '';
       const sleepFormDirty = { date: false, bed: false, wake: false, quality: false };
+
+      function refreshLogNextStepPanel() {
+        const logNextPanel = document.getElementById('logNextStepPanel');
+        const logNextText = document.getElementById('logNextStepText');
+        const logNextBtn = document.getElementById('logNextStepBtn');
+        if (!logNextPanel || !logNextText || !logNextBtn) return;
+        const curStrName = (document.getElementById('strExerciseInput').value || '').trim();
+        const curCarName = (document.getElementById('cardioActivityInput').value || '').trim();
+        const activeExName = logMode === 'cardio' ? curCarName : curStrName;
+        const latestLogged = state.workouts.slice().sort(function (a, b) { return b.ts - a.ts; })[0] || null;
+        if (activeExName) {
+          logNextPanel.classList.add('is-ready');
+          logNextText.textContent = 'Ready: ' + activeExName + ' — review prefilled values and log your set.';
+          logNextBtn.textContent = logMode === 'cardio' ? 'LOG SPLIT' : 'LOG SET';
+        } else if (latestLogged) {
+          logNextPanel.classList.remove('is-ready');
+          logNextText.textContent = 'Jump to logger or continue from last logged: ' + latestLogged.exercise + '.';
+          logNextBtn.textContent = 'LOG SET';
+        } else {
+          logNextPanel.classList.remove('is-ready');
+          logNextText.textContent = 'Pick an exercise to auto-fill from your last set and start the rest timer.';
+          logNextBtn.textContent = 'LOG SET';
+        }
+      }
+
+      function syncLoadedPrescriptionVisibility() {
+        const prescBox = document.getElementById('loadedPrescriptionBox');
+        if (!prescBox) return;
+        const curStrName = (document.getElementById('strExerciseInput').value || '').trim();
+        const curCarName = (document.getElementById('cardioActivityInput').value || '').trim();
+        const activeExName = logMode === 'cardio' ? curCarName : curStrName;
+        if (!lastLoadedExerciseName || activeExName.toLowerCase() !== lastLoadedExerciseName.toLowerCase()) {
+          prescBox.classList.add('hidden');
+        }
+      }
 
       function ensureTodayWeeklyPlanPreselected() {
         ensureCurrentWeeklyPlan(false);
@@ -9403,6 +9419,7 @@ function renderLogTab() {
         };
         editingSetId = null;
         strengthPatternManuallySet = false;
+        lastLoadedExerciseName = ex.name;
         switchTab('log');
         let hadLast = false;
         if (ex.isCardio) {
@@ -10070,15 +10087,23 @@ function renderLogTab() {
         });
         document.getElementById('strExerciseInput').addEventListener('input', function (e) {
           prefillStrengthFormForExercise(e.target.value, { force: false });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
         });
         document.getElementById('strExerciseInput').addEventListener('change', function (e) {
           prefillStrengthFormForExercise(e.target.value, { force: true });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
         });
         document.getElementById('cardioActivityInput').addEventListener('input', function (e) {
           prefillCardioFormForActivity(e.target.value, { force: false });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
         });
         document.getElementById('cardioActivityInput').addEventListener('change', function (e) {
           prefillCardioFormForActivity(e.target.value, { force: true });
+          refreshLogNextStepPanel();
+          syncLoadedPrescriptionVisibility();
         });
         document.getElementById('cardioPatternSelect').addEventListener('change', function () {
           const pattern = document.getElementById('cardioPatternSelect').value;
