@@ -99,7 +99,8 @@
     { name: 'Avocado Toast', aliases: ['avocado toast'], protein: 8, calories: 280, baseCount: 1, baseGrams: 120 },
     { name: 'Fish and Chips', aliases: ['fish and chips', 'fish & chips'], protein: 30, calories: 840, baseCount: 1, baseGrams: 350 },
     { name: 'Sweet Potato', aliases: ['sweet potato', 'potato', 'baked potato'], protein: 3, calories: 160, baseCount: 1, baseGrams: 180 },
-    { name: 'Ice Cream', aliases: ['ice cream', 'gelato'], protein: 4, calories: 210, baseCount: 1, baseGrams: 100 }
+    { name: 'Ice Cream', aliases: ['ice cream', 'gelato'], protein: 4, calories: 210, baseCount: 1, baseGrams: 100 },
+    { name: 'Mango Pudding', aliases: ['mango pudding', 'hk mango pudding', 'dim sum mango pudding'], protein: 3, calories: 180, baseCount: 1, baseGrams: 150 }
   ];
 
   // Fixed compound dish phrases that must NOT be split on "and" / "&" / "with"
@@ -607,9 +608,85 @@
     return parts;
   }
 
-  function parseFoodTextLocally(text, presets, userMeals) {
-    var raw = String(text || '').trim();
-    if (!raw) return { source: 'local', items: [] };
+  function normalizeCorrectionKey(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/^yesterday(?:\s*[:,\-–—]\s*|\s+)/i, '')
+      .replace(/[^a-z0-9.+\/\s-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function stripLeadingDatePrefix(raw) {
+    var s = String(raw || '').trim();
+    if (/^yesterday$/i.test(s)) {
+      return { text: '', dateOffsetDays: -1, dateHint: 'yesterday' };
+    }
+    var m = s.match(/^yesterday(?:\s*[:,\-–—]\s*|\s+)(.+)$/i);
+    if (m) {
+      return { text: m[1].trim(), dateOffsetDays: -1, dateHint: 'yesterday' };
+    }
+    return { text: s, dateOffsetDays: 0, dateHint: null };
+  }
+
+  function formatCountAdjustedFoodName(baseName, qty, baseUnit) {
+    var name = String(baseName || '');
+    if (!qty || qty.count == null || qty.grams != null || qty.ml != null || qty.isContainerUnit) {
+      return name;
+    }
+    var n = Number(qty.count);
+    if (!isFinite(n) || n <= 0) return name;
+    var countStr = (Math.abs(n - Math.round(n)) < 1e-6) ? String(Math.round(n)) : String(Number(n.toFixed(1)));
+
+    // e.g. "Whole Eggs x3" -> "Whole Eggs x2", "Dumplings (x6)" -> "Dumplings (x2)"
+    // Only rewrite a serving count at the end, or a trailing "(x6)".
+    // Do not rewrite an "x6" that is part of the dish name, e.g. "Siu Mai x6" inside parentheses.
+    if (/\bx\s*\d+(?:\.\d+)?\s*$/i.test(name) || /\(x\s*\d+(?:\.\d+)?\)\s*$/i.test(name)) {
+      return name.replace(/\bx\s*\d+(?:\.\d+)?/i, 'x' + countStr);
+    }
+
+    // e.g. "Bread / Toast (1 slice)" -> "Bread / Toast (2 slices)", "Bacon (2 strips)" -> "Bacon (1 strip)"
+    var unitRe = /\b(\d+(?:\.\d+)?)\s*(slices?|strips?|pcs?|pieces?|scoops?|eggs?)\b/i;
+    if (unitRe.test(name)) {
+      return name.replace(unitRe, function (_, _num, u) {
+        var ul = u.toLowerCase();
+        var unitOut = u;
+        if (ul === 'slice' || ul === 'slices') unitOut = n === 1 ? 'slice' : 'slices';
+        else if (ul === 'strip' || ul === 'strips') unitOut = n === 1 ? 'strip' : 'strips';
+        else if (ul === 'piece' || ul === 'pieces') unitOut = n === 1 ? 'piece' : 'pieces';
+        else if (ul === 'scoop' || ul === 'scoops') unitOut = n === 1 ? 'scoop' : 'scoops';
+        else if (ul === 'egg' || ul === 'eggs') unitOut = n === 1 ? 'egg' : 'eggs';
+        else if (ul === 'pc' || ul === 'pcs') unitOut = n === 1 ? 'pc' : 'pcs';
+        return countStr + ' ' + unitOut;
+      });
+    }
+
+    return name;
+  }
+
+  function lookupFoodCorrection(clause, corrections) {
+    if (!corrections || typeof corrections !== 'object') return null;
+    var key = normalizeCorrectionKey(clause);
+    if (key && corrections[key]) {
+      return { entry: corrections[key], ratio: 1 };
+    }
+    // Try stripped leading quantity if exact phrase was not stored
+    var qty = parseFoodQuantity(clause);
+    if (qty && qty.count != null && qty.grams == null && qty.ml == null) {
+      var stripped = normalizeCorrectionKey(
+        String(clause || '').replace(/^\s*(?:\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half|couple|pair)\s+/i, '')
+      );
+      if (stripped && corrections[stripped]) {
+        return { entry: corrections[stripped], ratio: qty.count };
+      }
+    }
+    return null;
+  }
+
+  function parseFoodTextLocally(text, presets, userMeals, corrections) {
+    var dateInfo = stripLeadingDatePrefix(text);
+    var raw = dateInfo.text;
+    if (!raw) return { source: 'local', items: [], dateOffsetDays: dateInfo.dateOffsetDays, dateHint: dateInfo.dateHint };
 
     var candidates = buildFoodCandidates(presets, userMeals);
     var initialClauses = splitFoodClauses(raw, userMeals);
@@ -649,6 +726,28 @@
       var coreTokens = cleanFoodTokens(clause);
       if (!coreTokens.length) return;
 
+      // 1. Check user's learned corrections first
+      var learned = lookupFoodCorrection(clause, corrections);
+      if (learned && learned.entry) {
+        var ce = learned.entry;
+        var cRatio = learned.ratio || 1;
+        var cName = cRatio !== 1 ? formatCountAdjustedFoodName(ce.name, qty, { count: 1 }) : ce.name;
+        var cProtein = Math.max(0, Math.round((Number(ce.protein) || 0) * cRatio));
+        var cCal = ce.calories != null && isFinite(Number(ce.calories))
+          ? Math.max(0, Math.round(Number(ce.calories) * cRatio))
+          : null;
+        items.push({
+          name: cName,
+          protein: cProtein,
+          calories: cCal,
+          quantityNote: clause + ' (learned)',
+          matchedFrom: 'learned',
+          rawClause: clause,
+          isEstimate: false
+        });
+        return;
+      }
+
       var match = findBestFoodMatch(clause, candidates);
       if (match.best && match.score >= 5.0) {
         var best = match.best;
@@ -659,13 +758,16 @@
           ? best.calories
           : (FALLBACK_KCAL_BY_KEY[best.name.toLowerCase()] != null ? FALLBACK_KCAL_BY_KEY[best.name.toLowerCase()] : null);
         var scaledCal = baseCal != null ? Math.max(0, Math.round(baseCal * ratio)) : null;
+        var displayName = formatCountAdjustedFoodName(best.name, qty, baseUnit);
 
         items.push({
-          name: best.name,
+          name: displayName,
           protein: scaledProtein,
           calories: scaledCal,
           quantityNote: best.from === 'estimate' ? (clause + ' (est.)') : clause,
-          matchedFrom: best.from
+          matchedFrom: best.from,
+          rawClause: clause,
+          isEstimate: best.from === 'estimate'
         });
       } else {
         var fallbackName = clause.replace(/^\s*(?:a|an|\d+(?:\.\d+)?)\s+/i, '').trim() || clause;
@@ -674,12 +776,19 @@
           protein: 0,
           calories: null,
           quantityNote: clause + ' (unmatched — edit macros)',
-          matchedFrom: 'unmatched'
+          matchedFrom: 'unmatched',
+          rawClause: clause,
+          isEstimate: false
         });
       }
     });
 
-    return { source: 'local', items: items };
+    return {
+      source: 'local',
+      items: items,
+      dateOffsetDays: dateInfo.dateOffsetDays,
+      dateHint: dateInfo.dateHint
+    };
   }
 
   // ---------- EXERCISE LOCAL FALLBACK PARSER ----------
@@ -1238,6 +1347,7 @@
 
   return {
     parseFoodTextLocally: parseFoodTextLocally,
-    parseExerciseTextLocally: parseExerciseTextLocally
+    parseExerciseTextLocally: parseExerciseTextLocally,
+    normalizeCorrectionKey: normalizeCorrectionKey
   };
 });

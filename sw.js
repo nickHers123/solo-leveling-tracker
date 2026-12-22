@@ -1,10 +1,11 @@
-var SHELL_CACHE = 'system-hud-shell-v4';
+var SHELL_CACHE = 'system-hud-shell-v5';
 var SHELL_URLS = [
   './',
   './index.html',
   './catalog.js',
   './schedule-shift.js',
   './ai-fallback.js',
+  './photo-food.js',
   './garmin-map.js',
   './manifest.json',
   './icon-192.png',
@@ -38,8 +39,12 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
   var url = new URL(event.request.url);
-  // Never intercept or cache API proxy calls or Supabase traffic
-  if (url.pathname.indexOf('/api/') === 0 || url.hostname.indexOf('supabase.co') !== -1) {
+  // Never intercept or cache API proxy calls, Supabase traffic, or cross-origin CDN/model fetches
+  if (
+    url.pathname.indexOf('/api/') === 0 ||
+    url.hostname.indexOf('supabase.co') !== -1 ||
+    url.origin !== self.location.origin
+  ) {
     return;
   }
   event.respondWith(
