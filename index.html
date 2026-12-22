@@ -3001,6 +3001,23 @@
       border-color: rgba(236, 206, 132, 0.72);
     }
 
+    /* Override remaining brown card surfaces with blue-gold glass */
+    .surplus-row,
+    .hidden-restore-box,
+    .plan-progression-box,
+    .chart-card,
+    .readout-box,
+    .target-beat-box,
+    .phase-card,
+    .schedule-row,
+    .advice-item,
+    .saved-account-row,
+    .ics-primary-box,
+    .preset-btn {
+      background: linear-gradient(180deg, rgba(28, 46, 74, 0.40), rgba(12, 22, 40, 0.48));
+      border-color: rgba(236, 206, 132, 0.72);
+    }
+
     /* Interactive Weekly Plan Expansion, Shift Highlights & AI Analysis */
     .plan-day-row {
       flex-wrap: wrap;
@@ -3108,6 +3125,171 @@
       color: var(--text-muted);
     }
 
+    /* Daily Quest Checklist (4-item auto-ticking tracker) */
+    .dq-checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .dq-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(236, 206, 132, 0.28);
+      background: rgba(8, 22, 42, 0.56);
+    }
+    .dq-item.done {
+      border-color: rgba(114, 240, 194, 0.55);
+      background: rgba(16, 48, 48, 0.42);
+    }
+    .dq-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(236, 206, 132, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .dq-item.done .dq-check {
+      border-color: var(--mint);
+      background: rgba(114, 240, 194, 0.18);
+      color: var(--mint);
+    }
+    .dq-item-body {
+      min-width: 0;
+    }
+    .dq-item-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .dq-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dq-cleared-banner {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(236, 206, 132, 0.72);
+      background: linear-gradient(90deg, rgba(236, 206, 132, 0.16), rgba(114, 240, 194, 0.14));
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #FCECC2;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(236, 206, 132, 0.45);
+    }
+    .dq-rank-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Active Set Counter */
+    .set-counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(236, 206, 132, 0.55);
+      background: rgba(14, 34, 62, 0.62);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #FCECC2;
+    }
+    .set-counter-box.complete {
+      border-color: rgba(114, 240, 194, 0.65);
+      color: var(--mint);
+    }
+
+    /* Photo Food Analysis */
+    .photo-food-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(236, 206, 132, 0.52);
+      background: rgba(8, 22, 42, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .photo-food-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .photo-food-thumb {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(236, 206, 132, 0.55);
+      flex-shrink: 0;
+    }
+    .photo-guess-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .photo-guess-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(236, 206, 132, 0.28);
+      background: rgba(12, 28, 52, 0.65);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .photo-guess-btn.active {
+      border-color: rgba(236, 206, 132, 0.85);
+      background: rgba(236, 206, 132, 0.14);
+      box-shadow: 0 0 10px rgba(236, 206, 132, 0.18);
+    }
+    .ai-fuel-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 7px !important;
+      font-size: 12px !important;
+      font-weight: 700;
+    }
+    .ai-estimate-note {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #FCECC2;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(236, 206, 132, 0.35);
+      background: rgba(236, 206, 132, 0.08);
+    }
+
   </style>
 </head>
 <body>
@@ -3195,6 +3377,20 @@
           </div>
         </div>
 
+        <!-- Daily Quest 4-Item Auto Checklist -->
+        <div class="hud-panel" id="dailyQuestChecklistPanel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="dqChecklistTitle">[DAILY QUEST CHECKLIST]</h2>
+            <span class="badge" id="dqChecklistBadge">0/4</span>
+          </div>
+          <div class="dq-checklist" id="dqChecklistGrid"></div>
+          <div class="dq-cleared-banner hidden" id="dqClearedBanner">DAILY QUEST CLEARED</div>
+          <div class="dq-rank-foot" id="dqRankFoot">
+            <span>CLEARED QUESTS: 0</span>
+            <span>RANK BONUS: +0 / +12</span>
+          </div>
+        </div>
+
         <!-- Daily Protein & Surplus Tracker -->
         <div class="hud-panel">
           <div class="panel-header">
@@ -3228,7 +3424,7 @@
           <div class="surplus-row">
             <div>
               <div class="mono" style="font-size:12px; font-weight:700; color:var(--text-main);">CALORIC SURPLUS</div>
-              <div style="font-size:12px; color:var(--text-muted);">Hit daily energy surplus target</div>
+              <div id="surplusStatusHint" style="font-size:12px; color:var(--text-muted);">Hit daily energy surplus target</div>
             </div>
             <button type="button" class="toggle-btn" id="surplusToggleBtn">[PENDING]</button>
           </div>
@@ -3239,22 +3435,62 @@
           </div>
         </div>
 
-        <!-- AI Food Analysis -->
+        <!-- Local Food & Photo Analysis -->
         <div class="hud-panel" id="aiFuelPanel">
           <div class="panel-header">
             <h2 class="panel-title">[SYSTEM ANALYSIS // FUEL]</h2>
-            <span class="panel-subtitle" id="aiFuelStatus">AI + LOCAL</span>
+            <span class="panel-subtitle" id="aiFuelStatus">LOCAL</span>
           </div>
           <div class="ai-analysis-box">
-            <label class="field-label" for="aiFuelInput">DESCRIBE WHAT YOU ATE</label>
-            <textarea id="aiFuelInput" class="sys-textarea" rows="2" placeholder='e.g. "2 eggs, a bowl of rice, and a protein shake"'></textarea>
-            <button type="button" class="sys-btn primary full" id="aiFuelAnalyzeBtn">ANALYZE FUEL</button>
+            <label class="field-label" for="aiFuelInput">DESCRIBE WHAT YOU ATE (OR SCAN A PHOTO LOCALLY)</label>
+            <textarea id="aiFuelInput" class="sys-textarea" rows="2" placeholder='e.g. "2 eggs, a bowl of rice, and a protein shake" or "yesterday: 3 eggs and toast"'></textarea>
+            <div class="form-grid-2">
+              <button type="button" class="sys-btn primary" id="aiFuelAnalyzeBtn">ANALYZE FUEL</button>
+              <button type="button" class="sys-btn amber" id="aiFuelPhotoBtn">SCAN PHOTO</button>
+            </div>
+            <input type="file" id="aiFuelPhotoInput" accept="image/*" class="hidden" />
+          </div>
+          <div class="photo-food-box hidden" id="photoFoodCandidatesBox">
+            <div class="photo-food-top">
+              <img id="photoFoodThumb" class="photo-food-thumb hidden" alt="Meal photo preview" />
+              <div style="min-width:0; flex:1;">
+                <div class="mono" style="font-size:11px; font-weight:700; color:#FCECC2;">[LOCAL PHOTO SCAN — ON-DEVICE]</div>
+                <div id="photoFoodStatusText" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Ready</div>
+              </div>
+              <button type="button" class="icon-btn xs del" id="photoFoodCloseBtn" aria-label="Close photo scan">×</button>
+            </div>
+            <div class="photo-guess-list" id="photoFoodGuessList"></div>
+            <div id="photoFoodEditWrap" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="ai-estimate-note">Photo result is an estimate (analyzed locally in your browser — never uploaded). Adjust portion or macros before sending to preview.</div>
+              <div class="chip-row" id="photoPortionChips">
+                <button type="button" class="filter-chip xs" data-portion="0.5">0.5×</button>
+                <button type="button" class="filter-chip xs active" data-portion="1">1×</button>
+                <button type="button" class="filter-chip xs" data-portion="1.5">1.5×</button>
+                <button type="button" class="filter-chip xs" data-portion="2">2×</button>
+              </div>
+              <div class="ai-parsed-fields">
+                <div>
+                  <span class="field-label">PORTION ×</span>
+                  <input type="number" id="photoPortionInput" class="sys-input" step="0.1" min="0.1" max="10" value="1" />
+                </div>
+                <div>
+                  <span class="field-label">PROTEIN (G)</span>
+                  <input type="number" id="photoProteinInput" class="sys-input" min="0" max="400" value="0" />
+                </div>
+                <div>
+                  <span class="field-label">KCAL</span>
+                  <input type="number" id="photoCaloriesInput" class="sys-input" min="0" max="6000" value="0" />
+                </div>
+              </div>
+              <button type="button" class="sys-btn mint sm full" id="photoSendToPreviewBtn">USE IN CONFIRM PREVIEW</button>
+            </div>
           </div>
           <div class="ai-preview-box hidden" id="aiFuelPreviewBox">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
               <span class="mono text-cyan" style="font-size:11px; font-weight:700;" id="aiFuelPreviewTitle">[PARSED FUEL — CONFIRM]</span>
-              <span class="badge" id="aiFuelSourceBadge">AI</span>
+              <span class="badge" id="aiFuelSourceBadge">LOCAL MATCH</span>
             </div>
+            <div class="ai-estimate-note hidden" id="aiFuelEstimateNotice"></div>
             <div class="ai-parsed-list" id="aiFuelParsedList"></div>
             <div class="form-grid-2">
               <button type="button" class="sys-btn crimson sm" id="aiFuelDismissBtn">DISMISS</button>
@@ -3387,6 +3623,7 @@
                 <button type="button" class="filter-chip" data-energy="MODERATE">MOD</button>
                 <button type="button" class="filter-chip" data-energy="LOW">LOW</button>
               </div>
+              <div id="energySourceNote" class="mono" style="font-size:10px; color:var(--text-muted); margin-top:4px;"></div>
             </div>
           </div>
 
@@ -3483,7 +3720,7 @@
         <div class="hud-panel" id="aiTrainingPanel">
           <div class="panel-header">
             <h2 class="panel-title">[SYSTEM ANALYSIS // TRAINING]</h2>
-            <span class="panel-subtitle" id="aiTrainStatus">AI + LOCAL</span>
+            <span class="panel-subtitle" id="aiTrainStatus">LOCAL</span>
           </div>
           <div class="ai-analysis-box">
             <label class="field-label" for="aiTrainInput">LOG SETS OR CHANGE REGIMEN</label>
@@ -3493,7 +3730,7 @@
           <div class="ai-preview-box hidden" id="aiTrainPreviewBox">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
               <span class="mono text-cyan" style="font-size:11px; font-weight:700;" id="aiTrainPreviewTitle">[PARSED TRAINING — CONFIRM]</span>
-              <span class="badge" id="aiTrainSourceBadge">AI</span>
+              <span class="badge" id="aiTrainSourceBadge">LOCAL MATCH</span>
             </div>
             <div class="plan-shift-notice hidden" id="aiTrainPlanHint" style="margin-bottom:0;"></div>
             <div class="ai-parsed-list" id="aiTrainParsedList"></div>
@@ -3526,6 +3763,7 @@
             <span id="livePrBadge" class="badge mint hidden">NEW PR</span>
           </div>
           <div id="loadedPrescriptionBox" class="prefill-hint hidden" style="margin-bottom:8px;"></div>
+          <div id="setCounterBox" class="set-counter-box hidden"><span id="setCounterLabel">SET 1 OF 3</span><span id="setCounterSub" class="text-muted">Next set ready</span></div>
           <div id="lastSetComparisonBox" class="set-compare-box hidden" style="margin-bottom:10px;"></div>
 
           <!-- STRENGTH FORM -->
@@ -3911,6 +4149,10 @@
               <input type="number" id="proteinPeakInput" class="sys-input" step="1" min="20" max="500" value="135" />
             </div>
             <button type="button" class="sys-btn mint" id="saveProteinTargetsBtn" style="height:38px;">SAVE</button>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="field-label" for="calorieSurplusTargetInput">DAILY CALORIE SURPLUS TARGET (KCAL — LEAVE BLANK FOR MANUAL)</label>
+            <input type="number" id="calorieSurplusTargetInput" class="sys-input" step="50" min="500" max="10000" placeholder="Off (e.g. 2800)" />
           </div>
         </div>
 
@@ -4308,6 +4550,7 @@
   <script src="./catalog.js"></script>
   <script src="./schedule-shift.js"></script>
   <script src="./ai-fallback.js"></script>
+  <script src="./photo-food.js"></script>
   <script>
     (function () {
       'use strict';
@@ -7846,13 +8089,60 @@ function renderQuestsTab() {
           remText.textContent = remToFloor + 'g remaining to ' + floor + 'g';
         }
 
-        // Surplus Toggle & Note
+        // Auto-surplus status hint & Toggle
+        const autoSurplusRes = evaluateAutoSurplus(selectedDate);
         const surplusBtn = document.getElementById('surplusToggleBtn');
         surplusBtn.textContent = dayData.surplusHit ? '[ACHIEVED]' : '[PENDING]';
         surplusBtn.classList.toggle('achieved', !!dayData.surplusHit);
+        const surplusHintEl = document.getElementById('surplusStatusHint');
+        if (surplusHintEl) {
+          if (autoSurplusRes.status === 'manual_override') {
+            surplusHintEl.textContent = 'Manual override active for this day';
+          } else if (autoSurplusRes.status === 'partial') {
+            surplusHintEl.textContent = 'Calorie total is partial (' + calSummary.unknownCount + (calSummary.unknownCount === 1 ? ' meal missing kcal' : ' meals missing kcal') + ') — auto-surplus paused';
+          } else if (autoSurplusRes.target) {
+            surplusHintEl.textContent = 'Auto target: ' + calSummary.totalKcal.toLocaleString() + ' / ' + autoSurplusRes.target.toLocaleString() + ' kcal';
+          } else {
+            surplusHintEl.textContent = 'Hit daily energy surplus target (set kcal target in Status)';
+          }
+        }
         const surplusNoteEl = document.getElementById('surplusNoteInput');
         if (document.activeElement !== surplusNoteEl) {
           surplusNoteEl.value = dayData.surplusNote || '';
+        }
+
+        // Daily Quest 4-Item Checklist
+        const dq = getDailyQuestStatus(selectedDate);
+        const dqStats = countClearedDailyQuests();
+        const dqGrid = document.getElementById('dqChecklistGrid');
+        const dqBadge = document.getElementById('dqChecklistBadge');
+        const dqCleared = document.getElementById('dqClearedBanner');
+        const dqFoot = document.getElementById('dqRankFoot');
+        if (dqGrid && dqBadge && dqCleared && dqFoot) {
+          dqBadge.textContent = dq.cleared ? 'CLEARED 4/4' : (dq.completedCount + '/4');
+          dqBadge.className = 'badge ' + (dq.cleared ? 'mint' : (dq.completedCount >= 2 ? 'amber' : ''));
+          const sleepSub = dq.sleepLog
+            ? (formatDurationMin(dq.sleepLog.durationMin) + ' · Q' + dq.sleepLog.quality + '/5')
+            : 'No sleep logged';
+          const trainSub = dq.hasWorkout ? 'Workout logged' : (dq.planDone ? 'Plan marked done' : 'Pending');
+          const itemsHtml = [
+            { title: 'PROTEIN FLOOR', done: dq.proteinHit, sub: dq.protein + 'g / ' + dq.floor + 'g' },
+            { title: 'TRAINING', done: dq.trainingHit, sub: trainSub },
+            { title: 'SURPLUS', done: dq.surplusHit, sub: dq.surplusHit ? 'Achieved' : 'Pending' },
+            { title: 'SLEEP', done: dq.sleepHit, sub: sleepSub }
+          ].map(function (it) {
+            return '<div class="dq-item ' + (it.done ? 'done' : '') + '">' +
+              '<span class="dq-check">' + (it.done ? '✓' : '') + '</span>' +
+              '<div class="dq-item-body">' +
+                '<div class="dq-item-title">' + it.title + '</div>' +
+                '<div class="dq-item-sub">' + escapeHtml(it.sub) + '</div>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+          dqGrid.innerHTML = itemsHtml;
+          dqCleared.classList.toggle('hidden', !dq.cleared);
+          dqFoot.innerHTML = '<span>CLEARED DAILY QUESTS: ' + dqStats.clearedCount + '</span>' +
+            '<span>HUNTER RANK BONUS: +' + dqStats.rankBonus + ' / +' + dqStats.maxBonus + '</span>';
         }
 
         // Fuel Presets (Built-in + Custom Own Meals, filtered for phone usability)
@@ -8243,7 +8533,12 @@ function renderLogTab() {
       let expandedPlanDayIndex = null;
       let lastShiftedDayIndices = [];
       let lastScheduleShiftSummary = '';
+      let loadedExercisePlan = null;
       let pendingAiFuelItems = [];
+      let pendingAiFuelTargetDate = null;
+      let pendingAiFuelDateHint = null;
+      let pendingAiFuelIsPhoto = false;
+      let photoFoodState = { objectUrl: null, guesses: [], selectedIdx: 0 };
       let pendingAiTrainResult = null;
 
       function refreshLogNextStepPanel() {
@@ -8283,6 +8578,7 @@ function renderLogTab() {
         if (editingSetId || !lastLoadedExerciseName || activeExName.toLowerCase() !== lastLoadedExerciseName.toLowerCase()) {
           prescBox.classList.add('hidden');
         }
+        updateSetEditUI();
       }
 
       function ensureTodayWeeklyPlanPreselected() {
@@ -8310,6 +8606,13 @@ function renderLogTab() {
           : Math.max(floor, 135);
         state.settings.proteinFloorG = floor;
         state.settings.proteinPeakG = peak;
+        const calTargetRaw = state.settings.calorieSurplusTarget;
+        state.settings.calorieSurplusTarget = (calTargetRaw !== null && calTargetRaw !== undefined && calTargetRaw !== '' && isFinite(Number(calTargetRaw)) && Number(calTargetRaw) >= 500)
+          ? Math.round(Number(calTargetRaw))
+          : null;
+        if (!state.foodCorrections || typeof state.foodCorrections !== 'object' || Array.isArray(state.foodCorrections)) {
+          state.foodCorrections = {};
+        }
         if (!Array.isArray(state.bodyweightLog)) state.bodyweightLog = [];
         if (!state.ui) state.ui = { activeTab: 'quests', env: 'BARS', time: 30, energy: 'FRESH', overrideFatigue: false, chartWeeks: 8, selectedHistoryExercise: '' };
         if (!['HOME', 'BARS', 'GYM', 'POOL', 'RUN'].includes(state.ui.env)) state.ui.env = 'BARS';
@@ -8571,6 +8874,178 @@ function renderLogTab() {
         return day.meals.reduce(function (sum, m) { return sum + (Number(m.protein) || 0); }, 0);
       }
 
+      function getLastNightSleepForDate(dateStr) {
+        const target = dateStr || getLocalDateStr();
+        const logs = Array.isArray(state.sleepLogs) ? state.sleepLogs : [];
+        const sameDay = logs.find(function (l) { return l && l.date === target; });
+        if (sameDay) return sameDay;
+        const prevDate = shiftDateStr(target, -1);
+        return logs.find(function (l) { return l && l.date === prevDate; }) || null;
+      }
+
+      function deriveEnergyFromSleep(sleepLog) {
+        if (!sleepLog || !isFinite(Number(sleepLog.durationMin))) return null;
+        const dur = Number(sleepLog.durationMin);
+        const qual = Number(sleepLog.quality) || 0;
+        if (dur < 360 || qual <= 2) return 'LOW';
+        if (dur >= 450 && qual >= 4) return 'FRESH';
+        return 'MODERATE';
+      }
+
+      function resolveTodayEnergy() {
+        const todayStr = getLocalDateStr();
+        if (state.ui && state.ui.energyManualDate === todayStr) {
+          return { energy: state.ui.energy || 'FRESH', source: 'manual', sleepLog: null };
+        }
+        const sleepLog = getLastNightSleepForDate(todayStr);
+        const derived = deriveEnergyFromSleep(sleepLog);
+        if (derived) {
+          state.ui.energy = derived;
+          return { energy: derived, source: 'sleep', sleepLog: sleepLog };
+        }
+        return { energy: (state.ui && state.ui.energy) || 'FRESH', source: 'default', sleepLog: null };
+      }
+
+      function evaluateAutoSurplus(dateStr) {
+        const dStr = dateStr || selectedDate || getLocalDateStr();
+        const target = state.settings && state.settings.calorieSurplusTarget;
+        const day = getDayNutrition(dStr);
+        const cal = getCalorieSummary(dStr);
+        if (!target || !isFinite(Number(target)) || Number(target) <= 0) {
+          return { status: 'no_target', target: null, cal: cal };
+        }
+        if (day.surplusManualOverride) {
+          return { status: 'manual_override', target: Number(target), cal: cal };
+        }
+        if (cal.totalMeals > 0 && cal.unknownCount > 0) {
+          return { status: 'partial', target: Number(target), cal: cal };
+        }
+        if (cal.totalMeals > 0 && cal.unknownCount === 0) {
+          day.surplusHit = cal.totalKcal >= Number(target);
+          return { status: day.surplusHit ? 'auto_hit' : 'auto_pending', target: Number(target), cal: cal };
+        }
+        day.surplusHit = false;
+        return { status: 'empty', target: Number(target), cal: cal };
+      }
+
+      function markWeeklyPlanDayDoneForDate(dateStr, showQuestWindow) {
+        if (!dateStr) return false;
+        ensureCurrentWeeklyPlan(false);
+        const days = (state.weeklyPlan && Array.isArray(state.weeklyPlan.days)) ? state.weeklyPlan.days : [];
+        const day = days.find(function (d) { return d && d.date === dateStr; });
+        if (!day || day.type === 'REST') return false;
+        const wasDone = !!day.done;
+        day.done = true;
+        if (showQuestWindow !== false) {
+          showMilestone(
+            'DAILY TRAINING QUEST COMPLETE',
+            day.dayLabel + ' (' + day.title + ') cleared from logged training.',
+            'plan_done_' + dateStr
+          );
+        }
+        return !wasDone;
+      }
+
+      function getDailyQuestStatus(dateStr) {
+        const dStr = dateStr || selectedDate || getLocalDateStr();
+        const pt = getProteinTargets();
+        const protein = getProteinTotal(dStr);
+        const dayNutr = state.nutrition && state.nutrition[dStr];
+        const planDays = (state.weeklyPlan && Array.isArray(state.weeklyPlan.days)) ? state.weeklyPlan.days : [];
+        const planDay = planDays.find(function (d) { return d && d.date === dStr; });
+        const hasWorkout = (state.workouts || []).some(function (w) { return w && w.date === dStr; });
+        const planDone = !!(planDay && planDay.done);
+        const sleepLog = getLastNightSleepForDate(dStr);
+
+        const proteinHit = protein >= pt.floor;
+        const trainingHit = hasWorkout || planDone;
+        const surplusHit = !!(dayNutr && dayNutr.surplusHit);
+        const sleepHit = !!sleepLog;
+        const count = (proteinHit ? 1 : 0) + (trainingHit ? 1 : 0) + (surplusHit ? 1 : 0) + (sleepHit ? 1 : 0);
+        return {
+          date: dStr,
+          protein: protein,
+          floor: pt.floor,
+          proteinHit: proteinHit,
+          trainingHit: trainingHit,
+          hasWorkout: hasWorkout,
+          planDone: planDone,
+          surplusHit: surplusHit,
+          sleepHit: sleepHit,
+          sleepLog: sleepLog,
+          completedCount: count,
+          cleared: count === 4
+        };
+      }
+
+      function countClearedDailyQuests() {
+        const dates = new Set();
+        dates.add(getLocalDateStr());
+        Object.keys(state.nutrition || {}).forEach(function (d) { dates.add(d); });
+        (state.workouts || []).forEach(function (w) { if (w && w.date) dates.add(w.date); });
+        (state.sleepLogs || []).forEach(function (s) { if (s && s.date) dates.add(s.date); });
+        ((state.weeklyPlan && state.weeklyPlan.days) || []).forEach(function (d) { if (d && d.date) dates.add(d.date); });
+        let clearedCount = 0;
+        dates.forEach(function (dStr) {
+          if (getDailyQuestStatus(dStr).cleared) clearedCount++;
+        });
+        const maxBonus = 12;
+        const rankBonus = Math.min(maxBonus, clearedCount * 2);
+        return { clearedCount: clearedCount, rankBonus: rankBonus, maxBonus: maxBonus };
+      }
+
+      function countLoggedSetsForExercise(exName, mode, dateStr) {
+        const nameLow = String(exName || '').trim().toLowerCase();
+        if (!nameLow) return 0;
+        const dStr = dateStr || selectedDate || getLocalDateStr();
+        return (state.workouts || []).filter(function (w) {
+          return w && w.date === dStr && w.mode === mode && String(w.exercise || '').trim().toLowerCase() === nameLow;
+        }).length;
+      }
+
+      function getActivePlannedSetCount() {
+        const curName = (logMode === 'cardio'
+          ? (document.getElementById('cardioActivityInput') && document.getElementById('cardioActivityInput').value)
+          : (document.getElementById('strExerciseInput') && document.getElementById('strExerciseInput').value)
+        ) || '';
+        const trimmed = curName.trim();
+        if (!trimmed) return null;
+        if (loadedExercisePlan && loadedExercisePlan.mode === logMode && loadedExercisePlan.name.toLowerCase() === trimmed.toLowerCase() && loadedExercisePlan.plannedSets > 0) {
+          return { name: loadedExercisePlan.name, plannedSets: loadedExercisePlan.plannedSets, mode: logMode };
+        }
+        return null;
+      }
+
+      function updateSetCounterUI() {
+        const box = document.getElementById('setCounterBox');
+        const lbl = document.getElementById('setCounterLabel');
+        const sub = document.getElementById('setCounterSub');
+        if (!box || !lbl || !sub) return;
+        if (editingSetId) {
+          box.classList.add('hidden');
+          return;
+        }
+        const plan = getActivePlannedSetCount();
+        if (!plan) {
+          box.classList.add('hidden');
+          return;
+        }
+        const done = countLoggedSetsForExercise(plan.name, plan.mode, selectedDate);
+        const total = plan.plannedSets;
+        box.classList.remove('hidden');
+        if (done < total) {
+          const nextNum = done + 1;
+          box.classList.remove('complete');
+          lbl.textContent = 'SET ' + nextNum + ' OF ' + total;
+          sub.textContent = done === 0 ? 'Ready for first set' : (done + ' logged — ready for Set ' + nextNum);
+        } else {
+          box.classList.add('complete');
+          lbl.textContent = 'ALL ' + total + ' SETS COMPLETE (' + done + '/' + total + ')';
+          sub.textContent = 'Bonus set ready if needed';
+        }
+      }
+
+
       function computeProteinStreak() {
         const floor = getProteinTargets().floor;
         const now = new Date();
@@ -8619,6 +9094,7 @@ function renderLogTab() {
           notes: (notes || '').trim(),
           ts: getTimestampForDate(dateStr)
         });
+        evaluateAutoSurplus(dateStr);
         saveState();
         renderAll();
         const dateSuffix = dateStr === today ? '' : ' (' + dateStr + ')';
@@ -8649,6 +9125,7 @@ function renderLogTab() {
         if (idx === -1) return;
         captureUndo();
         const removed = day.meals.splice(idx, 1)[0];
+        evaluateAutoSurplus(selectedDate);
         saveState();
         renderAll();
         showToast('Deleted: ' + removed.name, true);
@@ -9165,8 +9642,19 @@ function renderLogTab() {
         renderWeeklyPlan();
         const env = state.ui.env || 'BARS';
         const time = state.ui.time || 30;
-        const energy = state.ui.energy || 'FRESH';
+        const energyInfo = resolveTodayEnergy();
+        const energy = energyInfo.energy;
         const overrideFatigue = !!state.ui.overrideFatigue;
+        const energyNoteEl = document.getElementById('energySourceNote');
+        if (energyNoteEl) {
+          if (energyInfo.source === 'sleep' && energyInfo.sleepLog) {
+            energyNoteEl.textContent = 'From sleep (' + formatDurationMin(energyInfo.sleepLog.durationMin) + ', Q' + energyInfo.sleepLog.quality + '/5)';
+          } else if (energyInfo.source === 'manual') {
+            energyNoteEl.textContent = 'Picked by hand today';
+          } else {
+            energyNoteEl.textContent = 'Default (no sleep log)';
+          }
+        }
 
         // Sync active chips
         document.querySelectorAll('#envFilterRow .filter-chip').forEach(function (b) {
@@ -9669,8 +10157,9 @@ function renderLogTab() {
         document.getElementById('statusWeeklySessions').textContent = String(weekly);
         document.getElementById('statusTotalPrs').textContent = String(prs);
 
-        // Derive Hunter Rank
-        const score = streak * 2 + weekly * 3 + prs * 4;
+        // Derive Hunter Rank (existing formula + small bounded daily quest bonus)
+        const dqStats = countClearedDailyQuests();
+        const score = streak * 2 + weekly * 3 + prs * 4 + dqStats.rankBonus;
         const rank = score >= 45 ? 'S-RANK' : score >= 32 ? 'A-RANK' : score >= 20 ? 'B-RANK' : score >= 10 ? 'C-RANK' : 'D-RANK';
         document.getElementById('hunterRankBadge').textContent = rank;
 
@@ -9728,11 +10217,15 @@ function renderLogTab() {
           '</div>';
         }
 
-        // Protein target inputs
+        // Protein & calorie surplus target inputs
         const floorInput = document.getElementById('proteinFloorInput');
         const peakInput = document.getElementById('proteinPeakInput');
+        const calTargetInput = document.getElementById('calorieSurplusTargetInput');
         if (document.activeElement !== floorInput) floorInput.value = pt.floor;
         if (document.activeElement !== peakInput) peakInput.value = pt.peak;
+        if (calTargetInput && document.activeElement !== calTargetInput) {
+          calTargetInput.value = state.settings.calorieSurplusTarget != null ? state.settings.calorieSurplusTarget : '';
+        }
 
         renderProgressCharts();
         renderExerciseHistory();
@@ -9864,8 +10357,28 @@ function renderLogTab() {
           if (!item.enabled || item.time !== curHHMM) return;
           const key = today + '_' + item.id + '_' + curHHMM;
           if (firedAlertsThisDay[key]) return;
+
+          let body = item.desc || 'Scheduled anchor time reached.';
+          if (item.id === 'protein') {
+            const pt = getProteinTargets();
+            const protein = getProteinTotal(today);
+            if (protein >= pt.floor) {
+              firedAlertsThisDay[key] = true;
+              return;
+            }
+            const rem = pt.floor - protein;
+            body = rem + 'g protein remaining to hit your ' + pt.floor + 'g floor (' + protein + 'g logged so far).';
+          } else if (item.id === 'train') {
+            const dqToday = getDailyQuestStatus(today);
+            if (dqToday.trainingHit) {
+              firedAlertsThisDay[key] = true;
+              return;
+            }
+            body = item.desc || 'Training quest still open today — log a session when ready.';
+          }
+
           firedAlertsThisDay[key] = true;
-          dispatchSystemNotification('[SYSTEM SCHEDULE] ' + item.label.toUpperCase(), item.desc || 'Scheduled anchor time reached.');
+          dispatchSystemNotification('[SYSTEM SCHEDULE] ' + item.label.toUpperCase(), body);
         });
       }
 
@@ -10114,9 +10627,25 @@ function renderLogTab() {
           carBtn.textContent = 'UPDATE SPLIT';
         } else {
           banner.classList.add('hidden');
-          strBtn.textContent = isToday ? 'LOG SET' : 'LOG SET (' + selectedDate + ')';
-          carBtn.textContent = isToday ? 'LOG SPLIT' : 'LOG SPLIT (' + selectedDate + ')';
+          const plan = getActivePlannedSetCount();
+          if (plan && plan.mode === 'strength') {
+            const done = countLoggedSetsForExercise(plan.name, 'strength', selectedDate);
+            strBtn.textContent = done < plan.plannedSets
+              ? ('LOG SET ' + (done + 1) + ' OF ' + plan.plannedSets + (isToday ? '' : ' (' + selectedDate + ')'))
+              : ('LOG BONUS SET' + (isToday ? '' : ' (' + selectedDate + ')'));
+          } else {
+            strBtn.textContent = isToday ? 'LOG SET' : 'LOG SET (' + selectedDate + ')';
+          }
+          if (plan && plan.mode === 'cardio') {
+            const doneC = countLoggedSetsForExercise(plan.name, 'cardio', selectedDate);
+            carBtn.textContent = doneC < plan.plannedSets
+              ? ('LOG SET ' + (doneC + 1) + ' OF ' + plan.plannedSets + (isToday ? '' : ' (' + selectedDate + ')'))
+              : ('LOG BONUS SPLIT' + (isToday ? '' : ' (' + selectedDate + ')'));
+          } else {
+            carBtn.textContent = isToday ? 'LOG SPLIT' : 'LOG SPLIT (' + selectedDate + ')';
+          }
         }
+        updateSetCounterUI();
       }
 
       function syncLoggingEditUi() {
@@ -10163,6 +10692,9 @@ function renderLogTab() {
           );
           applyWeeklyShiftResult(adaptRes);
         }
+        if (!isEdit) {
+          markWeeklyPlanDayDoneForDate(entry.date, true);
+        }
         editingSetId = null;
         saveState();
         renderAll();
@@ -10189,6 +10721,12 @@ function renderLogTab() {
         editingSetId = null;
         strengthPatternManuallySet = false;
         lastLoadedExerciseName = ex.name;
+        loadedExercisePlan = {
+          name: ex.name,
+          mode: ex.isCardio ? 'cardio' : 'strength',
+          plannedSets: Math.max(1, Number(presc.sets) || Number(ex.baseSets) || 1),
+          repScheme: presc.repScheme || ''
+        };
         switchTab('log');
         let hadLast = false;
         if (ex.isCardio) {
@@ -10406,6 +10944,7 @@ function renderLogTab() {
           captureUndo();
           const day = getDayNutrition(selectedDate);
           day.surplusHit = !day.surplusHit;
+          day.surplusManualOverride = true;
           saveState();
           renderAll();
           showToast(day.surplusHit ? 'Caloric Surplus marked [ACHIEVED].' : 'Caloric Surplus set to [PENDING].', true);
@@ -10624,6 +11163,7 @@ function renderLogTab() {
           meal.protein = protein;
           meal.calories = calories;
           meal.notes = notes;
+          evaluateAutoSurplus(selectedDate);
           saveState();
           document.getElementById('editMealModal').classList.remove('open');
           renderAll();
@@ -10645,7 +11185,7 @@ function renderLogTab() {
               captureUndo();
               day.done = !day.done;
               saveState();
-              renderWeeklyPlan();
+              renderAll();
               showToast(day.dayLabel + ' marked ' + (day.done ? 'DONE.' : 'PENDING.'), true);
             }
             return;
@@ -10765,6 +11305,7 @@ function renderLogTab() {
           const btn = e.target.closest('.filter-chip');
           if (!btn) return;
           state.ui.energy = btn.dataset.energy;
+          state.ui.energyManualDate = getLocalDateStr();
           saveState({ preserveUpdatedAt: true, skipCloudPush: true });
           renderTrainTab();
         });
@@ -11159,13 +11700,24 @@ function renderLogTab() {
             showToast('Peak target (' + peakVal + 'g) must be at least the floor (' + floorVal + 'g).', false);
             return;
           }
+          const calTargetRaw = (document.getElementById('calorieSurplusTargetInput') && document.getElementById('calorieSurplusTargetInput').value || '').trim();
+          let calTargetVal = null;
+          if (calTargetRaw !== '') {
+            calTargetVal = Math.round(Number(calTargetRaw));
+            if (!isFinite(calTargetVal) || calTargetVal < 500 || calTargetVal > 10000) {
+              showToast('Enter a valid calorie surplus target between 500 and 10,000 kcal, or leave blank.', false);
+              return;
+            }
+          }
           captureUndo();
           state.settings.proteinFloorG = floorVal;
           state.settings.proteinPeakG = peakVal;
+          state.settings.calorieSurplusTarget = calTargetVal;
+          evaluateAutoSurplus(selectedDate);
           syncWeeklyTargetsAuto('protein');
           saveState();
           renderAll();
-          showToast('Protein targets saved: ' + floorVal + 'g floor / ' + peakVal + 'g peak.', true);
+          showToast('Targets saved: ' + floorVal + 'g/' + peakVal + 'g protein' + (calTargetVal ? (' • ' + calTargetVal + ' kcal surplus') : ' • manual surplus') + '.', true);
         });
 
         // Tab 4: Exercise History Picker
@@ -12382,6 +12934,11 @@ function renderLogTab() {
             isPr: false
           };
           state.workouts.push(entry);
+          if (checkAndUpdateBenchmarks(entry)) {
+            entry.isPr = true;
+            syncWeeklyTargetsAuto('bench');
+          }
+          markWeeklyPlanDayDoneForDate(entry.date, true);
           actAdded++;
         });
 
@@ -12635,20 +13192,50 @@ function renderLogTab() {
         const box = document.getElementById('aiFuelPreviewBox');
         const list = document.getElementById('aiFuelParsedList');
         const badge = document.getElementById('aiFuelSourceBadge');
+        const titleEl = document.getElementById('aiFuelPreviewTitle');
+        const estNotice = document.getElementById('aiFuelEstimateNotice');
         if (!box || !list) return;
         if (!pendingAiFuelItems.length) {
           box.classList.add('hidden');
           list.innerHTML = '';
+          if (estNotice) estNotice.classList.add('hidden');
           return;
         }
         box.classList.remove('hidden');
-        badge.textContent = source === 'ai' ? 'AI // FLASH' : 'LOCAL FALLBACK';
-        badge.className = 'badge ' + (source === 'ai' ? 'mint' : 'amber');
+        const isPhoto = source === 'photo' || pendingAiFuelIsPhoto;
+        badge.textContent = isPhoto ? 'PHOTO ESTIMATE' : 'LOCAL MATCH';
+        badge.className = 'badge ' + (isPhoto ? 'amber' : 'mint');
+
+        if (titleEl) {
+          if (pendingAiFuelDateHint === 'yesterday' && pendingAiFuelTargetDate) {
+            titleEl.textContent = '[PARSED FUEL — LOGGING TO YESTERDAY ' + pendingAiFuelTargetDate + ']';
+          } else {
+            titleEl.textContent = '[PARSED FUEL — CONFIRM]';
+          }
+        }
+
+        const hasEstimate = pendingAiFuelItems.some(function (it) { return it && (it.isEstimate || it.matchedFrom === 'estimate' || it.matchedFrom === 'photo'); });
+        if (estNotice) {
+          if (isPhoto) {
+            estNotice.textContent = 'Photo result is an estimate (analyzed locally on device). Edit name, protein, or kcal before confirming.';
+            estNotice.classList.remove('hidden');
+          } else if (hasEstimate) {
+            estNotice.textContent = 'Includes estimated macros. Any edit to name, protein, or kcal will be remembered for next time.';
+            estNotice.classList.remove('hidden');
+          } else {
+            estNotice.classList.add('hidden');
+          }
+        }
+
         list.innerHTML = pendingAiFuelItems.map(function (item, idx) {
           const calVal = item.calories != null ? item.calories : '';
+          const tagHtml = item.matchedFrom === 'learned'
+            ? '<span class="badge mint">LEARNED</span>'
+            : ((item.isEstimate || item.matchedFrom === 'estimate' || item.matchedFrom === 'photo') ? '<span class="badge amber">ESTIMATE</span>' : '');
           return '<div class="ai-parsed-row" data-ai-fuel-idx="' + idx + '">' +
-            '<div class="ai-parsed-head">' +
-              '<span>' + escapeHtml(item.name) + '</span>' +
+            '<div class="ai-parsed-head" style="gap:6px;">' +
+              '<input type="text" class="sys-input ai-fuel-name-input" data-ai-fuel-name="' + idx + '" value="' + escapeHtml(item.name) + '" aria-label="Food name" />' +
+              tagHtml +
               '<button type="button" class="icon-btn xs del" data-ai-fuel-remove="' + idx + '" aria-label="Remove item">×</button>' +
             '</div>' +
             '<div class="ai-parsed-fields">' +
@@ -12673,69 +13260,207 @@ function renderLogTab() {
         btn.textContent = 'ANALYZING...';
         statusEl.textContent = 'SCANNING...';
 
-        let items = [];
-        let source = 'ai';
-        try {
-          const resp = await fetch('/api/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              kind: 'food',
-              text: text,
-              context: {
-                presetNames: getFuelPresets().map(function (p) { return p.name; }).slice(0, 40)
-              }
-            })
-          });
-          const data = await resp.json().catch(function () { return null; });
-          if (resp.ok && data && data.ok && Array.isArray(data.items) && data.items.length) {
-            items = data.items;
-            source = 'ai';
-          } else {
-            throw new Error((data && data.error) || 'AI unavailable');
-          }
-        } catch (err) {
-          const localRes = AiFallback.parseFoodTextLocally(text, getFuelPresets(), collectRecentUserMeals());
-          items = localRes.items || [];
-          source = 'local';
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'ANALYZE FUEL';
-          statusEl.textContent = source === 'ai' ? 'AI READY' : 'LOCAL MATCH';
-        }
+        const localRes = AiFallback.parseFoodTextLocally(
+          text,
+          getFuelPresets(),
+          collectRecentUserMeals(),
+          state.foodCorrections || {}
+        );
+        const items = localRes.items || [];
+        pendingAiFuelIsPhoto = false;
+        pendingAiFuelDateHint = localRes.dateHint || null;
+        pendingAiFuelTargetDate = localRes.dateOffsetDays
+          ? shiftDateStr(getLocalDateStr(), localRes.dateOffsetDays)
+          : (selectedDate || getLocalDateStr());
+
+        btn.disabled = false;
+        btn.textContent = 'ANALYZE FUEL';
+        statusEl.textContent = 'LOCAL MATCH';
 
         pendingAiFuelItems = items;
         if (!pendingAiFuelItems.length) {
           showToast('Could not parse food items. Try separating items with commas.', false);
           return;
         }
-        renderAiFuelPreview(source);
-        if (source === 'local') {
-          showToast('AI offline — matched locally against your presets & meals.', false);
+        renderAiFuelPreview('local');
+        showToast('LOCAL MATCH — matched against your presets & meals.', false);
+      }
+
+      function closePhotoFoodBox() {
+        const box = document.getElementById('photoFoodCandidatesBox');
+        const thumb = document.getElementById('photoFoodThumb');
+        const editWrap = document.getElementById('photoFoodEditWrap');
+        if (box) box.classList.add('hidden');
+        if (editWrap) editWrap.classList.add('hidden');
+        if (thumb) {
+          thumb.src = '';
+          thumb.classList.add('hidden');
         }
+        if (photoFoodState.objectUrl) {
+          try { URL.revokeObjectURL(photoFoodState.objectUrl); } catch (e) {}
+        }
+        photoFoodState = { objectUrl: null, guesses: [], selectedIdx: 0 };
+      }
+
+      function renderPhotoFoodGuesses() {
+        const listEl = document.getElementById('photoFoodGuessList');
+        const editWrap = document.getElementById('photoFoodEditWrap');
+        if (!listEl || !editWrap) return;
+        const guesses = photoFoodState.guesses || [];
+        if (!guesses.length) {
+          listEl.innerHTML = '';
+          editWrap.classList.add('hidden');
+          return;
+        }
+        listEl.innerHTML = guesses.map(function (g, i) {
+          const pct = Math.round((Number(g.confidence) || 0) * 100);
+          const calStr = g.calories != null ? (' · ' + g.calories + ' kcal') : '';
+          return '<button type="button" class="photo-guess-btn ' + (i === photoFoodState.selectedIdx ? 'active' : '') + '" data-photo-guess-idx="' + i + '">' +
+            '<span><strong>' + escapeHtml(g.name) + '</strong> <span class="mono text-muted" style="font-size:10px;">(' + pct + '%)</span></span>' +
+            '<span class="mono text-cyan" style="font-size:11px;">' + g.protein + 'g P' + calStr + '</span>' +
+          '</button>';
+        }).join('');
+        editWrap.classList.remove('hidden');
+        applyPhotoPortionScale(1);
+      }
+
+      function applyPhotoPortionScale(mult) {
+        const g = (photoFoodState.guesses || [])[photoFoodState.selectedIdx];
+        if (!g) return;
+        const m = isFinite(Number(mult)) && Number(mult) > 0 ? Number(mult) : 1;
+        const pIn = document.getElementById('photoPortionInput');
+        const protIn = document.getElementById('photoProteinInput');
+        const calIn = document.getElementById('photoCaloriesInput');
+        if (pIn && document.activeElement !== pIn) pIn.value = Number(m.toFixed(1));
+        if (protIn) protIn.value = Math.max(0, Math.round((Number(g.protein) || 0) * m));
+        if (calIn) calIn.value = g.calories != null ? Math.max(0, Math.round(Number(g.calories) * m)) : '';
+        document.querySelectorAll('#photoPortionChips [data-portion]').forEach(function (b) {
+          b.classList.toggle('active', Math.abs(Number(b.dataset.portion) - m) < 0.01);
+        });
+      }
+
+      async function handleFoodPhotoSelected(file) {
+        if (!file) return;
+        const box = document.getElementById('photoFoodCandidatesBox');
+        const thumb = document.getElementById('photoFoodThumb');
+        const statusText = document.getElementById('photoFoodStatusText');
+        const listEl = document.getElementById('photoFoodGuessList');
+        const editWrap = document.getElementById('photoFoodEditWrap');
+        const statusEl = document.getElementById('aiFuelStatus');
+
+        closePhotoFoodBox();
+        const objUrl = URL.createObjectURL(file);
+        photoFoodState.objectUrl = objUrl;
+        if (thumb) {
+          thumb.src = objUrl;
+          thumb.classList.remove('hidden');
+        }
+        if (box) box.classList.remove('hidden');
+        if (listEl) listEl.innerHTML = '';
+        if (editWrap) editWrap.classList.add('hidden');
+        if (statusText) statusText.textContent = 'Loading local photo model...';
+        if (statusEl) statusEl.textContent = 'SCANNING PHOTO...';
+
+        if (!window.PhotoFood || typeof window.PhotoFood.classifyFoodPhoto !== 'function') {
+          if (statusText) statusText.textContent = 'Photo analysis is unavailable right now. Text logging still works.';
+          if (statusEl) statusEl.textContent = 'LOCAL';
+          showToast('Photo analysis is unavailable. Text logging still works.', false);
+          return;
+        }
+
+        try {
+          const guesses = await window.PhotoFood.classifyFoodPhoto(objUrl, {
+            presets: getFuelPresets(),
+            userMeals: collectRecentUserMeals(),
+            corrections: state.foodCorrections || {},
+            onStatus: function (msg) {
+              if (statusText) statusText.textContent = msg;
+            }
+          });
+          if (!guesses || !guesses.length) {
+            throw new Error('No dish recognized');
+          }
+          photoFoodState.guesses = guesses;
+          photoFoodState.selectedIdx = 0;
+          if (statusText) statusText.textContent = 'Top local guesses (tap one, adjust portion, then review):';
+          if (statusEl) statusEl.textContent = 'LOCAL MATCH';
+          renderPhotoFoodGuesses();
+        } catch (err) {
+          if (statusText) statusText.textContent = 'Photo analysis is unavailable right now. Text logging still works.';
+          if (statusEl) statusEl.textContent = 'LOCAL';
+          showToast('Photo analysis is unavailable. Text logging still works.', false);
+        }
+      }
+
+      function sendPhotoSelectionToPreview() {
+        const g = (photoFoodState.guesses || [])[photoFoodState.selectedIdx];
+        if (!g) return;
+        const mult = parseFloat(document.getElementById('photoPortionInput').value) || 1;
+        const pVal = Math.max(0, Math.round(Number(document.getElementById('photoProteinInput').value) || 0));
+        const cVal = parseOptionalCalories(document.getElementById('photoCaloriesInput').value);
+        pendingAiFuelItems = [{
+          name: g.name,
+          protein: pVal,
+          calories: cVal,
+          quantityNote: 'Photo estimate (' + Number(mult.toFixed(1)) + 'x)',
+          matchedFrom: 'photo',
+          rawClause: g.dishName || g.name,
+          isEstimate: true
+        }];
+        pendingAiFuelIsPhoto = true;
+        pendingAiFuelDateHint = null;
+        pendingAiFuelTargetDate = selectedDate || getLocalDateStr();
+        renderAiFuelPreview('photo');
+        showToast('Photo estimate loaded in preview — confirm to log.', false);
       }
 
       function confirmAiFuelItems() {
         if (!pendingAiFuelItems.length) return;
         const rows = document.querySelectorAll('#aiFuelParsedList [data-ai-fuel-idx]');
         const toLog = [];
+        let learnedCount = 0;
+        if (!state.foodCorrections || typeof state.foodCorrections !== 'object') {
+          state.foodCorrections = {};
+        }
+
         rows.forEach(function (row) {
           const idx = Number(row.dataset.aiFuelIdx);
           const base = pendingAiFuelItems[idx];
           if (!base) return;
+          const nameInput = row.querySelector('[data-ai-fuel-name]');
+          const nameVal = (nameInput ? nameInput.value : base.name || '').trim() || base.name;
           const pVal = Math.max(0, Math.round(Number(row.querySelector('[data-ai-fuel-p]').value) || 0));
           const cRaw = row.querySelector('[data-ai-fuel-c]').value;
+          const cVal = parseOptionalCalories(cRaw);
           const qVal = (row.querySelector('[data-ai-fuel-q]').value || '').trim();
+
+          // Remember user edits to name, protein, or calories for the same phrase
+          const origP = Math.max(0, Math.round(Number(base.protein) || 0));
+          const origC = base.calories != null ? Math.round(Number(base.calories)) : null;
+          const changed = nameVal !== base.name || pVal !== origP || cVal !== origC;
+          if (changed && base.rawClause && window.AiFallback && typeof AiFallback.normalizeCorrectionKey === 'function') {
+            const corrKey = AiFallback.normalizeCorrectionKey(base.rawClause);
+            if (corrKey) {
+              state.foodCorrections[corrKey] = {
+                name: nameVal,
+                protein: pVal,
+                calories: cVal,
+                updatedAt: new Date().toISOString()
+              };
+              learnedCount++;
+            }
+          }
+
           toLog.push({
-            name: base.name,
+            name: nameVal,
             protein: pVal,
-            calories: parseOptionalCalories(cRaw),
+            calories: cVal,
             notes: qVal
           });
         });
         if (!toLog.length) return;
 
-        const dateStr = selectedDate || getLocalDateStr();
+        const dateStr = pendingAiFuelTargetDate || selectedDate || getLocalDateStr();
         const today = getLocalDateStr();
         const pt = getProteinTargets();
         const beforeProtein = getProteinTotal(dateStr);
@@ -12755,12 +13480,19 @@ function renderLogTab() {
             ts: tsBase + i
           });
         });
+        evaluateAutoSurplus(dateStr);
         saveState();
         pendingAiFuelItems = [];
+        pendingAiFuelTargetDate = null;
+        pendingAiFuelDateHint = null;
+        pendingAiFuelIsPhoto = false;
         document.getElementById('aiFuelInput').value = '';
-        renderAiFuelPreview('ai');
+        closePhotoFoodBox();
+        renderAiFuelPreview('local');
         renderAll();
-        showToast('Logged ' + toLog.length + ' fuel ' + (toLog.length === 1 ? 'item' : 'items') + ' (+' + totalP + 'g P).', true);
+        const dateSuffix = dateStr === today ? '' : ' (' + dateStr + ')';
+        const learnSuffix = learnedCount > 0 ? ' • learned ' + learnedCount + (learnedCount === 1 ? ' edit' : ' edits') : '';
+        showToast('Logged ' + toLog.length + ' fuel ' + (toLog.length === 1 ? 'item' : 'items') + dateSuffix + ' (+' + totalP + 'g P)' + learnSuffix + '.', true);
 
         const afterProtein = getProteinTotal(dateStr);
         if (dateStr === today) {
@@ -12803,8 +13535,8 @@ function renderLogTab() {
           return;
         }
         box.classList.remove('hidden');
-        badge.textContent = source === 'ai' ? 'AI // FLASH' : 'LOCAL FALLBACK';
-        badge.className = 'badge ' + (source === 'ai' ? 'mint' : 'amber');
+        badge.textContent = 'LOCAL MATCH';
+        badge.className = 'badge mint';
 
         const pc = pendingAiTrainResult.planChange;
         const st = pendingAiTrainResult.sessionType;
@@ -12859,54 +13591,24 @@ function renderLogTab() {
         btn.textContent = 'ANALYZING...';
         statusEl.textContent = 'SCANNING...';
 
-        let result = null;
-        let source = 'ai';
-        try {
-          const resp = await fetch('/api/analyze', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              kind: 'exercise',
-              text: text,
-              context: {
-                exerciseNames: getExercisePool().map(function (ex) { return ex.name; }).slice(0, 60)
-              }
-            })
-          });
-          const data = await resp.json().catch(function () { return null; });
-          if (resp.ok && data && data.ok && ((Array.isArray(data.items) && data.items.length) || data.planChange)) {
-            result = {
-              sessionType: data.sessionType || null,
-              planChange: data.planChange || null,
-              items: Array.isArray(data.items) ? data.items : []
-            };
-            source = 'ai';
-          } else {
-            throw new Error((data && data.error) || 'AI unavailable');
-          }
-        } catch (err) {
-          const localRes = AiFallback.parseExerciseTextLocally(text, getExercisePool());
-          result = {
-            sessionType: localRes.sessionType || null,
-            planChange: localRes.planChange || null,
-            items: localRes.items || []
-          };
-          source = 'local';
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'ANALYZE TRAINING';
-          statusEl.textContent = source === 'ai' ? 'AI READY' : 'LOCAL MATCH';
-        }
+        const localRes = AiFallback.parseExerciseTextLocally(text, getExercisePool());
+        const result = {
+          sessionType: localRes.sessionType || null,
+          planChange: localRes.planChange || null,
+          items: localRes.items || []
+        };
+
+        btn.disabled = false;
+        btn.textContent = 'ANALYZE TRAINING';
+        statusEl.textContent = 'LOCAL MATCH';
 
         pendingAiTrainResult = result;
         if (!result.items.length && !result.planChange) {
           showToast('Could not parse training entry. Try e.g. "weighted pull ups 4x6 +12.5kg".', false);
           return;
         }
-        renderAiTrainPreview(source);
-        if (source === 'local') {
-          showToast('AI offline — matched locally against your exercise library.', false);
-        }
+        renderAiTrainPreview('local');
+        showToast('LOCAL MATCH — matched against your exercise library.', false);
       }
 
       function confirmAiTrainingItems() {
@@ -13044,9 +13746,12 @@ function renderLogTab() {
           if (applyWeeklyShiftResult(adaptRes)) shiftMsg = adaptRes.summary;
         }
 
+        if (loggedSets > 0) {
+          markWeeklyPlanDayDoneForDate(selectedDate, true);
+        }
         pendingAiTrainResult = null;
         document.getElementById('aiTrainInput').value = '';
-        renderAiTrainPreview('ai');
+        renderAiTrainPreview('local');
         saveState();
         renderAll();
 
@@ -13058,10 +13763,41 @@ function renderLogTab() {
 
       function bindAiAnalysisEvents() {
         document.getElementById('aiFuelAnalyzeBtn').addEventListener('click', runAiFuelAnalysis);
+        document.getElementById('aiFuelPhotoBtn').addEventListener('click', function () {
+          const fileInput = document.getElementById('aiFuelPhotoInput');
+          if (fileInput) {
+            fileInput.value = '';
+            fileInput.click();
+          }
+        });
+        document.getElementById('aiFuelPhotoInput').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleFoodPhotoSelected(file);
+        });
+        document.getElementById('photoFoodCloseBtn').addEventListener('click', closePhotoFoodBox);
+        document.getElementById('photoFoodGuessList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-photo-guess-idx]');
+          if (!btn) return;
+          photoFoodState.selectedIdx = Number(btn.dataset.photoGuessIdx) || 0;
+          renderPhotoFoodGuesses();
+        });
+        document.getElementById('photoPortionChips').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-portion]');
+          if (!btn) return;
+          applyPhotoPortionScale(Number(btn.dataset.portion));
+        });
+        document.getElementById('photoPortionInput').addEventListener('input', function (e) {
+          const v = parseFloat(e.target.value);
+          if (isFinite(v) && v > 0) applyPhotoPortionScale(v);
+        });
+        document.getElementById('photoSendToPreviewBtn').addEventListener('click', sendPhotoSelectionToPreview);
         document.getElementById('aiFuelConfirmBtn').addEventListener('click', confirmAiFuelItems);
         document.getElementById('aiFuelDismissBtn').addEventListener('click', function () {
           pendingAiFuelItems = [];
-          renderAiFuelPreview('ai');
+          pendingAiFuelTargetDate = null;
+          pendingAiFuelDateHint = null;
+          pendingAiFuelIsPhoto = false;
+          renderAiFuelPreview('local');
         });
         document.getElementById('aiFuelParsedList').addEventListener('click', function (e) {
           const rem = e.target.closest('[data-ai-fuel-remove]');
