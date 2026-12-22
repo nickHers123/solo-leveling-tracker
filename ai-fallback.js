@@ -965,6 +965,41 @@
     return false;
   }
 
+  function extractDistanceMetersFromText(str) {
+    var m = String(str || '').match(/\b(\d+(?:\.\d+)?)\s*(km|k|m)\b(?!\s*\/)/i);
+    if (!m) return null;
+    var val = parseFloat(m[1]);
+    if (!isFinite(val) || val <= 0) return null;
+    var rawUnit = m[2].toLowerCase();
+    var unit = rawUnit === 'm' ? 'm' : 'km';
+    return {
+      value: val,
+      unit: unit,
+      meters: unit === 'km' ? val * 1000 : val
+    };
+  }
+
+  function stripDistanceFromExerciseName(name) {
+    return String(name || '')
+      .replace(/\b\d+(?:\.\d+)?\s*(?:km|k|m)\b(?!\s*\/)/gi, '')
+      .replace(/\s+/g, ' ')
+      .replace(/^[\s\-–—:/]+|[\s\-–—:/]+$/g, '')
+      .trim();
+  }
+
+  function isGenericRunClause(clause) {
+    var cleaned = String(clause || '')
+      .toLowerCase()
+      .replace(/\d+\s*[x×]\s*\d+(?:\.\d+)?\s*(?:km|k|m|s|sec|secs|seconds|min|mins|minutes)?\b/gi, '')
+      .replace(/\b\d+(?:\.\d+)?\s*(?:km|k|m)\b(?!\s*\/)/gi, '')
+      .replace(/\b(?:in|@|for)?\s*\d{1,2}:\d{2}(?:\.\d+)?\b/gi, '')
+      .replace(/\b(?:in|@|for)?\s*\d+(?:\.\d+)?\s*(?:hr|hrs|hour|hours|min|mins|minute|minutes|s|sec|secs|seconds)\b/gi, '')
+      .replace(/\b(?:run|ran|running|jog|jogged|jogging|did|logged|today|yesterday|for|at|in|a|an|the|my|i)\b/gi, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+    return !cleaned;
+  }
+
   function parseExerciseTextLocally(text, exercisePool) {
     var raw = String(text || '').trim();
     if (!raw) return { source: 'local', sessionType: null, planChange: null, items: [] };
@@ -1022,6 +1057,7 @@
       var reps = matched && matched.defaultReps ? matched.defaultReps : 8;
       var distance = matched && matched.defaultDist ? matched.defaultDist : (standalone && standalone.defaultDist ? standalone.defaultDist : null);
       var unit = matched && matched.defaultUnit ? matched.defaultUnit : (standalone && standalone.defaultUnit ? standalone.defaultUnit : (isSwim ? 'm' : 'km'));
+      var userNamedDistance = false;
       var timeSec = null;
       var isTimedSet = false;
 
@@ -1045,6 +1081,7 @@
         } else if (isSwim || isRun || secondUnit === 'm' || secondUnit === 'km' || (matched && matched.isCardio) || (standalone && standalone.mode === 'cardio')) {
           distance = secondVal;
           unit = (secondUnit === 'm' || secondUnit === 'km') ? secondUnit : (secondVal >= 25 ? 'm' : 'km');
+          userNamedDistance = true;
         } else {
           reps = Math.max(1, Math.round(secondVal));
         }
@@ -1053,15 +1090,18 @@
         if (stepsMatch && standalone && standalone.exercise === 'Walk') {
           distance = parseFloat(stepsMatch[1].replace(/,/g, ''));
           unit = 'steps';
+          userNamedDistance = true;
         }
         var distOnly = low.match(/(\d+(?:\.\d+)?)\s*(km|m)\b/);
         var kOnly = low.match(/(\d+(?:\.\d+)?)\s*k\b/);
         if (distOnly && (isSwim || isRun || (matched && matched.isCardio) || (standalone && standalone.mode === 'cardio'))) {
           distance = parseFloat(distOnly[1]);
           unit = distOnly[2];
+          userNamedDistance = true;
         } else if (kOnly && (isRun || (matched && matched.isCardio) || (standalone && standalone.mode === 'cardio'))) {
           distance = parseFloat(kOnly[1]);
           unit = 'km';
+          userNamedDistance = true;
         }
         var setsOnly = low.match(/(\d+)\s*sets?\b/);
         if (setsOnly) sets = Math.max(1, Math.min(20, parseInt(setsOnly[1], 10)));
@@ -1103,6 +1143,18 @@
         exerciseName = standalone.exercise;
       } else if (matched) {
         exerciseName = matched.name;
+        if (userNamedDistance && distance != null && (unit === 'm' || unit === 'km')) {
+          var userDistMeters = unit === 'km' ? distance * 1000 : distance;
+          var nameDist = extractDistanceMetersFromText(matched.name);
+          if (nameDist && Math.abs(nameDist.meters - userDistMeters) > 1e-6) {
+            if (isRun && isGenericRunClause(clause)) {
+              exerciseName = 'Aerobic Run';
+            } else {
+              var strippedName = stripDistanceFromExerciseName(matched.name);
+              exerciseName = strippedName || (isSwim ? 'Swim' : (isRun ? 'Aerobic Run' : matched.name));
+            }
+          }
+        }
       } else if (plainFallback) {
         exerciseName = plainFallback.exercise;
       } else {
